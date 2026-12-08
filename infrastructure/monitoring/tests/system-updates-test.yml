@@ -1,0 +1,74 @@
+# promtool unit tests for SecurityUpdatesPending.
+#
+# The collector (ansible-quasarlab roles/unattended_upgrades) reports
+# unattended_upgrades_pending_security_held: pending security packages on the
+# host's Package-Blacklist, which unattended-upgrades never installs by design.
+# Before held was subtracted, haproxy on nginx1/nginx2 kept this alert firing
+# from 2026-11-14 to 2026-12-08 with nothing to act on.
+#
+# The 7d window needs 7d of input, so these use a 1h interval.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1h
+
+tests:
+  - interval: 1h
+    name: a security update that is only blacklisted does not fire
+    input_series:
+      - series: 'unattended_upgrades_pending_security{job="vm-node-exporter", instance="nginx1"}'
+        values: '1x200'
+      - series: 'unattended_upgrades_pending_security_held{job="vm-node-exporter", instance="nginx1"}'
+        values: '1x200'
+    alert_rule_test:
+      - eval_time: 190h
+        alertname: SecurityUpdatesPending
+        exp_alerts: []
+
+  - interval: 1h
+    name: an installable update stuck for a week still fires alongside a held one
+    input_series:
+      - series: 'unattended_upgrades_pending_security{job="vm-node-exporter", instance="k8cluster1"}'
+        values: '2x200'
+      - series: 'unattended_upgrades_pending_security_held{job="vm-node-exporter", instance="k8cluster1"}'
+        values: '1x200'
+    alert_rule_test:
+      - eval_time: 190h
+        alertname: SecurityUpdatesPending
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: k8cluster1
+            exp_annotations:
+              summary: "k8cluster1 is not working down its security updates"
+              description: "k8cluster1 has not reached zero pending security updates at any point in the last 7 days. Either unattended-upgrades is not applying them, or the remaining ones are blacklisted. Check `unattended-upgrade --dry-run --debug` on the host."
+
+  - interval: 1h
+    name: a host that does not report held yet still alerts on its full count
+    input_series:
+      - series: 'unattended_upgrades_pending_security{job="vm-node-exporter", instance="llm1"}'
+        values: '1x200'
+    alert_rule_test:
+      - eval_time: 190h
+        alertname: SecurityUpdatesPending
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: llm1
+            exp_annotations:
+              summary: "llm1 is not working down its security updates"
+              description: "llm1 has not reached zero pending security updates at any point in the last 7 days. Either unattended-upgrades is not applying them, or the remaining ones are blacklisted. Check `unattended-upgrade --dry-run --debug` on the host."
+
+  - interval: 1h
+    name: a host that reached zero during the week does not fire
+    input_series:
+      - series: 'unattended_upgrades_pending_security{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x100 0x2 1x100'
+      - series: 'unattended_upgrades_pending_security_held{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x200'
+    alert_rule_test:
+      - eval_time: 190h
+        alertname: SecurityUpdatesPending
+        exp_alerts: []

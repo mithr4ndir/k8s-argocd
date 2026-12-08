@@ -230,6 +230,27 @@ kube-prometheus-stack:
               annotations:
                 summary: "{{ $labels.instance }} is down"
                 description: "Node exporter on {{ $labels.instance }} has been unreachable for 3 minutes."
+            # NodeDown needs an `up` series. A VM missing from the target list
+            # has none, so it can hang silently: pbs1 had no target from
+            # 2026-11-30 while its backups were failing, and llm1 ran on pve2
+            # unscraped for 5.5 days. This fires on a running, non-template
+            # guest with no vm-node-exporter target at all. A target that exists
+            # but is down is NodeDown's job, so the two never overlap. The
+            # exporter is scraped from both PVE nodes, hence max by.
+            - alert: PveGuestNotScraped
+              expr: |
+                max by (name, id, node) (
+                  pve_guest_info{job="proxmox", type="qemu", template="0"}
+                  * on (id, instance) group_left () (pve_up{job="proxmox"} == 1)
+                )
+                unless on (name)
+                  label_replace(up{job="vm-node-exporter"}, "name", "$1", "instance", "(.*)")
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.name }} is running but Prometheus has no target for it"
+                description: "Proxmox reports {{ $labels.name }} ({{ $labels.id }} on {{ $labels.node }}) running, but there is no vm-node-exporter target for it, so NodeDown cannot fire if it hangs. Usually the VM is missing from the Ansible inventory or prometheus-file-sd-targets is stale: check `kubectl -n monitoring get cm prometheus-file-sd-targets -o yaml` and the last monitoring.yml run."
         - name: node-resources
           rules:
             - alert: HighCpuUsage
@@ -825,14 +846,20 @@ kube-prometheus-stack:
             # once reached zero across a whole week, which is the actual "this
             # host is not working its queue down" condition.
             #
-            # Known remaining noise: hosts whose pending security packages are
-            # deliberately blacklisted never reach zero, so they still fire
-            # (jellyfin and k8cluster2 on nvidia-*, k8cluster1/3 on kernel
-            # metapackages). Fixing that properly means making the metric count
-            # only what unattended-upgrades would actually install rather than
-            # everything in the -security pocket. Tracked separately.
+            # Blacklisted packages are subtracted: the collector reports them as
+            # unattended_upgrades_pending_security_held (ansible-quasarlab
+            # roles/unattended_upgrades). Without that, haproxy on nginx1/nginx2
+            # kept this firing from 2026-11-14 to 2026-12-08 with nothing to do.
+            # `or ... * 0` treats a host whose collector predates held as having
+            # none held, so it keeps alerting on its full count, not go silent.
+            # The subquery step is 15m: a zero shorter than that can be missed,
+            # which only errs toward firing.
             - alert: SecurityUpdatesPending
-              expr: min_over_time(unattended_upgrades_pending_security{job="vm-node-exporter"}[7d]) > 0
+              expr: |
+                min_over_time((
+                  unattended_upgrades_pending_security{job="vm-node-exporter"}
+                  - (unattended_upgrades_pending_security_held{job="vm-node-exporter"} or unattended_upgrades_pending_security{job="vm-node-exporter"} * 0)
+                )[7d:15m]) > 0
               for: 12h
               labels:
                 severity: warning
