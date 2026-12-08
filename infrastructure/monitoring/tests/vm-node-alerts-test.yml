@@ -1,0 +1,88 @@
+# promtool unit tests for PveGuestNotScraped.
+#
+# From 2026-11-30 pbs1 was running in Proxmox but missing from
+# prometheus-file-sd-targets, so it had no `up` series at all and NodeDown
+# could never fire for it. llm1 ran on pve2 for 5.5 days (2026-11-24 to 11-30)
+# the same way. The exporter is scraped from both PVE nodes, so every guest
+# appears twice; the alert must still fire once per guest.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: a running guest with no scrape target fires once
+    input_series:
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/103", name="pbs1", node="pve", type="qemu", template="0"}'
+        values: '1x60'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.11:9221", id="qemu/103", name="pbs1", node="pve", type="qemu", template="0"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/103"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.11:9221", id="qemu/103"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: PveGuestNotScraped
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              name: pbs1
+              id: qemu/103
+              node: pve
+            exp_annotations:
+              summary: "pbs1 is running but Prometheus has no target for it"
+              description: "Proxmox reports pbs1 (qemu/103 on pve) running, but there is no vm-node-exporter target for it, so NodeDown cannot fire if it hangs. Usually the VM is missing from the Ansible inventory or prometheus-file-sd-targets is stale: check `kubectl -n monitoring get cm prometheus-file-sd-targets -o yaml` and the last monitoring.yml run."
+
+  - interval: 1m
+    name: a guest whose target exists but is down is left to NodeDown
+    input_series:
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/117", name="uptime-kuma", node="pve", type="qemu", template="0"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/117"}'
+        values: '1x60'
+      - series: 'up{job="vm-node-exporter", instance="uptime-kuma"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: PveGuestNotScraped
+        exp_alerts: []
+
+  - interval: 1m
+    name: stopped guests, templates and short blips do not fire
+    input_series:
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/9000", name="ubuntu-template", node="pve", type="qemu", template="1"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/9000"}'
+        values: '1x60'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/990", name="scratch", node="pve", type="qemu", template="0"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/990"}'
+        values: '0x60'
+      # A restore test VM that existed for 20 minutes.
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/9118", name="uptime-kuma-restore", node="pve", type="qemu", template="0"}'
+        values: '1x20'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/9118"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: PveGuestNotScraped
+        exp_alerts: []
+
+  - interval: 1m
+    name: NodeDown still fires for a target that is down
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="uptime-kuma"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NodeDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: vm-node-exporter
+              instance: uptime-kuma
+            exp_annotations:
+              summary: "uptime-kuma is down"
+              description: "Node exporter on uptime-kuma has been unreachable for 3 minutes."
