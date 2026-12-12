@@ -154,3 +154,37 @@ loki:
       enabled: false
     lokiCanary:
       enabled: false
+
+# Log sources that must never go quiet. templates/log-source-rules.yaml renders
+# one LogSourceSilent alert per entry. These are literal Loki label matchers:
+# absent_over_time can only notice a stream it has been told to expect, so a new
+# host needs a line here and a decommissioned one must be removed.
+#
+# The quietest source, truenas, still logs hundreds of lines an hour.
+logSources:
+  # pfSense labels itself by FQDN because it sends RFC 5424 syslog.
+  - {name: pfsense, label: host, value: core.home.arpa}
+  - {name: truenas, label: host, value: truenas}
+  # Vector on the VMs and Proxmox hosts (ansible-quasarlab roles/monitoring/vector).
+  - {name: authentik, label: host, value: authentik}
+  - {name: command-center1, label: host, value: command-center1}
+  - {name: jellyfin, label: host, value: jellyfin}
+  - {name: k8cluster1, label: host, value: k8cluster1}
+  - {name: k8cluster2, label: host, value: k8cluster2}
+  - {name: k8cluster3, label: host, value: k8cluster3}
+  - {name: llm1, label: host, value: llm1}
+  - {name: musicbot, label: host, value: musicbot}
+  - {name: nginx1, label: host, value: nginx1}
+  - {name: nginx2, label: host, value: nginx2}
+  - {name: npm, label: host, value: npm}
+  - {name: pbs1, label: host, value: pbs1}
+  - {name: pbs2, label: host, value: pbs2}
+  - {name: postgresql, label: host, value: postgresql}
+  - {name: pve, label: host, value: pve}
+  - {name: pve2, label: host, value: pve2}
+  - {name: timescaleDB, label: host, value: timescaleDB}
+  - {name: uptime-kuma, label: host, value: uptime-kuma}
+  - {name: wazuh, label: host, value: wazuh}
+  # The in-cluster Vector DaemonSet. Pod logs carry no node label, so this only
+  # notices all of them stopping.
+  - {name: kubernetes-pods, label: job, value: kubernetes}

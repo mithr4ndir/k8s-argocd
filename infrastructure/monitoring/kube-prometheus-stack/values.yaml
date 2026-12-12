@@ -490,22 +490,30 @@ kube-prometheus-stack:
       groups:
         - name: etcd-database
           rules:
+            # etcd itself is not scraped (#244), so these read the size each
+            # apiserver reports for the etcd member it talks to. On kubeadm
+            # that is the local member, so `instance` names the node.
+            #
+            # The file is a sawtooth: the weekly defrag (Sunday 04:00 UTC,
+            # ansible-quasarlab k8s_maintenance) takes it to about 48 MB and it
+            # climbs back to about 122 MB. The old 100 MB threshold would fire
+            # most of every week, so 150 MB means growth beyond that cycle.
             - alert: EtcdDbSizeLarge
-              expr: etcd_mvcc_db_total_size_in_bytes > 100e6
+              expr: apiserver_storage_size_bytes{job="apiserver"} > 150e6
               for: 1h
               labels:
                 severity: warning
               annotations:
-                summary: "etcd db {{ $labels.pod }} is {{ $value | humanize1024 }}"
-                description: "etcd member {{ $labels.pod }} has a database larger than 100MB for over 1 hour. Run compaction + defragmentation to reclaim space before the db causes leader election instability. See 2026-04-18 RCA."
+                summary: "etcd db behind {{ $labels.instance }} is {{ $value | humanize1024 }}B"
+                description: "The etcd database reported by apiserver {{ $labels.instance }} has been larger than 150 MB for over 1 hour. The weekly cycle normally peaks near 122 MB, so either the Sunday defrag stopped working or something is writing far more than usual. Check `systemctl status etcd-defrag.timer` on command-center1, then compact and defrag. See the 2026-04-18 RCA."
             - alert: EtcdDbSizeCritical
-              expr: etcd_mvcc_db_total_size_in_bytes > 200e6
+              expr: apiserver_storage_size_bytes{job="apiserver"} > 200e6
               for: 15m
               labels:
                 severity: critical
               annotations:
-                summary: "etcd db {{ $labels.pod }} is {{ $value | humanize1024 }} (critical)"
-                description: "etcd member {{ $labels.pod }} has a database larger than 200MB. This caused controller-manager crash-loops in the 2026-04-18 incident at 124MB. Immediate compaction + defrag required."
+                summary: "etcd db behind {{ $labels.instance }} is {{ $value | humanize1024 }}B (critical)"
+                description: "The etcd database reported by apiserver {{ $labels.instance }} has been larger than 200 MB for 15 minutes. In the 2026-04-18 incident the control plane became unstable at about 125 MB of undefragmented data. Compact and defrag now, one member at a time."
 
     external-secrets-health:
       groups:
@@ -1479,22 +1487,38 @@ kube-prometheus-stack:
                 description: "Prometheus has been unable to scrape SNMP target {{ $labels.instance }} for 3 minutes. Either snmp-exporter is down or the device is unreachable. Check `kubectl -n monitoring logs deploy/snmp-exporter-prometheus-snmp-exporter` and ping the target."
         - name: snmp-link-status
           rules:
+            # if_mib exports no ifAlias label here, and ifAdminStatus is its own
+            # metric rather than a label, so match on ifName and join.
             - alert: SwitchUplinkDown
-              expr: ifOperStatus{job="snmp-switch", ifAlias=~"(?i).*(uplink|pfsense|wan).*"} != 1
+              # Port 16 is the pfSense uplink, identified 2026-12-12 by watching
+              # which port's ifHCInOctets rose during a 270 MB internet
+              # download. If the cable moves, update it here and in
+              # SwitchPortDown; until then this fires, which is the safe way
+              # for it to be wrong.
+              expr: ifOperStatus{job="snmp-switch", ifName="gigabitEthernet 1/0/16"} != 1
               for: 1m
               labels:
                 severity: critical
               annotations:
                 summary: "Switch uplink {{ $labels.ifName }} on {{ $labels.instance }} is down"
-                description: "Interface {{ $labels.ifName }} (alias '{{ $labels.ifAlias }}') has ifOperStatus != up for 1 minute. The switch's path to pfSense is broken. Check cable and pfSense LAN port status."
+                description: "Interface {{ $labels.ifName }} has ifOperStatus != up for 1 minute. The switch's path to pfSense is broken. Check cable and pfSense LAN port status. Discord is unreachable from the lab while this is down, so this may only arrive after recovery."
             - alert: SwitchPortDown
-              expr: ifOperStatus{job="snmp-switch", ifAdminStatus="1"} == 2
+              # Ten ports are unused, so admin-up and oper-down alone would fire
+              # for each of them forever. up is 1 and down is 2, so a minimum of
+              # 1 over the last day means the port had link recently. The alert
+              # therefore clears after a day if the port stays down on purpose.
+              expr: |
+                ifOperStatus{job="snmp-switch", ifName!="gigabitEthernet 1/0/16"} == 2
+                and on (instance, ifIndex)
+                ifAdminStatus{job="snmp-switch"} == 1
+                and on (instance, ifIndex)
+                min_over_time(ifOperStatus{job="snmp-switch"}[1d]) == 1
               for: 5m
               labels:
                 severity: warning
               annotations:
                 summary: "Switch port {{ $labels.ifName }} on {{ $labels.instance }} is down"
-                description: "Interface {{ $labels.ifName }} (alias '{{ $labels.ifAlias }}') is administratively up but operationally down for 5 minutes. Cable, link partner, or speed/duplex mismatch."
+                description: "Interface {{ $labels.ifName }} had link within the last day and is now administratively up but operationally down for 5 minutes. Cable, link partner, or speed/duplex mismatch. This clears by itself after a day even if the port is still down."
         - name: snmp-link-quality
           rules:
             - alert: SwitchInterfaceErrors

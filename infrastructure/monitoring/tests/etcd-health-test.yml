@@ -1,0 +1,43 @@
+# promtool unit tests for the etcd-health group. The series shape is copied from
+# the live apiserver_storage_size_bytes: etcd is not scraped, so a rule on an
+# etcd_* metric can never fire (#244).
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: the normal weekly peak is quiet, 160 MB warns, 210 MB is critical
+    input_series:
+      # 121.655296 MB is the highest value seen in the two weeks to 2026-12-12.
+      - series: 'apiserver_storage_size_bytes{job="apiserver", instance="192.168.1.91:6443", storage_cluster_id="etcd-0"}'
+        values: '121655296x200'
+      - series: 'apiserver_storage_size_bytes{job="apiserver", instance="192.168.1.90:6443", storage_cluster_id="etcd-0"}'
+        values: '160000000x200'
+      - series: 'apiserver_storage_size_bytes{job="apiserver", instance="192.168.1.89:6443", storage_cluster_id="etcd-0"}'
+        values: '121655296x99 210000000x100'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="EtcdDbSizeLarge", alertstate="firing"})
+        eval_time: 50m
+        exp_samples: []
+      - expr: count by (instance) (ALERTS{alertname="EtcdDbSizeLarge", alertstate="firing"})
+        eval_time: 70m
+        exp_samples:
+          - labels: '{instance="192.168.1.90:6443"}'
+            value: 1
+      - expr: count(ALERTS{alertname="EtcdDbSizeCritical", alertstate="firing"})
+        eval_time: 110m
+        exp_samples: []
+    alert_rule_test:
+      - eval_time: 120m
+        alertname: EtcdDbSizeCritical
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: apiserver
+              instance: 192.168.1.89:6443
+              storage_cluster_id: etcd-0
+            exp_annotations:
+              summary: "etcd db behind 192.168.1.89:6443 is 200.3MiB (critical)"
+              description: "The etcd database reported by apiserver 192.168.1.89:6443 has been larger than 200 MB for 15 minutes. In the 2026-04-18 incident the control plane became unstable at about 125 MB of undefragmented data. Compact and defrag now, one member at a time."
