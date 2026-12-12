@@ -9,21 +9,20 @@ controllers:
     containers:
       main:
         image:
-          repository: fallenbagel/jellyseerr
-          tag: "2.7.3"
+          repository: ghcr.io/seerr-team/seerr
+          tag: "v3.5.2"
           pullPolicy: IfNotPresent
         securityContext:
-          runAsUser: 0
-          runAsGroup: 0
-          allowPrivilegeEscalation: true
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
           capabilities:
             drop: ["ALL"]
-            add: ["SETUID","SETGID","CHOWN"]
+          seccompProfile:
+            type: RuntimeDefault
         env:
-          PUID: "1000"
-          PGID: "1000"
           TZ: "America/Los_Angeles"
-          UMASK: "002"
           LOG_LEVEL: "info"
         ports:
           - name: http
@@ -72,4 +71,4 @@ persistence:
     storageClass: k8s-nfs
     # existingClaim: jellyseerr-config
     globalMounts:
-      - path: /app/config      # NOTE: jellyseerr expects /app/config
+      - path: /app/config      # NOTE: seerr expects /app/config

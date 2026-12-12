@@ -86,15 +86,9 @@ spec:
         - env:
           - name: LOG_LEVEL
             value: info
-          - name: PGID
-            value: "1000"
-          - name: PUID
-            value: "1000"
           - name: TZ
             value: America/Los_Angeles
-          - name: UMASK
-            value: "002"
-          image: fallenbagel/jellyseerr:2.7.3
+          image: ghcr.io/seerr-team/seerr:v3.5.2
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
@@ -113,16 +107,15 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 5
           securityContext:
-            allowPrivilegeEscalation: true
+            allowPrivilegeEscalation: false
             capabilities:
-              add:
-              - SETUID
-              - SETGID
-              - CHOWN
               drop:
               - ALL
-            runAsGroup: 0
-            runAsUser: 0
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
           startupProbe:
             failureThreshold: 120
             initialDelaySeconds: 10
