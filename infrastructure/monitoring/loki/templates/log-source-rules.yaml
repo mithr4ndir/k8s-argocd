@@ -1,0 +1,38 @@
+# One alert per expected log source, from logSources in values.yaml. pfSense
+# syslog stopped on 2026-11-14 and nobody noticed for four weeks, because every
+# other log alert needs lines to arrive before it can fire.
+# See jellyseerr-rules.yaml for how the sidecar and the "fake" tenant work.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loki-rules-log-sources
+  namespace: monitoring
+  labels:
+    loki_rule: "1"
+  annotations:
+    k8s-sidecar-target-directory: /rules/fake
+data:
+  log-sources.yaml: |
+    groups:
+      - name: log-sources
+        # Each rule reads 30 minutes of one source, so evaluate gently.
+        interval: 5m
+        rules:
+          {{- /* The label is log_source, not source: Alertmanager routes source="wazuh" to the SIEM group. */}}
+          {{- range .Values.logSources }}
+          - alert: LogSourceSilent
+            expr: absent_over_time({ {{- .label }}={{ .value | quote -}} }[30m])
+            for: 30m
+            labels:
+              severity: warning
+              log_source: {{ .name | quote }}
+            annotations:
+              summary: "No logs from {{ .name }} for about an hour"
+              description: >-
+                Loki has received nothing matching {{ .label }}={{ .value }} for
+                about an hour. If many sources are silent at once, suspect Loki
+                or the network. For one host, check that it is up and that
+                vector.service is running; pfSense and TrueNAS send syslog to
+                the Vector aggregator at 192.168.1.232:5514 instead. If the host
+                was retired, remove it from logSources in the Loki values.
+          {{- end }}

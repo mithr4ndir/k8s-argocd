@@ -1,0 +1,74 @@
+# promtool unit tests for the link-status rules in snmp-network-alerts. Labels
+# are copied from what snmp-exporter returns for the TL-SG2016P: no ifAlias, and
+# ifAdminStatus only as a metric.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: uplink loss is critical, and is not reported twice as a port
+    input_series:
+      - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49168", ifName="gigabitEthernet 1/0/16"}'
+        values: '1x19 2x20'
+      - series: 'ifAdminStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49168", ifName="gigabitEthernet 1/0/16"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SwitchUplinkDown
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: SwitchUplinkDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: snmp-switch
+              instance: 192.168.1.2
+              ifIndex: "49168"
+              ifName: gigabitEthernet 1/0/16
+            exp_annotations:
+              summary: "Switch uplink gigabitEthernet 1/0/16 on 192.168.1.2 is down"
+              description: "Interface gigabitEthernet 1/0/16 has ifOperStatus != up for 1 minute. The switch's path to pfSense is broken. Check cable and pfSense LAN port status. Discord is unreachable from the lab while this is down, so this may only arrive after recovery."
+      - eval_time: 30m
+        alertname: SwitchPortDown
+        exp_alerts: []
+
+  - interval: 1m
+    name: a port that loses link warns; unused and admin-down ports do not
+    input_series:
+      # Port 14 (pve) loses link at 20m.
+      - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49166", ifName="gigabitEthernet 1/0/14"}'
+        values: '1x19 2x1600'
+      - series: 'ifAdminStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49166", ifName="gigabitEthernet 1/0/14"}'
+        values: '1x1620'
+      # Port 1 has never had link.
+      - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49153", ifName="gigabitEthernet 1/0/1"}'
+        values: '2x1620'
+      - series: 'ifAdminStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49153", ifName="gigabitEthernet 1/0/1"}'
+        values: '1x1620'
+      # Port 12 is switched off on purpose at 20m.
+      - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49164", ifName="gigabitEthernet 1/0/12"}'
+        values: '1x19 2x1600'
+      - series: 'ifAdminStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49164", ifName="gigabitEthernet 1/0/12"}'
+        values: '1x19 2x1600'
+    alert_rule_test:
+      - eval_time: 22m
+        alertname: SwitchPortDown
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: SwitchPortDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: snmp-switch
+              instance: 192.168.1.2
+              ifIndex: "49166"
+              ifName: gigabitEthernet 1/0/14
+            exp_annotations:
+              summary: "Switch port gigabitEthernet 1/0/14 on 192.168.1.2 is down"
+              description: "Interface gigabitEthernet 1/0/14 had link within the last day and is now administratively up but operationally down for 5 minutes. Cable, link partner, or speed/duplex mismatch. This clears by itself after a day even if the port is still down."
+      # A day after the link was lost the port counts as unused.
+      - eval_time: 1500m
+        alertname: SwitchPortDown
+        exp_alerts: []
