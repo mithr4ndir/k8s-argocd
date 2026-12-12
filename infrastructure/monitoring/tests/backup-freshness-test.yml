@@ -1,0 +1,284 @@
+# promtool unit tests for the backup freshness alerts. The PostgreSQL label set is
+# copied from the live series on 2026-12-12. The etcd one is the same job on the
+# k8s nodes. promtool's clock starts at the epoch, so `1x400` is a last success
+# just before the test began and `0+300x400` at 5m is always fresh.
+rule_files:
+  - rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 5m
+    name: 'PostgresqlBackup: runs stopping is stale after 26h, not before, although the last run succeeded'
+    input_series:
+      - series: postgresql_backup_last_success_timestamp_seconds{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x400
+      - series: postgresql_backup_last_run_success{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x400
+      - series: up{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x400
+    alert_rule_test:
+      - eval_time: 26h
+        alertname: PostgresqlBackupStale
+        exp_alerts: []
+      - eval_time: 26h10m
+        alertname: PostgresqlBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: postgresql
+              target_address: 192.168.1.123:9100
+            exp_annotations:
+              summary: No good PostgreSQL dump on postgresql for over 26h
+              description: The daily dump on postgresql last succeeded over 26 hours ago, so it has missed a whole run. Check /var/log/pg_backup.log, the postgres user's crontab and that /mnt/pg_backup is mounted.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+      - eval_time: 26h10m
+        alertname: PostgresqlBackupFailed
+        exp_alerts: []
+      - eval_time: 26h10m
+        alertname: PostgresqlBackupMetricsMissing
+        exp_alerts: []
+  - interval: 5m
+    name: 'PostgresqlBackup: a daily success with one slow day stays quiet, and one failed run fires Failed only'
+    input_series:
+      - series: postgresql_backup_last_success_timestamp_seconds{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x287 86400x287 86400x20
+      - series: postgresql_backup_last_run_success{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x287 1x100 0x208
+      - series: up{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x600
+    alert_rule_test:
+      - eval_time: 23h55m
+        alertname: PostgresqlBackupStale
+        exp_alerts: []
+      - eval_time: 32h
+        alertname: PostgresqlBackupFailed
+        exp_alerts: []
+      - eval_time: 33h
+        alertname: PostgresqlBackupFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: postgresql
+              target_address: 192.168.1.123:9100
+            exp_annotations:
+              summary: The last PostgreSQL dump on postgresql failed
+              description: At least one database, the globals file or the prune failed in the last run on postgresql. Older dumps are kept while runs fail. Check /var/log/pg_backup.log.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+      - eval_time: 33h
+        alertname: PostgresqlBackupStale
+        exp_alerts: []
+  - interval: 5m
+    name: 'PostgresqlBackup: no metrics fires after 2h, and only where they are missing'
+    input_series:
+      - series: up{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x60
+    alert_rule_test:
+      - eval_time: 1h55m
+        alertname: PostgresqlBackupMetricsMissing
+        exp_alerts: []
+      - eval_time: 2h
+        alertname: PostgresqlBackupMetricsMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: postgresql
+              target_address: 192.168.1.123:9100
+            exp_annotations:
+              summary: postgresql reports no PostgreSQL backup metrics
+              description: node_exporter on postgresql is up but has exported no postgresql_backup metrics for 2 hours, so nothing would notice the dump stopping. Check postgresql_backup.prom in the textfile directory and that the backup script is still deployed.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+      - eval_time: 4h
+        alertname: PostgresqlBackupStale
+        exp_alerts: []
+      - eval_time: 4h
+        alertname: PostgresqlBackupFailed
+        exp_alerts: []
+  - interval: 5m
+    name: 'PostgresqlBackup: a host that is down is NodeDown, not missing metrics'
+    input_series:
+      - series: up{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 4h
+        alertname: PostgresqlBackupMetricsMissing
+        exp_alerts: []
+  - interval: 5m
+    name: 'PostgresqlBackup: never having succeeded (0) is stale'
+    input_series:
+      - series: postgresql_backup_last_success_timestamp_seconds{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: '0x400'
+      - series: postgresql_backup_last_run_success{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: '0x400'
+      - series: up{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100"}
+        values: 1x400
+    alert_rule_test:
+      - eval_time: 27h
+        alertname: PostgresqlBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: postgresql
+              target_address: 192.168.1.123:9100
+            exp_annotations:
+              summary: No good PostgreSQL dump on postgresql for over 26h
+              description: The daily dump on postgresql last succeeded over 26 hours ago, so it has missed a whole run. Check /var/log/pg_backup.log, the postgres user's crontab and that /mnt/pg_backup is mounted.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+      - eval_time: 27h
+        alertname: PostgresqlBackupFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: postgresql
+              target_address: 192.168.1.123:9100
+            exp_annotations:
+              summary: The last PostgreSQL dump on postgresql failed
+              description: At least one database, the globals file or the prune failed in the last run on postgresql. Older dumps are kept while runs fail. Check /var/log/pg_backup.log.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+  - interval: 5m
+    name: 'EtcdSnapshot: runs stopping is stale after 26h, not before, although the last run succeeded'
+    input_series:
+      - series: etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x400
+      - series: etcd_snapshot_last_run_success{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x400
+      - series: up{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x400
+      - series: etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter", instance="k8cluster2", target_address="192.168.1.89:9100"}
+        values: 0+300x400
+      - series: etcd_snapshot_last_run_success{job="vm-node-exporter", instance="k8cluster2", target_address="192.168.1.89:9100"}
+        values: 1x400
+      - series: up{job="vm-node-exporter", instance="k8cluster2", target_address="192.168.1.89:9100"}
+        values: 1x400
+    alert_rule_test:
+      - eval_time: 26h
+        alertname: EtcdSnapshotStale
+        exp_alerts: []
+      - eval_time: 26h10m
+        alertname: EtcdSnapshotStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: k8cluster1
+              target_address: 192.168.1.90:9100
+            exp_annotations:
+              summary: No good etcd snapshot from k8cluster1 for over 26h
+              description: The daily etcd snapshot on k8cluster1 last succeeded over 26 hours ago. If every control-plane node is listed, the cluster state has no recent copy off the nodes. Check `systemctl list-timers etcd-snapshot.timer` and `journalctl -u etcd-snapshot.service`.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd
+      - eval_time: 26h10m
+        alertname: EtcdSnapshotFailed
+        exp_alerts: []
+      - eval_time: 26h10m
+        alertname: EtcdSnapshotMetricsMissing
+        exp_alerts: []
+  - interval: 5m
+    name: 'EtcdSnapshot: a daily success with one slow day stays quiet, and one failed run fires Failed only'
+    input_series:
+      - series: etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x287 86400x287 86400x20
+      - series: etcd_snapshot_last_run_success{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x287 1x100 0x208
+      - series: up{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x600
+    alert_rule_test:
+      - eval_time: 23h55m
+        alertname: EtcdSnapshotStale
+        exp_alerts: []
+      - eval_time: 32h
+        alertname: EtcdSnapshotFailed
+        exp_alerts: []
+      - eval_time: 33h
+        alertname: EtcdSnapshotFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: k8cluster1
+              target_address: 192.168.1.90:9100
+            exp_annotations:
+              summary: The last etcd snapshot on k8cluster1 failed
+              description: The last run on k8cluster1 did not save, verify, encrypt, copy and prune cleanly. Older snapshots are kept while runs fail. Check `journalctl -u etcd-snapshot.service -n 50`.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd
+      - eval_time: 33h
+        alertname: EtcdSnapshotStale
+        exp_alerts: []
+  - interval: 5m
+    name: 'EtcdSnapshot: no metrics fires after 2h, and only where they are missing'
+    input_series:
+      - series: up{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x60
+      - series: etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter", instance="k8cluster2", target_address="192.168.1.89:9100"}
+        values: 0+300x400
+      - series: etcd_snapshot_last_run_success{job="vm-node-exporter", instance="k8cluster2", target_address="192.168.1.89:9100"}
+        values: 1x400
+      - series: up{job="vm-node-exporter", instance="k8cluster2", target_address="192.168.1.89:9100"}
+        values: 1x400
+    alert_rule_test:
+      - eval_time: 1h55m
+        alertname: EtcdSnapshotMetricsMissing
+        exp_alerts: []
+      - eval_time: 2h
+        alertname: EtcdSnapshotMetricsMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: k8cluster1
+              target_address: 192.168.1.90:9100
+            exp_annotations:
+              summary: k8cluster1 reports no etcd snapshot metrics
+              description: node_exporter on k8cluster1 is up but has exported no etcd_snapshot metrics for 2 hours. Either the snapshot role is not applied there, or etcd_snapshot.prom was removed. Until it is fixed, assume this node takes no etcd snapshots.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd
+      - eval_time: 4h
+        alertname: EtcdSnapshotStale
+        exp_alerts: []
+      - eval_time: 4h
+        alertname: EtcdSnapshotFailed
+        exp_alerts: []
+  - interval: 5m
+    name: 'EtcdSnapshot: a host that is down is NodeDown, not missing metrics'
+    input_series:
+      - series: up{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 4h
+        alertname: EtcdSnapshotMetricsMissing
+        exp_alerts: []
+  - interval: 5m
+    name: 'EtcdSnapshot: never having succeeded (0) is stale'
+    input_series:
+      - series: etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: '0x400'
+      - series: etcd_snapshot_last_run_success{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: '0x400'
+      - series: up{job="vm-node-exporter", instance="k8cluster1", target_address="192.168.1.90:9100"}
+        values: 1x400
+    alert_rule_test:
+      - eval_time: 27h
+        alertname: EtcdSnapshotStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: k8cluster1
+              target_address: 192.168.1.90:9100
+            exp_annotations:
+              summary: No good etcd snapshot from k8cluster1 for over 26h
+              description: The daily etcd snapshot on k8cluster1 last succeeded over 26 hours ago. If every control-plane node is listed, the cluster state has no recent copy off the nodes. Check `systemctl list-timers etcd-snapshot.timer` and `journalctl -u etcd-snapshot.service`.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd
+      - eval_time: 27h
+        alertname: EtcdSnapshotFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: k8cluster1
+              target_address: 192.168.1.90:9100
+            exp_annotations:
+              summary: The last etcd snapshot on k8cluster1 failed
+              description: The last run on k8cluster1 did not save, verify, encrypt, copy and prune cleanly. Older snapshots are kept while runs fail. Check `journalctl -u etcd-snapshot.service -n 50`.
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd

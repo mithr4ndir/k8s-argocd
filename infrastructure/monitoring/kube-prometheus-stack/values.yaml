@@ -1362,6 +1362,91 @@ kube-prometheus-stack:
                 summary: "PBS backup collector has not run for over an hour"
                 description: "pbs-backup-collector.timer on {{ $labels.instance }} fires every 10 minutes and has not completed for over an hour, so backup freshness metrics are frozen and PbsBackupJobStale may be reporting the collector rather than the backups. Check `systemctl status pbs-backup-collector.timer pbs-backup-collector.service`."
 
+    backup-freshness-alerts:
+      groups:
+        # The nightly PostgreSQL dump (ansible-quasarlab roles/postgresql) was
+        # mounted, scheduled and empty for months: cron could not execute the
+        # script and nothing watched the result (found 2026-12-12). The script
+        # writes these metrics at the end of every run, failed ones included.
+        #
+        # Three alerts because each covers what the others cannot see:
+        #   Failed          the last run said so, within minutes
+        #   Stale           no run at all, so last_run_success stays 1 forever
+        #   MetricsMissing  no series at all, so both rules above return nothing
+        # MetricsMissing needs the exporter to be up, so a host that is down is
+        # only NodeDown.
+        - name: postgresql-backup
+          rules:
+            # Daily at 02:00 UTC. A script that has never succeeded exports 0,
+            # which is also older than 26h, so it fires here too.
+            - alert: PostgresqlBackupStale
+              expr: time() - postgresql_backup_last_success_timestamp_seconds{job="vm-node-exporter"} > 26 * 3600
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "No good PostgreSQL dump on {{ $labels.instance }} for over 26h"
+                description: "The daily dump on {{ $labels.instance }} last succeeded over 26 hours ago, so it has missed a whole run. Check /var/log/pg_backup.log, the postgres user's crontab and that /mnt/pg_backup is mounted."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+            - alert: PostgresqlBackupFailed
+              expr: postgresql_backup_last_run_success{job="vm-node-exporter"} == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last PostgreSQL dump on {{ $labels.instance }} failed"
+                description: "At least one database, the globals file or the prune failed in the last run on {{ $labels.instance }}. Older dumps are kept while runs fail. Check /var/log/pg_backup.log."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+            - alert: PostgresqlBackupMetricsMissing
+              expr: |
+                up{job="vm-node-exporter", instance="postgresql"} == 1
+                unless on (instance)
+                postgresql_backup_last_success_timestamp_seconds{job="vm-node-exporter"}
+              for: 2h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} reports no PostgreSQL backup metrics"
+                description: "node_exporter on {{ $labels.instance }} is up but has exported no postgresql_backup metrics for 2 hours, so nothing would notice the dump stopping. Check postgresql_backup.prom in the textfile directory and that the backup script is still deployed."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+
+        # Daily encrypted etcd snapshot on each control-plane node
+        # (ansible-quasarlab roles/k8s/etcd_snapshot), at staggered hours. Every
+        # member holds the full keyspace, so one stale node is lost redundancy
+        # and three stale nodes are no backup.
+        - name: etcd-snapshot
+          rules:
+            - alert: EtcdSnapshotStale
+              expr: time() - etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter"} > 26 * 3600
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "No good etcd snapshot from {{ $labels.instance }} for over 26h"
+                description: "The daily etcd snapshot on {{ $labels.instance }} last succeeded over 26 hours ago. If every control-plane node is listed, the cluster state has no recent copy off the nodes. Check `systemctl list-timers etcd-snapshot.timer` and `journalctl -u etcd-snapshot.service`."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd"
+            - alert: EtcdSnapshotFailed
+              expr: etcd_snapshot_last_run_success{job="vm-node-exporter"} == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last etcd snapshot on {{ $labels.instance }} failed"
+                description: "The last run on {{ $labels.instance }} did not save, verify, encrypt, copy and prune cleanly. Older snapshots are kept while runs fail. Check `journalctl -u etcd-snapshot.service -n 50`."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd"
+            - alert: EtcdSnapshotMetricsMissing
+              expr: |
+                up{job="vm-node-exporter", instance=~"k8cluster[0-9]+"} == 1
+                unless on (instance)
+                etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter"}
+              for: 2h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} reports no etcd snapshot metrics"
+                description: "node_exporter on {{ $labels.instance }} is up but has exported no etcd_snapshot metrics for 2 hours. Either the snapshot role is not applied there, or etcd_snapshot.prom was removed. Until it is fixed, assume this node takes no etcd snapshots."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd"
+
     memory-sync-alerts:
       groups:
         # memory-sync.timer on command-center1 (ansible-quasarlab roles/cmd_center)
