@@ -4,7 +4,15 @@
 
 HELM_CHART_REPO ?= https://metallb.github.io/metallb
 HELM_VERSION    ?= 0.15.2
-RELEASE_NAME    ?= metallb
+CHART_NAME      ?= metallb
+
+# Pinned on purpose: the live resources are named release-name-*. Helm used that
+# default because the chart was once passed as the only argument. Do not set this
+# to the chart name. With prune and selfHeal on, changing it renames
+# most MetalLB objects: ArgoCD prunes the controller and speaker DaemonSet
+# and creates new ones, interrupting all LoadBalancer IPs.
+RELEASE_NAME    := release-name
+
 RELEASE_OUTPUT  := .helm-tmp-$(RELEASE_NAME)
 NAMESPACE       ?= metallb-system
 VALUES_FILE     ?= values.yaml
@@ -33,7 +41,7 @@ render: ensure-deps
 	@rm -rf $(RELEASE_OUTPUT)
 	@mkdir -p $(RELEASE_OUTPUT)
 	@helm template \
-		$(RELEASE_NAME) \
+		$(RELEASE_NAME) $(CHART_NAME) \
 		--repo $(HELM_CHART_REPO) \
 		--version $(HELM_VERSION) \
 		--namespace $(NAMESPACE) \
