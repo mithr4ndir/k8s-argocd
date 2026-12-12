@@ -4,7 +4,16 @@
 
 HELM_CHART_REPO ?= https://kubernetes-sigs.github.io/nfs-subdir-external-provisioner
 HELM_VERSION    ?= 4.0.18
-RELEASE_NAME    ?= nfs-subdir-external-provisioner
+CHART_NAME      ?= nfs-subdir-external-provisioner
+
+# Pinned on purpose: the live resources are named release-name-*. Helm used that
+# default because the chart was once passed as the only argument. Do not set this
+# to the chart name. With prune and selfHeal on, changing it renames
+# the provisioner Deployment and the StorageClass provisioner field. That
+# field is immutable, so the sync fails, and existing k8s-nfs PVCs are tied
+# to the old provisioner name.
+RELEASE_NAME    := release-name
+
 RELEASE_OUTPUT  := .helm-tmp-$(RELEASE_NAME)
 NAMESPACE       ?= nfs
 VALUES_FILE     ?= values.yaml
@@ -29,7 +38,7 @@ render: ensure-deps
 	@rm -rf $(RELEASE_OUTPUT)
 	@mkdir -p $(RELEASE_OUTPUT)
 	@helm template \
-		$(RELEASE_NAME) \
+		$(RELEASE_NAME) $(CHART_NAME) \
 		--repo $(HELM_CHART_REPO) \
 		--version $(HELM_VERSION) \
 		--namespace $(NAMESPACE) \

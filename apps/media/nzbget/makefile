@@ -4,7 +4,15 @@
 
 HELM_CHART_REPO ?= https://k8s-at-home.com/charts/
 HELM_VERSION    ?= 12.4.2
-RELEASE_NAME    ?= nzbget
+CHART_NAME      ?= nzbget
+
+# Pinned on purpose: the live resources are named release-name-*. Helm used that
+# default because the chart was once passed as the only argument. Do not set this
+# to the chart name. With prune and selfHeal on, changing it renames
+# the Deployment, Service and config PVC: ArgoCD prunes the old PVC and the
+# app starts on a new, empty /config.
+RELEASE_NAME    := release-name
+
 RELEASE_OUTPUT  := .helm-tmp-$(RELEASE_NAME)
 NAMESPACE       ?= media
 VALUES_FILE     ?= values.yaml
@@ -29,7 +37,7 @@ render: ensure-deps
 	@rm -rf $(RELEASE_OUTPUT)
 	@mkdir -p $(RELEASE_OUTPUT)
 	@helm template \
-		$(RELEASE_NAME) \
+		$(RELEASE_NAME) $(CHART_NAME) \
 		--repo $(HELM_CHART_REPO) \
 		--version $(HELM_VERSION) \
 		--namespace $(NAMESPACE) \
