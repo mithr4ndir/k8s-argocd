@@ -29,16 +29,23 @@ manifests and committed, then ArgoCD reconciles the cluster against this repo. P
 
 ## Validation
 
-CI covers exactly one component. `.github/workflows/build-discord-alert-proxy.yml` builds
-and Trivy-scans the discord-alert-proxy image and fails on HIGH or CRITICAL. Nothing else
-in this repo is validated by CI: no Helm render, no kustomize build, no YAML lint. The two
-test directories under `apps/science/` and `infrastructure/monitoring/` are run by nothing.
+`.github/workflows/ci.yml` runs on every pull request. It finds every ArgoCD application
+from `bootstrap/`, renders each one, then runs kubeconform (strict), promtool, lokitool and
+the alert rule unit tests. It also diffs the render against `main` and fails if a PVC, PV,
+StorageClass, stateful workload with storage, MetalLB pool or speaker is removed or renamed.
+To do that on purpose, add the resource to `.github/allowed-removals.txt` in the same PR.
+CI does not check whether a changed image exists or whether a pod would start, and nothing
+runs `apps/science/tests/`.
+
+`build-discord-alert-proxy.yml` builds and Trivy-scans the discord-alert-proxy image and
+fails on HIGH or CRITICAL.
 
 Locally:
 
 ```
 make all                        # in a component dir: re-render from values.yaml
 kubectl kustomize environments/dev   # local render of the root graph, no cluster contact
+python3 scripts/ci/gitops_ci.py render . /tmp/render   # every application, as CI does (new directory)
 ```
 
 `kubectl kustomize environments/dev` validates the local resource graph only. It does not

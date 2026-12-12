@@ -1,0 +1,121 @@
+name: CI
+
+# No path filters: a required check that never starts blocks the pull request.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Match what is deployed. Bump these together with the cluster.
+  KUBE_VERSION: "1.33.11"
+  HELM_VERSION: "3.17.1" # bundled with ArgoCD v3.0.23
+  HELM_SHA256: 3b66f3cd28409f29832b1b35b43d9922959a32d795003149707fea84cbcd4469
+  KUSTOMIZE_VERSION: "5.6.0" # bundled with ArgoCD v3.0.23
+  KUSTOMIZE_SHA256: 54e4031ddc4e7fc59e408da29e7c646e8e57b8088c51b84b3df0864f47b5148f
+  PROMETHEUS_VERSION: "2.55.0" # promtool, running Prometheus
+  PROMETHEUS_SHA256: 7a6b6d5ea003e8d59def294392c64e28338da627bf760cf268e788d6a8832a23
+  PROMTOOL_IMAGE: prom/prometheus:v2.55.0@sha256:378f4e03703557d1c6419e6caccf922f96e6d88a530f7431d66a4c4f4b1000fe
+  LOKI_VERSION: "3.4.2" # lokitool, running Loki
+  LOKITOOL_SHA256: 29457a362882b726226bcbfc7416567954f5bc3aff59ed0695937fbc32d15186
+  KUBECONFORM_VERSION: "0.8.0"
+  KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+  # Schema repositories have no useful releases, so pin commits.
+  K8S_SCHEMAS: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/8f3a9bddccbbf525cf0ec3580f752659011e1fa8
+  CRD_SCHEMAS: https://raw.githubusercontent.com/datreeio/CRDs-catalog/d2e317b7e8745be8edec578f8fab731be1a4a345
+
+defaults:
+  run:
+    shell: bash # adds pipefail
+
+jobs:
+  validate:
+    # This name is the required status check on main. Renaming it blocks every merge.
+    name: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the gate also renders the base commit
+          persist-credentials: false
+
+      - name: Install pinned tools
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          cd "$(mktemp -d)"
+          fetch() { # url sha256 file
+            curl -fsSL --retry 5 --retry-all-errors -o "$3" "$1"
+            echo "$2  $3" | sha256sum --check --quiet
+          }
+          gh=https://github.com
+          fetch "https://get.helm.sh/helm-v${HELM_VERSION}-linux-amd64.tar.gz" "$HELM_SHA256" helm.tgz
+          fetch "$gh/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" "$KUSTOMIZE_SHA256" kustomize.tgz
+          fetch "$gh/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" "$KUBECONFORM_SHA256" kubeconform.tgz
+          fetch "$gh/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz" "$PROMETHEUS_SHA256" prometheus.tgz
+          fetch "$gh/grafana/loki/releases/download/v${LOKI_VERSION}/lokitool-linux-amd64.zip" "$LOKITOOL_SHA256" lokitool.zip
+          tar xzf helm.tgz -C "$bin" --strip-components=1 linux-amd64/helm
+          tar xzf kustomize.tgz -C "$bin" kustomize
+          tar xzf kubeconform.tgz -C "$bin" kubeconform
+          tar xzf prometheus.tgz -C "$bin" --strip-components=1 "prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool"
+          unzip -q lokitool.zip
+          install -m 0755 lokitool-linux-amd64 "$bin/lokitool"
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Test the CI script
+        run: python3 -m unittest discover -v -s scripts/ci
+
+      - name: Render every ArgoCD application
+        id: render
+        run: |
+          python3 scripts/ci/gitops_ci.py render . "$RUNNER_TEMP/head"
+          python3 scripts/ci/gitops_ci.py schemas "$RUNNER_TEMP/head"
+          python3 scripts/ci/gitops_ci.py rules "$RUNNER_TEMP/head"
+
+      # A missing schema is an error. CRD objects are skipped because no schema is
+      # published for that kind. Schemas from our own CRDs win over the catalog.
+      - name: Validate manifests with kubeconform
+        run: |
+          kubeconform -strict -summary -skip CustomResourceDefinition \
+            -kubernetes-version "$KUBE_VERSION" \
+            -schema-location "$RUNNER_TEMP/head/schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
+            -schema-location "$K8S_SCHEMAS/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json" \
+            -schema-location "$CRD_SCHEMAS/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
+            "$RUNNER_TEMP/head/manifests"
+
+      # From here on, run each check even if an earlier one failed, to report
+      # everything in one go. All of them need the render.
+      - name: Check Prometheus rules
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
+        run: promtool check rules "$RUNNER_TEMP"/head/rules/prometheus/*.yaml
+
+      # Loki rules are LogQL, which promtool cannot parse.
+      - name: Check Loki rules
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
+        run: lokitool rules check "$RUNNER_TEMP"/head/rules/loki/*
+
+      - name: Run alert rule unit tests
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
+        run: infrastructure/monitoring/tests/run-rule-tests.sh
+
+      - name: Diff against main, refuse to lose storage or IP pools
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          # A pull request is checked out as a merge commit whose first parent is main.
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then base="$PUSH_BEFORE"; else base="$(git rev-parse HEAD^1)"; fi
+          echo "base: $base"
+          git worktree add --detach "$RUNNER_TEMP/base-tree" "$base"
+          python3 scripts/ci/gitops_ci.py render "$RUNNER_TEMP/base-tree" "$RUNNER_TEMP/base"
+          python3 scripts/ci/gitops_ci.py gate "$RUNNER_TEMP/base" "$RUNNER_TEMP/head" \
+            --allow .github/allowed-removals.txt

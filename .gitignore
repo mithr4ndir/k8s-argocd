@@ -9,3 +9,6 @@
 
 # Local MCP config
 .mcp.json
+
+# Python
+__pycache__/
