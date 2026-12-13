@@ -131,5 +131,57 @@ class Schemas(unittest.TestCase):
         self.assertNotIn("additionalProperties", result["properties"]["free"])
 
 
+class Jobs(unittest.TestCase):
+    ALLOWED = {"vm-node-exporter", "kube-state-metrics", "coredns"}
+
+    def unknown(self, expr):
+        return list(ci.unknown_job_matchers(expr, self.ALLOWED))
+
+    def test_unscraped_job_is_reported(self):
+        """The #208 shape: the chart's node rules select a job nothing scrapes."""
+        self.assertEqual(self.unknown('node_load1{job="node-exporter"} > 1'), [("=", "node-exporter")])
+
+    def test_scraped_job_passes(self):
+        self.assertEqual(self.unknown('up{job="vm-node-exporter"} == 0'), [])
+
+    def test_cronjob_label_is_not_a_job_matcher(self):
+        self.assertEqual(self.unknown('kube_cronjob_created{cronjob="lab-scout"}'), [])
+
+    def test_regex_must_match_some_scraped_job(self):
+        self.assertEqual(self.unknown('up{job=~"vm-node.*"}'), [])
+        self.assertEqual(self.unknown('up{job=~"node-exporter|other"}'), [("=~", "node-exporter|other")])
+        # Prometheus anchors regex matchers: "node" must not match "vm-node-exporter".
+        self.assertEqual(self.unknown('up{job=~"node"}'), [("=~", "node")])
+
+    def test_negative_matchers_are_ignored(self):
+        self.assertEqual(self.unknown('up{job!~"kube-dns|coredns", job!="x"}'), [])
+
+    def test_every_matcher_in_an_expression_is_checked(self):
+        expr = 'a{namespace="m",job="kube-state-metrics"} * on(x) b{ job = "gone" }'
+        self.assertEqual(self.unknown(expr), [("=", "gone")])
+
+    def run_jobs(self, expr, stdout):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "rules/prometheus").mkdir(parents=True)
+            spec = {"groups": [{"name": "g", "rules": [{"alert": "A", "expr": expr}]}]}
+            (out / "rules/prometheus/r.yaml").write_text(json.dumps(spec))
+            allowed = out / "jobs.txt"
+            allowed.write_text("# comment\nvm-node-exporter  # trailing\n")
+            with contextlib.redirect_stdout(stdout):
+                ci.cmd_jobs(Namespace(out=out, allowed=allowed))
+
+    def test_command_fails_and_names_the_rule(self):
+        stdout = io.StringIO()
+        with self.assertRaises(ci.CIError):
+            self.run_jobs('up{job="node-exporter"}', stdout)
+        self.assertIn('r / g / A: job="node-exporter"', stdout.getvalue())
+
+    def test_command_passes_on_scraped_jobs(self):
+        stdout = io.StringIO()
+        self.run_jobs('up{job="vm-node-exporter"}', stdout)
+        self.assertIn("against 1 scrape jobs", stdout.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
