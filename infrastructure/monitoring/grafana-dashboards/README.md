@@ -26,7 +26,33 @@ Any ConfigMap in the `monitoring` namespace labelled `grafana_dashboard: "1"`
 is picked up and filed under the folder in its `grafana_folder` annotation. No
 restart needed.
 
-## UI edits persist, and will silently outrank this repo
+Folders work because the provider sets `foldersFromFilesStructure: true`. A
+ConfigMap with no annotation lands in the root folder.
+
+## Folders and titles
+
+Use one of these folders, and start the title with the folder name so search
+results and lists sort sensibly (`Kubernetes / Nodes`).
+
+| Folder | What goes there |
+|---|---|
+| `Overview` | the landing page for the whole lab |
+| `Platform` | Proxmox, VMs, TrueNAS, UPS, switch, pfSense |
+| `Kubernetes` | cluster, nodes, workloads, pods, logs |
+| `Services` | one dashboard per deployed service |
+| `Traffic` | HTTP, ingress, CrowdSec, HAProxy, DNS, MetalLB |
+| `Security` | Falco, Trivy, Wazuh, auth |
+| `Operations` | Ansible, backups, 1Password quota, certificates |
+
+The four Kubernetes dashboards each answer one question, so do not repeat panels
+between them: `Cluster` is capacity per node, `Nodes` is what runs on one node,
+`Workloads` is what is not running, `Pods` is one pod in detail.
+
+The dashboards bundled with kube-prometheus-stack are off
+(`grafana.defaultDashboardsEnabled: false`). The chart has no switch per dashboard,
+so to bring one back, export it and add it here.
+
+## UI edits persist until the file here changes
 
 This is the opposite of what you might assume from `persistence.enabled: false`.
 That setting only removes the pod's PVC. Grafana stores dashboards in **external
@@ -41,30 +67,28 @@ allowUiUpdates: true
 updateIntervalSeconds: 30
 ```
 
-`allowUiUpdates: true` lets you edit a provisioned dashboard in the UI. Grafana's
-file provisioner will then not overwrite it unless the file's `version` is
-**higher** than the version stored in the database. Every dashboard here ships
-`version: 1`, and saving in the UI bumps the stored copy past that.
+`allowUiUpdates: true` lets you edit a provisioned dashboard in the UI. The edit
+stays live until this repo next changes that dashboard's file, and then the file
+replaces it, whatever the `version` numbers say. Tested on Grafana 12.4.1: a
+dashboard saved five times in the UI (version 6) was replaced by a changed file at
+version 3.
 
-So a UI edit becomes the live truth and this repo quietly stops being applied to
-that dashboard. That is not hypothetical: it is a second mechanism for exactly
-the drift described under History below.
+So between changes the live copy can drift from this repo, and the next change here
+throws the UI edit away. Export anything worth keeping before you edit the file.
 
 ## Committing a change back
 
 ```bash
 # 1. In Grafana: Dashboard settings -> JSON Model -> copy, or Share -> Export.
-#    The export carries the current stored version, which matters for step 2.
-# 2. Convert. The version is incremented by default so the file outranks
-#    whatever is in the database and provisioning actually applies it.
-scripts/dashboard-to-configmap.py /tmp/jellyfin.json --folder VMs --name vms-jellyfin
+# 2. Convert. The version is incremented by default.
+scripts/dashboard-to-configmap.py /tmp/jellyfin.json --folder Services --name vms-jellyfin
 ```
 
 Flags:
 
 | Flag | Effect |
 |---|---|
-| *(default)* | `version` = input version + 1, so the file wins |
+| *(default)* | `version` = input version + 1 |
 | `--version N` | set an explicit version, if a dashboard was edited repeatedly |
 | `--keep-version` | leave `version` untouched |
 

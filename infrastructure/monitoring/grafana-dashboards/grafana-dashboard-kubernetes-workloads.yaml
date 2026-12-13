@@ -405,7 +405,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "count(kube_pod_status_phase{phase=\"Failed\"})",
+              "expr": "sum(kube_pod_status_phase{phase=\"Failed\"})",
               "refId": "A"
             }
           ],
@@ -1015,7 +1015,7 @@ data:
       },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Kubernetes Workloads",
+      "title": "Kubernetes / Workloads",
       "uid": "k8s-workloads",
-      "version": 1
+      "version": 2
     }

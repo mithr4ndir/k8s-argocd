@@ -12,7 +12,7 @@ data:
   falco.json: |
     {
       "uid": "falco-events",
-      "title": "Falco Runtime Security",
+      "title": "Security / Falco",
       "tags": ["security", "falco", "runtime"],
       "timezone": "browser",
       "refresh": "1m",
@@ -21,7 +21,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 39,
-      "version": 1,
+      "version": 2,
       "id": null,
       "templating": {
         "list": [
@@ -75,7 +75,7 @@ data:
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "targets": [
             {
-              "expr": "sum(increase(falcosecurity_falco_rules_matches_total{}[1h]))",
+              "expr": "sum(increase(falcosecurity_falco_rules_matches_total{}[1h])) or vector(0)",
               "legendFormat": "Events/1h"
             }
           ],
