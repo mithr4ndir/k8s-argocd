@@ -7,7 +7,7 @@ metadata:
   labels:
     grafana_dashboard: "1"
   annotations:
-    grafana_folder: "Proxmox"
+    grafana_folder: "Platform"
 data:
   storage-metrics.json: |
     {
@@ -42,7 +42,7 @@ data:
             },
             "overrides": []
           },
-          "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+          "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
           "id": 1,
           "options": {
             "colorMode": "value",
@@ -55,111 +55,11 @@ data:
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "count(pve_storage_info)",
+              "expr": "count(count by (id) (pve_storage_info))",
               "refId": "A"
             }
           ],
           "title": "Storage Pools",
-          "type": "stat"
-        },
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "fieldConfig": {
-            "defaults": {
-              "color": { "mode": "thresholds" },
-              "mappings": [],
-              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
-              "unit": "bytes"
-            },
-            "overrides": []
-          },
-          "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
-          "id": 2,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "sum(pve_disk_size_bytes{object=\"storage\"})",
-              "refId": "A"
-            }
-          ],
-          "title": "Total Storage",
-          "type": "stat"
-        },
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "fieldConfig": {
-            "defaults": {
-              "color": { "mode": "thresholds" },
-              "mappings": [],
-              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
-              "unit": "bytes"
-            },
-            "overrides": []
-          },
-          "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
-          "id": 3,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "sum(pve_disk_usage_bytes{object=\"storage\"})",
-              "refId": "A"
-            }
-          ],
-          "title": "Total Used",
-          "type": "stat"
-        },
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "fieldConfig": {
-            "defaults": {
-              "color": { "mode": "thresholds" },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "yellow", "value": 70 },
-                  { "color": "red", "value": 85 }
-                ]
-              },
-              "unit": "percent"
-            },
-            "overrides": []
-          },
-          "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
-          "id": 4,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
-            "textMode": "auto"
-          },
-          "targets": [
-            {
-              "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "(sum(pve_disk_usage_bytes{object=\"storage\"}) / sum(pve_disk_size_bytes{object=\"storage\"})) * 100",
-              "refId": "A"
-            }
-          ],
-          "title": "Overall Usage %",
           "type": "stat"
         },
         {
@@ -196,8 +96,8 @@ data:
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "(pve_disk_usage_bytes{object=\"storage\", node=~\"$node\"} / pve_disk_size_bytes{object=\"storage\", node=~\"$node\"}) * 100",
-              "legendFormat": "{{storage}} ({{node}})",
+              "expr": "max by (id) (pve_disk_usage_bytes{id=~\"storage/($node)/.*\"}) / max by (id) (pve_disk_size_bytes{id=~\"storage/($node)/.*\"}) * 100",
+              "legendFormat": "{{id}}",
               "refId": "A"
             }
           ],
@@ -243,8 +143,8 @@ data:
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "pve_disk_usage_bytes{object=\"storage\", node=~\"$node\"}",
-              "legendFormat": "{{storage}} ({{node}})",
+              "expr": "max by (id) (pve_disk_usage_bytes{id=~\"storage/($node)/.*\"})",
+              "legendFormat": "{{id}}",
               "refId": "A"
             }
           ],
@@ -267,10 +167,11 @@ data:
             "overrides": [
               { "matcher": { "id": "byName", "options": "Total" }, "properties": [{ "id": "unit", "value": "bytes" }] },
               { "matcher": { "id": "byName", "options": "Used" }, "properties": [{ "id": "unit", "value": "bytes" }] },
-              { "matcher": { "id": "byName", "options": "Available" }, "properties": [{ "id": "unit", "value": "bytes" }] },
               {
                 "matcher": { "id": "byName", "options": "Usage %" },
                 "properties": [
+                  { "id": "min", "value": 0 },
+                  { "id": "max", "value": 100 },
                   { "id": "unit", "value": "percent" },
                   {
                     "id": "thresholds",
@@ -299,46 +200,35 @@ data:
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "pve_disk_size_bytes{object=\"storage\", node=~\"$node\"}",
+              "expr": "max by (id) (pve_disk_size_bytes{id=~\"storage/($node)/.*\"})",
               "format": "table",
               "instant": true,
               "refId": "total"
             },
             {
               "datasource": { "type": "prometheus", "uid": "${datasource}" },
-              "expr": "pve_disk_usage_bytes{object=\"storage\", node=~\"$node\"}",
+              "expr": "max by (id) (pve_disk_usage_bytes{id=~\"storage/($node)/.*\"})",
               "format": "table",
               "instant": true,
               "refId": "used"
+            },
+            {
+              "datasource": { "type": "prometheus", "uid": "${datasource}" },
+              "expr": "max by (id) (pve_disk_usage_bytes{id=~\"storage/($node)/.*\"}) / max by (id) (pve_disk_size_bytes{id=~\"storage/($node)/.*\"}) * 100",
+              "format": "table",
+              "instant": true,
+              "refId": "pct"
             }
           ],
           "title": "Storage Details",
           "transformations": [
-            { "id": "seriesToColumns", "options": { "byField": "storage" } },
-            {
-              "id": "calculateField",
-              "options": {
-                "alias": "Available",
-                "binary": { "left": "Value #total", "operator": "-", "right": "Value #used" },
-                "mode": "binary",
-                "reduce": { "reducer": "sum" }
-              }
-            },
-            {
-              "id": "calculateField",
-              "options": {
-                "alias": "Usage %",
-                "binary": { "left": "Value #used", "operator": "/", "right": "Value #total" },
-                "mode": "binary",
-                "reduce": { "reducer": "sum" }
-              }
-            },
+            { "id": "joinByField", "options": { "byField": "id", "mode": "outer" } },
             {
               "id": "organize",
               "options": {
-                "excludeByName": { "Time": true, "Time 1": true, "Time 2": true, "__name__": true, "__name__ 1": true, "id": true, "id 1": true, "instance": true, "instance 1": true, "job": true, "job 1": true, "node 1": true, "object": true, "object 1": true },
+                "excludeByName": { "Time": true, "Time 1": true, "Time 2": true, "Time 3": true },
                 "indexByName": {},
-                "renameByName": { "Value #total": "Total", "Value #used": "Used", "node": "Node", "storage": "Storage" }
+                "renameByName": { "Value #total": "Total", "Value #used": "Used", "Value #pct": "Usage %", "id": "Storage" }
               }
             }
           ],
@@ -367,13 +257,13 @@ data:
           {
             "current": {},
             "datasource": { "type": "prometheus", "uid": "${datasource}" },
-            "definition": "label_values(pve_node_info, node)",
+            "definition": "label_values(pve_node_info, name)",
             "hide": 0,
             "includeAll": true,
             "multi": true,
             "name": "node",
             "options": [],
-            "query": { "query": "label_values(pve_node_info, node)", "refId": "StandardVariableQuery" },
+            "query": { "query": "label_values(pve_node_info, name)", "refId": "StandardVariableQuery" },
             "refresh": 1,
             "regex": "",
             "skipUrlSync": false,
@@ -385,8 +275,8 @@ data:
       "time": { "from": "now-1h", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Proxmox Storage Metrics",
+      "title": "Platform / Proxmox storage",
       "uid": "proxmox-storage",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

@@ -212,7 +212,7 @@ data:
       "time": { "from": "now-1h", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Kubernetes Log Explorer",
+      "title": "Kubernetes / Logs",
       "uid": "k8s-log-explorer",
-      "version": 1
+      "version": 2
     }

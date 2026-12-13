@@ -2,6 +2,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - grafana-dashboard-overview-quasarlab.yaml
   - grafana-dashboard-1password-quota.yaml
   - grafana-dashboard-ansible-ansible-runs.yaml
   - grafana-dashboard-kubernetes-cluster-overview.yaml
@@ -12,10 +13,8 @@ resources:
   - grafana-dashboard-network-pfsense-logs.yaml
   - grafana-dashboard-network-snmp-switch.yaml
   - grafana-dashboard-nas-truenas-storage.yaml
-  - grafana-dashboard-proxmox-cluster-overview.yaml
   - grafana-dashboard-proxmox-nodes-overview.yaml
   - grafana-dashboard-proxmox-storage-metrics.yaml
-  - grafana-dashboard-proxmox-vm-metrics.yaml
   - grafana-dashboard-proxmox-vms-overview.yaml
   - grafana-dashboard-security-falco.yaml
   - grafana-dashboard-security-trivy-operator.yaml
@@ -25,7 +24,12 @@ resources:
   - grafana-dashboard-services-loki.yaml
   - grafana-dashboard-services-prometheus.yaml
   - grafana-dashboard-services-workload.yaml
-  - grafana-dashboard-vms-jellyfin.yaml
+  - grafana-dashboard-traffic-cluster-network.yaml
+  - grafana-dashboard-traffic-kubernetes-api.yaml
+  - grafana-dashboard-traffic-switch-ports.yaml
+  - grafana-dashboard-services-arr.yaml
+  - grafana-dashboard-services-seerr.yaml
   - grafana-dashboard-vms-loki-logs.yaml
   - grafana-dashboard-vms-node-exporter-full.yaml
+  - grafana-dashboard-services-postgresql.yaml
   - grafana-dashboard-vms-quasarlab-overview.yaml

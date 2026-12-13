@@ -417,8 +417,8 @@ data:
       "time": { "from": "now-1h", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Kubernetes Pod Metrics",
+      "title": "Kubernetes / Pods",
       "uid": "k8s-pod-metrics",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

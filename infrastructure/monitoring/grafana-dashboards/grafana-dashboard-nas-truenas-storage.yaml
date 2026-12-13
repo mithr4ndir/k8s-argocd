@@ -7,7 +7,7 @@ metadata:
   labels:
     grafana_dashboard: "1"
   annotations:
-    grafana_folder: "Infrastructure"
+    grafana_folder: "Platform"
 data:
   nas-truenas-storage.json: |
     {
@@ -859,8 +859,8 @@ data:
       },
       "timepicker": {},
       "timezone": "",
-      "title": "NAS: TrueNAS storage and drive health",
+      "title": "Platform / TrueNAS storage and drive health",
       "uid": "nas-truenas-storage",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }
