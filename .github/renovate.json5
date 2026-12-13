@@ -1,0 +1,92 @@
+// Renovate for k8s-argocd. Read by the Renovate GitHub App (Mend hosted).
+// Policy shared by all three lab repos: weekly, minor and patch grouped per
+// directory (one directory is one app here), majors on their own, labelled,
+// never merged automatically. A merge to main is a deployment.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended', ':dependencyDashboard'],
+  timezone: 'America/Los_Angeles',
+  schedule: ['* 0-5 * * 1'],
+  labels: ['dependencies', 'renovate'],
+  automerge: false,
+  platformAutomerge: false,
+  prConcurrentLimit: 10,
+  prHourlyLimit: 0,
+  ignorePaths: [
+    // Retired or dead: claude-bridge (2026-09-14), jellyfin (moved off k8s),
+    // nvidia (nothing live). Rendered by palantir-nq CI: donchian-signal.
+    'apps/automation/claude-bridge/**',
+    'apps/automation/donchian-signal/**',
+    'apps/media/jellyfin/**',
+    'infrastructure/nvidia/**',
+  ],
+  kubernetes: {
+    // Plain manifests, rendered or hand written, so image tags are visible.
+    managerFilePatterns: ['/^(apps|infrastructure)/.+\\.ya?ml$/'],
+  },
+  customManagers: [
+    {
+      // Chart pins in the render makefiles. Two spellings exist:
+      //   CHART_URI ?= oci://... plus CHART_VERSION ?= x.y.z (app-template)
+      //   HELM_CHART_REPO ?= https://... plus CHART_NAME ?= n plus HELM_VERSION ?= x.y.z
+      customType: 'regex',
+      description: 'Helm chart pins in render makefiles (app-template over OCI)',
+      managerFilePatterns: ['/(^|/)makefile$/i'],
+      matchStrings: [
+        'CHART_URI\\s*\\?=\\s*oci://(?<depName>\\S+)\\s*\\nCHART_VERSION\\s*\\?=\\s*(?<currentValue>\\S+)',
+      ],
+      datasourceTemplate: 'docker',
+    },
+    {
+      customType: 'regex',
+      description: 'Helm chart pins in render makefiles (classic Helm repo)',
+      managerFilePatterns: ['/(^|/)makefile$/i'],
+      matchStrings: [
+        'HELM_CHART_REPO\\s*\\?=\\s*(?<registryUrl>\\S+)\\s*\\nHELM_VERSION\\s*\\?=\\s*(?<currentValue>\\S+)\\s*\\nCHART_NAME\\s*\\?=\\s*(?<depName>\\S+)',
+      ],
+      datasourceTemplate: 'helm',
+    },
+  ],
+  packageRules: [
+    {
+      description: 'Minor, patch and digest updates: one PR per directory, so per app',
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pin', 'pinDigest'],
+      groupName: 'non-major',
+      additionalBranchPrefix: '{{packageFileDir}}-',
+      commitMessageSuffix: 'in {{packageFileDir}}',
+    },
+    {
+      description: 'Majors stay separate (the default) and are labelled',
+      matchUpdateTypes: ['major'],
+      addLabels: ['major'],
+    },
+    {
+      description: 'A makefile chart pin only takes effect after a re-render, so it waits for approval on the dashboard',
+      matchManagers: ['custom.regex'],
+      matchFileNames: ['**/makefile'],
+      dependencyDashboardApproval: true,
+      groupName: 'chart pin',
+      additionalBranchPrefix: '{{packageFileDir}}-',
+      addLabels: ['needs-render'],
+      prBodyNotes: ['Run `make all` in `{{packageFileDir}}` and commit the rendered files before merging. CI renders what is committed, not the makefile.'],
+    },
+    {
+      description: 'Images that come from a chart default in a rendered directory move with the chart pin, not on their own',
+      matchManagers: ['kubernetes', 'helm-values'],
+      matchFileNames: ['infrastructure/metallb/**', 'infrastructure/nfs/**'],
+      enabled: false,
+    },
+    {
+      description: 'Our own images are bumped by the repos that build them',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['ghcr.io/mithr4ndir/**'],
+      enabled: false,
+    },
+    {
+      description: 'linuxserver.io tags: 4.0.17.2952-ls308, v25.3-ls212',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['lscr.io/linuxserver/**', 'linuxserver/**'],
+      versioning: 'regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)(\\.(?<patch>\\d+))?(\\.(?<build>\\d+))?-ls(?<revision>\\d+)$',
+    },
+  ],
+}

@@ -37,6 +37,13 @@ To do that on purpose, add the resource to `.github/allowed-removals.txt` in the
 CI does not check whether a changed image exists or whether a pod would start, and nothing
 runs `apps/science/tests/`.
 
+Dependency updates come from Renovate (`.github/renovate.json5`, the Renovate GitHub
+App), weekly on Monday morning Pacific: one PR per directory for minor and patch, majors
+separate, never automerged. A chart pin in a render makefile only opens a PR after
+approval on the Dependency Dashboard issue and carries `needs-render`: run `make all` in
+that directory and commit the rendered files before merging, because CI renders what is
+committed. Dependabot is retired.
+
 `build-discord-alert-proxy.yml` builds and Trivy-scans the discord-alert-proxy image and
 fails on HIGH or CRITICAL.
 
