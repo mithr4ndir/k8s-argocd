@@ -35,4 +35,7 @@ data:
                 vector.service is running; pfSense and TrueNAS send syslog to
                 the Vector aggregator at 192.168.1.232:5514 instead. If the host
                 was retired, remove it from logSources in the Loki values.
+              {{- with .runbook }}
+              runbook: {{ . | quote }}
+              {{- end }}
           {{- end }}
