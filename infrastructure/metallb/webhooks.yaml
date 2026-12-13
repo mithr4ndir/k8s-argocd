@@ -6,10 +6,10 @@ metadata:
   name: metallb-webhook-cert
   namespace: "metallb-system"
   labels:
-    helm.sh/chart: metallb-0.15.2
+    helm.sh/chart: metallb-0.16.1
     app.kubernetes.io/name: metallb-system
     app.kubernetes.io/instance: release-name
-    app.kubernetes.io/version: "v0.15.2"
+    app.kubernetes.io/version: "v0.16.1"
     app.kubernetes.io/managed-by: Helm
 ---
 # Source: metallb/templates/webhooks.yaml
@@ -19,10 +19,10 @@ metadata:
   name: metallb-webhook-service
   namespace: "metallb-system"
   labels:
-    helm.sh/chart: metallb-0.15.2
+    helm.sh/chart: metallb-0.16.1
     app.kubernetes.io/name: metallb-system
     app.kubernetes.io/instance: release-name
-    app.kubernetes.io/version: "v0.15.2"
+    app.kubernetes.io/version: "v0.16.1"
     app.kubernetes.io/managed-by: Helm
 spec:
   ports:
@@ -39,10 +39,10 @@ kind: ValidatingWebhookConfiguration
 metadata:
   name: metallb-webhook-configuration
   labels:
-    helm.sh/chart: metallb-0.15.2
+    helm.sh/chart: metallb-0.16.1
     app.kubernetes.io/name: metallb-system
     app.kubernetes.io/instance: release-name
-    app.kubernetes.io/version: "v0.15.2"
+    app.kubernetes.io/version: "v0.16.1"
     app.kubernetes.io/managed-by: Helm
 webhooks:
 - admissionReviewVersions:

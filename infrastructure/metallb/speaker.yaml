@@ -6,10 +6,10 @@ metadata:
   name: release-name-metallb-system-speaker
   namespace: "metallb-system"
   labels:
-    helm.sh/chart: metallb-0.15.2
+    helm.sh/chart: metallb-0.16.1
     app.kubernetes.io/name: metallb-system
     app.kubernetes.io/instance: release-name
-    app.kubernetes.io/version: "v0.15.2"
+    app.kubernetes.io/version: "v0.16.1"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: speaker
 spec:
@@ -35,9 +35,13 @@ spec:
           configMap:
             defaultMode: 256
             name: metallb-excludel2
+        - name: memberlist-config
+          configMap:
+            name: metallb-memberlist-config
+            optional: true
       containers:
       - name: speaker
-        image: quay.io/metallb/speaker:v0.15.2
+        image: quay.io/metallb/speaker:v0.16.1
         args:
         - --port=7472
         - --log-level=info
@@ -55,12 +59,13 @@ spec:
             fieldRef:
               fieldPath: metadata.name
         ports:
-        - name: monitoring
+        - name: metricshttps
           containerPort: 7472
         livenessProbe:
           httpGet:
-            path: /metrics
-            port: monitoring
+            path: /healthz
+            port: 17472
+            host: 127.0.0.1
           initialDelaySeconds: 10
           periodSeconds: 10
           timeoutSeconds: 1
@@ -68,8 +73,9 @@ spec:
           failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /metrics
-            port: monitoring
+            path: /readyz
+            port: 17472
+            host: 127.0.0.1
           initialDelaySeconds: 10
           periodSeconds: 10
           timeoutSeconds: 1
@@ -84,6 +90,9 @@ spec:
             add:
             - NET_RAW
         volumeMounts:
+          - name: memberlist-config
+            mountPath: /etc/metallb/memberlist
+            readOnly: true
           - name: metallb-excludel2
             mountPath: /etc/metallb
       nodeSelector:
