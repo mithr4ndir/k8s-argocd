@@ -231,6 +231,44 @@ kube-prometheus-stack:
   kubeStateMetrics:
     enabled: true
 
+  # Chart 96 replaced the endpoints collector with endpointslices. The
+  # LogIngestEndpointsMissing alert and the Traffic / Cluster network
+  # dashboard read kube_endpoint_info and kube_endpoint_address, which come
+  # only from the endpoints collector, so without it the alert can never
+  # fire. This is the chart's default list with endpoints added back.
+  # Drop it once those queries use kube_endpointslice_endpoints.
+  kube-state-metrics:
+    collectors:
+      - certificatesigningrequests
+      - configmaps
+      - cronjobs
+      - daemonsets
+      - deployments
+      - endpoints
+      - endpointslices
+      - horizontalpodautoscalers
+      - ingresses
+      - jobs
+      - leases
+      - limitranges
+      - mutatingwebhookconfigurations
+      - namespaces
+      - networkpolicies
+      - nodes
+      - persistentvolumeclaims
+      - persistentvolumes
+      - poddisruptionbudgets
+      - pods
+      - replicasets
+      - replicationcontrollers
+      - resourcequotas
+      - secrets
+      - services
+      - statefulsets
+      - storageclasses
+      - validatingwebhookconfigurations
+      - volumeattachments
+
   # Scrape kubelet metrics
   kubelet:
     enabled: true
