@@ -38,6 +38,17 @@ kube-prometheus-stack:
             - files:
                 - /etc/prometheus/file_sd/vm-targets.json
               refresh_interval: 1m
+        # node_exporter on the OPNsense router (os-node_exporter plugin, bound
+        # to the LAN address only), configured by ansible-quasarlab
+        # roles/opnsense. pfSense had no Prometheus target at all. Merge this
+        # after the cut-over (docs/upgrades/opnsense-migration.md), otherwise
+        # RouterExporterDown fires against pfSense, which has no exporter.
+        - job_name: 'opnsense-node'
+          static_configs:
+            - targets:
+              - '192.168.1.1:9100'
+              labels:
+                instance: core.home.arpa
         - job_name: 'snmp-switch'
           metrics_path: /snmp
           params:
@@ -1567,6 +1578,22 @@ kube-prometheus-stack:
               annotations:
                 summary: "Packet discards on {{ $labels.instance }} interface {{ $labels.ifName }}"
                 description: "Interface {{ $labels.ifName }} (alias '{{ $labels.ifAlias }}') is discarding >10 packets/sec for 10m. Either congestion or buffer exhaustion."
+
+    router-alerts:
+      groups:
+        - name: router
+          rules:
+            # A down router usually takes Discord with it (the WAN is behind
+            # it), so this mostly arrives after recovery or fires when only
+            # the exporter died. The SwitchUplinkDown alert covers the link.
+            - alert: RouterExporterDown
+              expr: up{job="opnsense-node"} == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "node_exporter on the router {{ $labels.instance }} is not answering"
+                description: "Prometheus has failed to scrape {{ $labels.instance }} (192.168.1.1:9100) for 5 minutes. Check Services, Node Exporter on OPNsense, and that it listens on the LAN address. Runbook: ansible-quasarlab docs/upgrades/opnsense-migration.md."
 
     truenas-storage-alerts:
       groups:
