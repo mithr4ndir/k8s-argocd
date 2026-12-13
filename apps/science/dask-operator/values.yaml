@@ -16,5 +16,15 @@ dask-kubernetes-operator:
     limits:
       cpu: 250m
       memory: 256Mi
+  # The operator is kopf-based and posts a Kubernetes Event for every log line
+  # at INFO and above, including "Timer 'daskautoscaler_adapt' succeeded." and
+  # "Timer 'daskcluster_autoshutdown' succeeded." from its two 5-second timers:
+  # 1437 Events an hour on 2026-12-13, the largest key prefix in etcd (#303).
+  # The controller reads kubernetes.controller.events.level from dask config at
+  # startup (controller.py, 2026.3.0); WARNING keeps warnings and errors as
+  # Events and drops the INFO ones. Pod logs are unchanged.
+  extraEnv:
+    - name: DASK_KUBERNETES__CONTROLLER__EVENTS__LEVEL
+      value: "WARNING"
   kopfArgs:
     - --namespace=science
