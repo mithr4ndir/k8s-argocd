@@ -7,15 +7,19 @@ metadata:
   labels:
     app: discord-alert-proxy
 spec:
-  replicas: 2
+  # Exactly one replica, never two at once. proxy.py keeps the Discord message
+  # id of each alert group in process memory. With two pods behind a Service
+  # without affinity, a resolve handled by one pod left the other holding a
+  # stale id, and the next firing edited a message deep in the channel instead
+  # of posting (2026-12-13). Recreate stops a rollout from running old and new
+  # side by side. While the pod is down Alertmanager retries the webhook, so a
+  # restart delays notifications by seconds, it does not drop them.
+  replicas: 1
   selector:
     matchLabels:
       app: discord-alert-proxy
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+    type: Recreate
   template:
     metadata:
       labels:
@@ -29,20 +33,6 @@ spec:
       # against kubelet-level eviction, which is what this priority class
       # addresses.
       priorityClassName: system-cluster-critical
-      # Soft pod anti-affinity keeps the two replicas on different nodes
-      # when possible. Previously paired with a topologySpreadConstraint
-      # expressing the same intent; dropped that to avoid two overlapping
-      # declarations (both soft, so they did not conflict, but only one
-      # is needed).
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              podAffinityTerm:
-                topologyKey: kubernetes.io/hostname
-                labelSelector:
-                  matchLabels:
-                    app: discord-alert-proxy
       containers:
         - name: proxy
           # Baked image (see Dockerfile + requirements.txt in this dir),

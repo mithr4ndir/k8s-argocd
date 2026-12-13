@@ -1,7 +1,7 @@
-import json
 import os
 import random
 import asyncio
+import time
 from contextlib import asynccontextmanager
 
 import httpx
@@ -10,6 +10,15 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 DISCORD_WEBHOOK_URL = os.environ["DISCORD_WEBHOOK_URL"]
+
+# How long a group's Discord message keeps being edited in place. Must stay
+# below the shortest repeat_interval of any route that uses the discord
+# receiver (1h today, alertmanager-config.yaml; a test enforces it) and above
+# group_interval (5m). Then updates within one notification cycle edit the
+# message, and every repeat posts a new one, which is what notifies people.
+# Editing a message hours old changes something deep in the channel history
+# that nobody sees.
+EDIT_WINDOW_SECONDS = int(os.environ.get("EDIT_WINDOW_SECONDS", "3300"))
 
 CRITICAL_MESSAGES = [
     "\U0001f525 A Balrog of Morgoth has risen in the depths of Moria!",
@@ -83,8 +92,20 @@ CRITICAL_ART = [
     ),
 ]
 
-# In-memory store: group_key -> discord message_id
+# group_key -> (discord message id, time it was posted). Held in process
+# memory, which is only correct with exactly one replica: see deployment.yaml.
+# A restart loses it, so the next notification posts a new message, which errs
+# on the side of notifying.
 message_store = {}
+_locks = {}
+
+
+def now():
+    return time.monotonic()
+
+
+def _lock(key):
+    return _locks.setdefault(key, asyncio.Lock())
 
 def group_key(payload):
     """Build a stable key from Alertmanager's groupLabels."""
@@ -199,68 +220,71 @@ app = FastAPI(lifespan=lifespan)
 async def health():
     return {"status": "healthy"}
 
+async def _send(client, method, url, embed):
+    """One call to Discord, retried once on 429. None if Discord was unreachable.
+
+    Exceptions are swallowed on purpose: their text can carry the webhook URL,
+    which is a credential, and FastAPI would log it.
+    """
+    for attempt in range(2):
+        try:
+            resp = await client.request(method, url, json={"embeds": [embed]})
+        except httpx.HTTPError:
+            return None
+        if resp.status_code != 429 or attempt:
+            return resp
+        try:
+            retry_after = float(resp.json().get("retry_after", 1))
+        except ValueError:
+            retry_after = 1.0
+        await asyncio.sleep(min(retry_after, 10))
+    return resp
+
+
+def _discord_error(resp):
+    status = resp.status_code if resp is not None else "unreachable"
+    # A 5xx makes Alertmanager retry the notification.
+    return JSONResponse(status_code=502, content={"status": "error", "discord_status": status})
+
+
 @app.post("/webhook")
 async def webhook(request: Request):
     payload = await request.json()
-    alerts = payload.get("alerts", [])
-    if not alerts:
+    if not payload.get("alerts"):
         return {"status": "ok"}
 
     key = group_key(payload)
     embed = build_embed(payload)
-    group_status = payload.get("status", "firing")
+    resolved = payload.get("status", "firing") == "resolved"
     client = request.app.state.client
 
-    existing_msg_id = message_store.get(key)
+    async with _lock(key):
+        stored = message_store.get(key)
+        if stored and now() - stored[1] >= EDIT_WINDOW_SECONDS:
+            # A repeat after repeat_interval, or a message too old to be seen.
+            message_store.pop(key, None)
+            stored = None
 
-    if existing_msg_id:
-        # Try to edit the existing message
-        resp = await client.patch(
-            f"{DISCORD_WEBHOOK_URL}/messages/{existing_msg_id}",
-            json={"embeds": [embed]},
-        )
-        if resp.status_code == 429:
-            retry_after = resp.json().get("retry_after", 1)
-            await asyncio.sleep(retry_after)
-            resp = await client.patch(
-                f"{DISCORD_WEBHOOK_URL}/messages/{existing_msg_id}",
-                json={"embeds": [embed]},
-            )
-        # If edit succeeded, clean up on resolved
-        if resp.status_code < 400:
-            if group_status == "resolved":
-                message_store.pop(key, None)
-            return {"status": "ok"}
-        # If message was deleted (404), fall through to post a new one
-        if resp.status_code != 404:
-            return JSONResponse(
-                status_code=502,
-                content={"status": "error", "discord_status": resp.status_code},
-            )
+        if stored:
+            resp = await _send(client, "PATCH", f"{DISCORD_WEBHOOK_URL}/messages/{stored[0]}", embed)
+            if resp is not None and resp.status_code < 400:
+                if resolved:
+                    # The next firing of this group is a new episode and
+                    # must post a new message.
+                    message_store.pop(key, None)
+                return {"status": "ok"}
+            if resp is None or resp.status_code != 404:
+                return _discord_error(resp)
+            message_store.pop(key, None)  # deleted in Discord, post a new one
 
-    # Post a new message (with ?wait=true to get the message ID back)
-    resp = await client.post(
-        f"{DISCORD_WEBHOOK_URL}?wait=true",
-        json={"embeds": [embed]},
-    )
-    if resp.status_code == 429:
-        retry_after = resp.json().get("retry_after", 1)
-        await asyncio.sleep(retry_after)
-        resp = await client.post(
-            f"{DISCORD_WEBHOOK_URL}?wait=true",
-            json={"embeds": [embed]},
-        )
-    if resp.status_code >= 400:
-        return JSONResponse(
-            status_code=502,
-            content={"status": "error", "discord_status": resp.status_code},
-        )
-
-    msg_id = resp.json().get("id")
-    if msg_id and group_status != "resolved":
-        message_store[key] = msg_id
-
+        resp = await _send(client, "POST", f"{DISCORD_WEBHOOK_URL}?wait=true", embed)
+        if resp is None or resp.status_code >= 400:
+            return _discord_error(resp)
+        msg_id = resp.json().get("id")
+        if msg_id and not resolved:
+            message_store[key] = (msg_id, now())
     return {"status": "ok"}
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=9095)

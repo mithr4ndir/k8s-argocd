@@ -2,4 +2,3 @@ resources:
   - externalsecret.yaml
   - deployment.yaml
   - service.yaml
-  - pdb.yaml
