@@ -5,6 +5,14 @@ metadata:
   namespace: monitoring
   labels:
     app: alertmanager-external
+  annotations:
+    # Pinned: Wazuh, PVE notifications, maintenance-window silences and Uptime
+    # Kuma all post to or probe this address (alertmanager_url in
+    # ansible-quasarlab group_vars/all/main.yml). Left to MetalLB's dynamic
+    # allocation it could move on a re-create and silently cut them off, as the
+    # Wazuh hook's stale address did for months (ansible-quasarlab #235). This
+    # is the address MetalLB already assigned, so applying it moves nothing.
+    metallb.io/loadBalancerIPs: 192.168.1.233
 spec:
   type: LoadBalancer
   ports:
