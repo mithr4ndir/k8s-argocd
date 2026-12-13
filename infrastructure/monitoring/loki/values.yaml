@@ -163,7 +163,20 @@ loki:
 # The quietest source, truenas, still logs hundreds of lines an hour.
 logSources:
   # pfSense labels itself by FQDN because it sends RFC 5424 syslog.
-  - {name: pfsense, label: host, value: core.home.arpa}
+  # runbook is optional and becomes the alert's runbook annotation.
+  - name: pfsense
+    label: host
+    value: core.home.arpa
+    runbook: >-
+      pfSense's syslogd drops its remote target after one "sendto: Connection
+      refused" and does not retry (the FreeBSD fix of 2025-08-18 is evidently not in pfSense
+      2.8.1). First check that vector-aggregator-external-udp has a ready
+      endpoint. Then send syslogd a SIGHUP, which rereads syslog.conf and
+      recreates the target: in Diagnostics > Command Prompt, or through the
+      REST API POST /api/v2/diagnostics/command_prompt, run
+      kill -HUP $(cat /var/run/syslog.pid). Saving Status > System Logs >
+      Settings also works (it restarts syslogd). Confirm lines arrive with
+      {host="core.home.arpa"} in Grafana Explore.
   - {name: truenas, label: host, value: truenas}
   # Vector on the VMs and Proxmox hosts (ansible-quasarlab roles/monitoring/vector).
   - {name: authentik, label: host, value: authentik}

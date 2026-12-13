@@ -1992,6 +1992,25 @@ kube-prometheus-stack:
               annotations:
                 summary: "{{ $labels.pod }} is at {{ $value | humanizePercentage }} of its memory limit"
                 description: "Loki's working set has been above 90% of its memory limit for 3 minutes. Usually a broad query; Loki stops ingesting if it stays there. Check running queries with `kubectl -n monitoring logs loki-0 -c loki --since=10m | grep 'metrics.go'` and narrow or cancel them."
+            - alert: LogIngestEndpointsMissing
+              # The vector aggregator Services on 192.168.1.232 with no ready
+              # pod. For UDP that is worse than lost lines: kube-proxy answers
+              # with port unreachable and pfSense stops forwarding for good
+              # (2026-11-14). kube_endpoint_info exists even with no address,
+              # kube_endpoint_address only for addresses, hence the unless.
+              # Blind to outages shorter than a scrape or while
+              # kube-state-metrics is down too; LogSourceSilent in Loki covers
+              # the result.
+              expr: |
+                kube_endpoint_info{namespace="monitoring", endpoint=~"vector-aggregator-external(-udp)?"}
+                unless on (namespace, endpoint)
+                kube_endpoint_address{namespace="monitoring", endpoint=~"vector-aggregator-external(-udp)?", ready="true"}
+              for: 1m
+              labels:
+                severity: critical
+              annotations:
+                summary: "{{ $labels.endpoint }} has no ready pod, syslog to 192.168.1.232 is refused"
+                description: "Service monitoring/{{ $labels.endpoint }} has had no ready endpoint for 1 minute. Syslog from pfSense, TrueNAS and the Vector agents is being refused or dropped. Check `kubectl -n monitoring get pods -l app.kubernetes.io/instance=vector-aggregator -o wide`. Once it is back, pfSense usually needs its syslogd restarted: see the runbook on LogSourceSilent for core.home.arpa."
 
   # Prometheus Operator
   prometheusOperator:

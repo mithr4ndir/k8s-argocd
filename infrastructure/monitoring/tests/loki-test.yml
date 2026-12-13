@@ -89,3 +89,50 @@ tests:
             exp_annotations:
               summary: "loki-0 is at 95% of its memory limit"
               description: "Loki's working set has been above 90% of its memory limit for 3 minutes. Usually a broad query; Loki stops ingesting if it stays there. Check running queries with `kubectl -n monitoring logs loki-0 -c loki --since=10m | grep 'metrics.go'` and narrow or cancel them."
+
+  # 2026-11-14: the single aggregator pod rebooted with its node, so the UDP
+  # Service had an Endpoints object but no address.
+  - interval: 1m
+    name: aggregator Service with no ready address fires, notReady counts as none
+    input_series:
+      - series: 'kube_endpoint_info{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external-udp"}'
+        values: '1x20'
+      - series: 'kube_endpoint_info{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external"}'
+        values: '1x20'
+      # UDP: ready, gone from 5m to 10m, back as notReady from 10m.
+      - series: 'kube_endpoint_address{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external-udp", ip="10.0.0.1", ready="true"}'
+        values: '1x4 _x15'
+      - series: 'kube_endpoint_address{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external-udp", ip="10.0.0.2", ready="false"}'
+        values: '_x10 1x9'
+      # TCP keeps one ready address throughout.
+      - series: 'kube_endpoint_address{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external", ip="10.0.0.3", ready="true"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: LogIngestEndpointsMissing
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: LogIngestEndpointsMissing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: kube-state-metrics
+              namespace: monitoring
+              endpoint: vector-aggregator-external-udp
+            exp_annotations:
+              summary: "vector-aggregator-external-udp has no ready pod, syslog to 192.168.1.232 is refused"
+              description: "Service monitoring/vector-aggregator-external-udp has had no ready endpoint for 1 minute. Syslog from pfSense, TrueNAS and the Vector agents is being refused or dropped. Check `kubectl -n monitoring get pods -l app.kubernetes.io/instance=vector-aggregator -o wide`. Once it is back, pfSense usually needs its syslogd restarted: see the runbook on LogSourceSilent for core.home.arpa."
+
+  - interval: 1m
+    name: two ready aggregator pods, one rebooting, does not fire
+    input_series:
+      - series: 'kube_endpoint_info{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external-udp"}'
+        values: '1x20'
+      - series: 'kube_endpoint_address{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external-udp", ip="10.0.0.1", ready="true"}'
+        values: '1x4 _x5 1x10'
+      - series: 'kube_endpoint_address{job="kube-state-metrics", namespace="monitoring", endpoint="vector-aggregator-external-udp", ip="10.0.0.2", ready="true"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: LogIngestEndpointsMissing
+        exp_alerts: []

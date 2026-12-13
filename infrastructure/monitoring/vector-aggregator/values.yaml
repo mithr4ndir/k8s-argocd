@@ -1,7 +1,37 @@
 vector:
   role: Aggregator
 
-  replicas: 1
+  # Two replicas on different nodes, so the Services on 192.168.1.232 always
+  # have an endpoint while one node reboots. With one replica the UDP Service
+  # had none during the nightly reboot, kube-proxy answered pfSense with ICMP
+  # port unreachable, and pfSense's syslogd stopped forwarding until it was
+  # restarted by hand (silent from 2026-11-14 to 2026-12-13).
+  # Safe to run twice: no source keeps state and nothing is buffered on disk
+  # (data_dir is an emptyDir). Each sender's TCP connection or UDP flow lands
+  # on one pod, so every line reaches Loki once.
+  replicas: 2
+
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: vector
+              app.kubernetes.io/instance: vector-aggregator
+
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+
+  # Ready only once Vector answers on its API, so a starting pod gets no
+  # traffic while its listeners are not open yet (a closed UDP port is
+  # what makes pfSense give up).
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8686
+    periodSeconds: 5
 
   resources:
     requests:
@@ -12,6 +42,10 @@ vector:
 
   customConfig:
     data_dir: /vector-data-dir
+
+    api:
+      enabled: true
+      address: 0.0.0.0:8686
 
     sources:
       syslog:
