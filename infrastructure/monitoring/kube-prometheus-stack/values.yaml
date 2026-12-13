@@ -1993,6 +1993,63 @@ kube-prometheus-stack:
                 summary: "{{ $labels.pod }} is at {{ $value | humanizePercentage }} of its memory limit"
                 description: "Loki's working set has been above 90% of its memory limit for 3 minutes. Usually a broad query; Loki stops ingesting if it stays there. Check running queries with `kubectl -n monitoring logs loki-0 -c loki --since=10m | grep 'metrics.go'` and narrow or cancel them."
 
+    # CrowdSec on npm, scraped through Vector (job npm-vector, from #282). On
+    # 2026-12-13 the container sat in Exited from 03:01 to 03:09 and nothing
+    # alerted on CrowdSec itself. source=crowdsec routes these past the nightly
+    # mute window (alertmanager-config.yaml).
+    #
+    # Vector keeps serving the last scraped values when CrowdSec stops (tested
+    # with Vector 0.56, the version on npm: unchanged after 9 minutes, with or
+    # without flush_period_secs). So `up` stays 1 and absence never comes; the
+    # signal is LAPI counters that stop moving. The bouncer polls every 10s and
+    # the agent heartbeats about once a minute, both into the LAPI.
+    #
+    # No CrowdSecLapiErrors rule: in v1.7.6 the LAPI request metrics carry only
+    # route and method, no status code, so there is no error count to alert on.
+    crowdsec-alerts:
+      groups:
+        - name: crowdsec-health
+          rules:
+            - alert: CrowdSecDown
+              # First half: the LAPI served nothing for 2m, so CrowdSec is
+              # stopped or hung. Second half: no series at all, so Vector is
+              # down or the scrape is broken. Worst case from a stop to the
+              # Discord message is about 4m45s (scrape delays, 2m window, 1m
+              # for, 30s group_wait). A container restart takes under 20s.
+              expr: |
+                sum(increase(cs_lapi_route_requests_total{job="npm-vector"}[2m])) == 0
+                or absent(cs_lapi_route_requests_total{job="npm-vector"})
+              for: 1m
+              labels:
+                severity: critical
+                source: crowdsec
+                instance: npm
+              annotations:
+                summary: "CrowdSec is down on npm, new bans are not being made"
+                description: "The CrowdSec LAPI on npm has served no requests for 3 minutes, or its metrics are missing. Either the crowdsec container is stopped or hung, or Vector on npm cannot be scraped. Existing iptables bans stay, but nothing new is detected or pulled. Check `sudo docker ps -a --filter name=crowdsec` and `sudo docker logs --tail 50 crowdsec` on npm, then `systemctl status vector`."
+            - alert: CrowdSecBouncerStale
+              # The bouncer pulls /v1/decisions/stream every 10s
+              # (update_frequency), about 30 times in 5 minutes. Counted by the
+              # LAPI, so it works without the bouncer's own metrics. vector(0)
+              # covers a bouncer series that never appeared. The heartbeat
+              # condition keeps this quiet while CrowdSec itself is down, which
+              # CrowdSecDown reports.
+              expr: |
+                (
+                  sum(increase(cs_lapi_bouncer_requests_total{job="npm-vector", bouncer="firewall-bouncer", route="/v1/decisions/stream"}[5m]))
+                  or on() vector(0)
+                ) < 1
+                and on()
+                sum(increase(cs_lapi_machine_requests_total{job="npm-vector", route="/v1/heartbeat"}[5m])) >= 1
+              for: 5m
+              labels:
+                severity: warning
+                source: crowdsec
+                instance: npm
+              annotations:
+                summary: "The CrowdSec firewall bouncer on npm has stopped pulling decisions"
+                description: "The firewall bouncer has not pulled decisions from the CrowdSec LAPI for 10 minutes, while CrowdSec itself is running. Bans made since then are not in iptables. Check `systemctl status crowdsec-firewall-bouncer` and `journalctl -u crowdsec-firewall-bouncer -n 50` on npm."
+
   # Prometheus Operator
   prometheusOperator:
     enabled: true

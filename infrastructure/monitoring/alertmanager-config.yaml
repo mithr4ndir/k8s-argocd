@@ -34,8 +34,8 @@ stringData:
     # firing at 03:30 is sent on the next group flush, which is how the
     # 2026-12-10 Vector outage on 12 hosts would still have reached Discord.
     # Not muted: Watchdog (the dead-man switch must keep pinging) and the
-    # falco and wazuh routes, because a nightly blind spot for security
-    # alerts is worth more to an attacker than the noise costs us.
+    # falco, wazuh and crowdsec routes, because a nightly blind spot for
+    # security alerts is worth more to an attacker than the noise costs us.
     time_intervals:
       - name: nightly-reboot
         time_intervals:
@@ -98,6 +98,14 @@ stringData:
           group_by: [alertname, instance]
           group_wait: 1m
           repeat_interval: 2h
+        # On 2026-12-13 CrowdSec was down from 03:01 to 03:09, inside the
+        # nightly window, and the only alert about it was held until 03:30.
+        - matchers:
+            - source = "crowdsec"
+          receiver: discord
+          group_by: [alertname, instance]
+          group_wait: 30s
+          repeat_interval: 1h
         - matchers:
             - namespace = "media"
           receiver: discord
