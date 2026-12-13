@@ -22,6 +22,8 @@ resources:
   - grafana-dashboard-traffic-kubernetes-api.yaml
   - grafana-dashboard-traffic-switch-ports.yaml
   - grafana-dashboard-vms-jellyfin.yaml
+  - grafana-dashboard-services-arr.yaml
+  - grafana-dashboard-services-seerr.yaml
   - grafana-dashboard-vms-loki-logs.yaml
   - grafana-dashboard-vms-node-exporter-full.yaml
   - grafana-dashboard-vms-quasarlab-overview.yaml
