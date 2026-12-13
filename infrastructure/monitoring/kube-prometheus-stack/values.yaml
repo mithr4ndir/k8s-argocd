@@ -152,6 +152,40 @@ kube-prometheus-stack:
         basicAuth: true
         basicAuthUser: admin
 
+    # All alerting goes Prometheus -> Alertmanager -> Discord; Grafana has no
+    # alert rules of its own. These 18 Grafana-managed rules came over in the
+    # PostgreSQL database from the old Grafana VM, are not provisioned by
+    # anything in git, and reference a datasource UID that no longer exists, so
+    # every one fails each minute with "data source not found". Each has a
+    # Prometheus rule (NodeDown, HighCpuUsage, HighMemoryUsage, DiskSpaceLow,
+    # DiskSpaceCritical, the Kube* defaults, PveExporterDown, PveHighCpu,
+    # PveHighMemory, PveStorageHigh, PveGuestDown).
+    # deleteRules removes them from the database at startup, whatever their
+    # provenance, and is a no-op for a UID that is already gone, so the file
+    # can stay. Mounted at /etc/grafana/provisioning/alerting.
+    alerting:
+      delete-legacy-alert-rules.yaml:
+        apiVersion: 1
+        deleteRules:
+          - {orgId: 1, uid: critical-memory-vm}
+          - {orgId: 1, uid: disk-space-critical}
+          - {orgId: 1, uid: disk-space-low}
+          - {orgId: 1, uid: high-cpu-vm}
+          - {orgId: 1, uid: high-memory-vm}
+          - {orgId: 1, uid: k8s-deployment-replica-mismatch}
+          - {orgId: 1, uid: k8s-high-memory-usage}
+          - {orgId: 1, uid: k8s-node-not-ready}
+          - {orgId: 1, uid: k8s-persistent-volume-full}
+          - {orgId: 1, uid: k8s-pod-crash-looping}
+          - {orgId: 1, uid: k8s-pod-not-ready}
+          - {orgId: 1, uid: pve-exporter-down}
+          - {orgId: 1, uid: pve-node-high-cpu}
+          - {orgId: 1, uid: pve-node-high-memory}
+          - {orgId: 1, uid: pve-storage-critical}
+          - {orgId: 1, uid: pve-storage-high}
+          - {orgId: 1, uid: pve-vm-down}
+          - {orgId: 1, uid: vm-down}
+
     # Dashboard sidecar
     sidecar:
       dashboards:
