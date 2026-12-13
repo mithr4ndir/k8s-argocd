@@ -22,4 +22,5 @@ resources:
   - grafana-dashboard-vms-jellyfin.yaml
   - grafana-dashboard-vms-loki-logs.yaml
   - grafana-dashboard-vms-node-exporter-full.yaml
+  - grafana-dashboard-services-postgresql.yaml
   - grafana-dashboard-vms-quasarlab-overview.yaml

@@ -5,6 +5,7 @@ resources:
   - alertmanager-external-svc.yaml
   - alertmanager-config.yaml
   - loki-external-svc.yaml
+  - postgresql-scrapeconfig.yaml
   - vector-aggregator-svc.yaml
   - grafana-externalsecret.yaml
   - healthchecks-watchdog-externalsecret.yaml
