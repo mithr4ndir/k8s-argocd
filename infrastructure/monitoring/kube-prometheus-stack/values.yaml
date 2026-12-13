@@ -313,8 +313,30 @@ kube-prometheus-stack:
     enabled: false
   kubeScheduler:
     enabled: false
+  # etcd serves metrics on http://0.0.0.0:2381 on each control-plane node once
+  # ansible-quasarlab playbooks/k8s_etcd_metrics.yml has run (#244); kubeadm's
+  # default binds them to 127.0.0.1. Port 2381 is metrics and health only, no
+  # client API. The stock etcd rules come with this (defaultRules.rules.etcd).
   kubeEtcd:
-    enabled: false
+    enabled: true
+    endpoints:
+      - 192.168.1.90
+      - 192.168.1.89
+      - 192.168.1.91
+    service:
+      port: 2381
+      targetPort: 2381
+    serviceMonitor:
+      scheme: http
+      # The chart sends Prometheus' service account token by default. etcd does
+      # not check it, and over plain HTTP it would cross the LAN in clear text.
+      authorization: null
+  defaultRules:
+    disabled:
+      # Reads grpc_server_handling_seconds_bucket, which etcd only exports with
+      # --metrics=extensive. kubeadm runs it with the basic set, so the rule
+      # could never fire.
+      etcdGRPCRequestsSlow: true
   kubeProxy:
     enabled: false
 
@@ -592,9 +614,10 @@ kube-prometheus-stack:
       groups:
         - name: etcd-database
           rules:
-            # etcd itself is not scraped (#244), so these read the size each
-            # apiserver reports for the etcd member it talks to. On kubeadm
-            # that is the local member, so `instance` names the node.
+            # These read the size each apiserver reports for the etcd member it
+            # talks to. They predate the etcd scrape (#244) and keep working if
+            # it breaks, so they stay. On kubeadm that is the local member, so
+            # `instance` names the node.
             #
             # The file is a sawtooth: the weekly defrag (Sunday 04:00 UTC,
             # ansible-quasarlab k8s_maintenance) takes it to about 48 MB and it
@@ -616,6 +639,22 @@ kube-prometheus-stack:
               annotations:
                 summary: "etcd db behind {{ $labels.instance }} is {{ $value | humanize1024 }}B (critical)"
                 description: "The etcd database reported by apiserver {{ $labels.instance }} has been larger than 200 MB for 15 minutes. In the 2026-04-18 incident the control plane became unstable at about 125 MB of undefragmented data. Compact and defrag now, one member at a time."
+            # The stock etcdHighNumberOfLeaderChanges needs 4 in 15 minutes.
+            # What #244 found was 2 to 4 a day per member, with slow applies
+            # and client timeouts, which that never catches. A restarted member
+            # sees elections of its own, and a rolling restart of all three
+            # counted up to 4 on 2026-12-13, so any day with a restart is left
+            # to the stock rule. > 1.5 because increase() extrapolates.
+            - alert: EtcdFrequentLeaderChanges
+              expr: |
+                max(increase(etcd_server_leader_changes_seen_total{job="kube-etcd"}[24h])) > 1.5
+                unless on ()
+                max(changes(process_start_time_seconds{job="kube-etcd"}[24h])) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "etcd changed leader {{ $value | humanize }} times in 24h with no member restart"
+                description: "etcd elected a new leader about {{ $value | humanize }} times in the last 24 hours, and no member restarted in that time. In #244 this came with applies taking 300 to 730 ms and the API answering 'etcdserver: request timed out'. Check etcd_disk_wal_fsync_duration_seconds p99 per instance against the vzdump window and NAS load: the etcd disks are iSCSI on TrueNAS and two of three members run on pve2."
 
     external-secrets-health:
       groups:
