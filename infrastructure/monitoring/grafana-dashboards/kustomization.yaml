@@ -19,6 +19,8 @@ resources:
   - grafana-dashboard-proxmox-vms-overview.yaml
   - grafana-dashboard-security-falco.yaml
   - grafana-dashboard-security-trivy-operator.yaml
+  - grafana-dashboard-services-arr.yaml
+  - grafana-dashboard-services-seerr.yaml
   - grafana-dashboard-vms-jellyfin.yaml
   - grafana-dashboard-vms-loki-logs.yaml
   - grafana-dashboard-vms-node-exporter-full.yaml
