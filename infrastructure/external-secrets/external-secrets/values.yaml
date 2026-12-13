@@ -1,4 +1,8 @@
 external-secrets:
+  # CRDs are chart templates, applied by Argo CD with ServerSideApply=true
+  # (application.yaml). That option is required: clustersecretstores and
+  # secretstores are over 256 KiB, too big for client-side apply's
+  # last-applied annotation.
   installCRDs: true
 
   webhook:
