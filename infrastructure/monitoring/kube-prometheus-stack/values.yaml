@@ -22,6 +22,14 @@ kube-prometheus-stack:
             - targets:
               - '192.168.1.10:9598'
               - '192.168.1.11:9598'
+        # CrowdSec agent and bouncer metrics, re-exported by Vector on the NPM host
+        # because the agent's own port also serves Go pprof (ansible-quasarlab #272).
+        - job_name: 'npm-vector'
+          static_configs:
+            - targets:
+              - '192.168.1.150:9598'
+              labels:
+                instance: npm
         - job_name: 'vm-node-exporter'
           relabel_configs:
             - source_labels: [__address__]

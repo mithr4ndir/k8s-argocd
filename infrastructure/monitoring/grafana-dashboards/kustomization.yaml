@@ -38,3 +38,4 @@ resources:
   - grafana-dashboard-vms-node-exporter-full.yaml
   - grafana-dashboard-services-postgresql.yaml
   - grafana-dashboard-vms-quasarlab-overview.yaml
+  - grafana-dashboard-traffic-edge.yaml
