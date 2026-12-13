@@ -1,0 +1,15 @@
+# Authentik runs in Docker on its own VM. roles/authentik in ansible-quasarlab
+# already publishes the metrics port.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: authentik
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  staticConfigs:
+    - targets: ["192.168.1.50:9300"]
+      labels:
+        job: authentik
+        instance: authentik

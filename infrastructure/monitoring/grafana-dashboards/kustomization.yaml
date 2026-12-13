@@ -18,10 +18,15 @@ resources:
   - grafana-dashboard-proxmox-vms-overview.yaml
   - grafana-dashboard-security-falco.yaml
   - grafana-dashboard-security-trivy-operator.yaml
+  - grafana-dashboard-services-argocd.yaml
+  - grafana-dashboard-services-authentik.yaml
+  - grafana-dashboard-services-jellyfin.yaml
+  - grafana-dashboard-services-loki.yaml
+  - grafana-dashboard-services-prometheus.yaml
+  - grafana-dashboard-services-workload.yaml
   - grafana-dashboard-traffic-cluster-network.yaml
   - grafana-dashboard-traffic-kubernetes-api.yaml
   - grafana-dashboard-traffic-switch-ports.yaml
-  - grafana-dashboard-vms-jellyfin.yaml
   - grafana-dashboard-services-arr.yaml
   - grafana-dashboard-services-seerr.yaml
   - grafana-dashboard-vms-loki-logs.yaml

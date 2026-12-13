@@ -11,4 +11,5 @@ resources:
   - healthchecks-watchdog-externalsecret.yaml
   - snmp-exporter-externalsecret.yaml
   - grafana-dashboards
+  - service-monitors
   - discord-alert-proxy

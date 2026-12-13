@@ -166,6 +166,16 @@ kube-prometheus-stack:
     service:
       type: LoadBalancer
 
+    # Prometheus only selects ServiceMonitors with this label, so without it
+    # Grafana was never scraped.
+    serviceMonitor:
+      labels:
+        release: kube-prometheus-stack
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: grafana_feature_toggles_info|grafana_apiserver_.*|grafana_live_.*|openfga_.*|go_.*
+          action: drop
+
     # Resource limits
     resources:
       requests:

@@ -81,7 +81,7 @@ throws the UI edit away. Export anything worth keeping before you edit the file.
 ```bash
 # 1. In Grafana: Dashboard settings -> JSON Model -> copy, or Share -> Export.
 # 2. Convert. The version is incremented by default.
-scripts/dashboard-to-configmap.py /tmp/jellyfin.json --folder Services --name vms-jellyfin
+scripts/dashboard-to-configmap.py /tmp/jellyfin.json --folder Services --name services-jellyfin --filename services-jellyfin.json
 ```
 
 Flags:
