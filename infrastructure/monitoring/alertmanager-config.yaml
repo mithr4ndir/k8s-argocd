@@ -26,23 +26,12 @@ stringData:
         equal: [namespace]
       - target_matchers:
           - alertname = InfoInhibitor
-    # Every VM, k8s nodes included, runs unattended-upgrades with
-    # Automatic-Reboot-Time "03:00" (host clocks are UTC). Hosts that need a
-    # reboot all go down together and take Loki, Prometheus and this
-    # Alertmanager with them, so 03:00 to 03:30 is a burst of down alerts that
-    # clear on their own. Muting only holds notifications back: anything still
-    # firing at 03:30 is sent on the next group flush, which is how the
-    # 2026-12-10 Vector outage on 12 hosts would still have reached Discord.
-    # Not muted: Watchdog (the dead-man switch must keep pinging) and the
-    # falco, wazuh and crowdsec routes, because a nightly blind spot for
-    # security alerts is worth more to an attacker than the noise costs us.
-    time_intervals:
-      - name: nightly-reboot
-        time_intervals:
-          - times:
-              - start_time: "03:00"
-                end_time: "03:30"
-            location: UTC
+    # No time-based mute. Hosts no longer reboot themselves at 03:00: each is
+    # patched in its maintenance window (ansible-quasarlab
+    # docs/maintenance-windows.md), which silences only that window's hosts
+    # through the silences API and expires the silences when its gates pass.
+    # The old nightly-reboot mute covered every alert for half an hour and hid
+    # a real CrowdSec outage on 2026-12-13.
     route:
       receiver: discord
       group_by: [namespace, alertname]
@@ -62,20 +51,17 @@ stringData:
         - matchers:
             - alertname = "NodeDown"
           receiver: discord
-          mute_time_intervals: [nightly-reboot]
           group_by: [hypervisor, alertname]
           group_wait: 1m
           repeat_interval: 1h
         - matchers:
             - alertname = "PveGuestDown"
           receiver: discord
-          mute_time_intervals: [nightly-reboot]
           group_by: [alertname, node]
           group_wait: 1m
         - matchers:
             - alertname =~ "ServiceDown|ServiceInactive"
           receiver: discord
-          mute_time_intervals: [nightly-reboot]
           group_by: [instance, alertname]
           group_wait: 1m
           repeat_interval: 1h
@@ -109,7 +95,6 @@ stringData:
         - matchers:
             - namespace = "media"
           receiver: discord
-          mute_time_intervals: [nightly-reboot]
           group_by: [alertname]
           group_wait: 1m
           repeat_interval: 1h
@@ -139,12 +124,6 @@ stringData:
             - severity = critical
           receiver: discord
           repeat_interval: 1h
-          mute_time_intervals: [nightly-reboot]
-        # Catch-all so alerts that fall through to the root route get the
-        # same window (mute_time_intervals is not allowed on the root itself).
-        # Same receiver and grouping the root would have used.
-        - receiver: discord
-          mute_time_intervals: [nightly-reboot]
     receivers:
       - name: "null"
       - name: discord
