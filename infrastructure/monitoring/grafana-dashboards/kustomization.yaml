@@ -12,6 +12,11 @@ resources:
   - grafana-dashboard-kubernetes-workloads.yaml
   - grafana-dashboard-network-pfsense-logs.yaml
   - grafana-dashboard-network-snmp-switch.yaml
+  - grafana-dashboard-operations-automation.yaml
+  - grafana-dashboard-operations-backups.yaml
+  - grafana-dashboard-operations-secrets.yaml
+  - grafana-dashboard-platform-proxmox-hosts.yaml
+  - grafana-dashboard-platform-storage.yaml
   - grafana-dashboard-nas-truenas-storage.yaml
   - grafana-dashboard-proxmox-nodes-overview.yaml
   - grafana-dashboard-proxmox-storage-metrics.yaml
