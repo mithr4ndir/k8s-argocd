@@ -98,6 +98,10 @@ kube-prometheus-stack:
         name: grafana
         user: grafana
         ssl_mode: disable
+      # Overview / QuasarLab, from ../grafana-dashboards. The dashboard sidecar
+      # writes the file to this path.
+      dashboards:
+        default_home_dashboard_path: /tmp/dashboards/Overview/quasarlab.json
 
     # PostgreSQL password from ExternalSecret
     envFromSecret: grafana-secrets
