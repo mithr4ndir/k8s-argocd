@@ -14,7 +14,7 @@ data:
   services-jellyfin.json: |
     {
       "uid": "services-jellyfin",
-      "title": "Services / Jellyfin",
+      "title": "Services / Jellyfin server",
       "description": "Streams, library and errors for Jellyfin on its own VM. Playback numbers come from the jellyfin-metrics timer.",
       "tags": [
         "services",
