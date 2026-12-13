@@ -3,7 +3,7 @@
 # -----------------------------
 
 HELM_CHART_REPO ?= https://metallb.github.io/metallb
-HELM_VERSION    ?= 0.15.2
+HELM_VERSION    ?= 0.16.1
 CHART_NAME      ?= metallb
 
 # Pinned on purpose: the live resources are named release-name-*. Helm used that
