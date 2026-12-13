@@ -825,6 +825,685 @@ data:
               "refId": "B"
             }
           ]
+        },
+        {
+          "type": "row",
+          "title": "Per-drive IO",
+          "id": 201,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 35
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "IOPS (read up, write down)",
+          "id": 202,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 36
+          },
+          "description": "Completed operations per second per physical device, from the kernel's view on the NAS (node_disk_*).",
+          "targets": [
+            {
+              "expr": "rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"$device\"}[5m])",
+              "legendFormat": "{{device}} read",
+              "range": true,
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "-rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"$device\"}[5m])",
+              "legendFormat": "{{device}} write",
+              "range": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "iops",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Throughput (read up, write down)",
+          "id": 203,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 36
+          },
+          "description": "",
+          "targets": [
+            {
+              "expr": "rate(node_disk_read_bytes_total{instance=\"truenas\", device=~\"$device\"}[5m])",
+              "legendFormat": "{{device}} read",
+              "range": true,
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "-rate(node_disk_written_bytes_total{instance=\"truenas\", device=~\"$device\"}[5m])",
+              "legendFormat": "{{device}} write",
+              "range": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Utilisation (time busy)",
+          "id": 204,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 44
+          },
+          "description": "Share of wall time the device had at least one IO in flight. On SSDs and NVMe 100% does not mean saturated, because they serve many IOs in parallel; compare members of the same mirror instead.",
+          "targets": [
+            {
+              "expr": "rate(node_disk_io_time_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m])",
+              "legendFormat": "{{device}}",
+              "range": true,
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Average latency (read and write)",
+          "id": 205,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 44
+          },
+          "description": "Time spent on completed IOs over the number completed, per 5 minutes. A mean, so it hides tails; the vdev p99 in Platform / Storage covers the tail. One disk of a mirror sitting well above its partner is the signal to look for.",
+          "targets": [
+            {
+              "expr": "rate(node_disk_read_time_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m]) / rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"$device\"}[5m]) > 0",
+              "legendFormat": "{{device}} read",
+              "range": true,
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "rate(node_disk_write_time_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m]) / rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"$device\"}[5m]) > 0",
+              "legendFormat": "{{device}} write",
+              "range": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Queue depth (IOs in flight)",
+          "id": 206,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 44
+          },
+          "description": "node_disk_io_now is a point sample at scrape time, so it misses short bursts. The avg series is the time-weighted average queue over 5 minutes (rate of io_time_weighted), which does not.",
+          "targets": [
+            {
+              "expr": "node_disk_io_now{instance=\"truenas\", device=~\"$device\"}",
+              "legendFormat": "{{device}}",
+              "range": true,
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "rate(node_disk_io_time_weighted_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m])",
+              "legendFormat": "{{device}} avg",
+              "range": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "table",
+          "title": "Drive map: device, pool vdev and SMART identity",
+          "id": 207,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 14,
+            "w": 24,
+            "x": 0,
+            "y": 52
+          },
+          "description": "node_disk_info gives model, serial, firmware and controller path. zfs_vdev_state (zfs-smart-textfile) gives the pool, vdev and bay; SMART health comes from the same collector. A blank pool means ZFS does not use the device (nvme1n1 today). Busy and IOPS are 1h averages. The firmware column is where the bad Inland batch (VE1R9204) shows.",
+          "targets": [
+            {
+              "expr": "max by (device, model, serial, revision, path) (node_disk_info{instance=\"truenas\", device=~\"sd[a-z]+|nvme[0-9]+n[0-9]+\"})",
+              "legendFormat": "__auto",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "max by (device, pool, vdev, bay) (zfs_vdev_state{instance=\"truenas\"})",
+              "legendFormat": "__auto",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "max by (device) (smart_device_health{instance=\"truenas\"})",
+              "legendFormat": "__auto",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "max by (device) (rate(node_disk_io_time_seconds_total{instance=\"truenas\", device=~\"sd[a-z]+|nvme[0-9]+n[0-9]+\"}[1h]))",
+              "legendFormat": "__auto",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            },
+            {
+              "expr": "max by (device) (rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"sd[a-z]+|nvme[0-9]+n[0-9]+\"}[1h]) + rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"sd[a-z]+|nvme[0-9]+n[0-9]+\"}[1h]))",
+              "legendFormat": "__auto",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "refId": "E",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "SMART"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "1": {
+                            "text": "PASSED",
+                            "color": "green",
+                            "index": 0
+                          },
+                          "0": {
+                            "text": "FAILED",
+                            "color": "red",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Busy (1h)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "IOPS (1h)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "iops"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false
+            },
+            "sortBy": [
+              {
+                "displayName": "Device",
+                "desc": false
+              }
+            ]
+          },
+          "transformations": [
+            {
+              "id": "joinByField",
+              "options": {
+                "byField": "device",
+                "mode": "outer"
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Time 1": true,
+                  "Time 2": true,
+                  "Time 3": true,
+                  "Time 4": true,
+                  "Time 5": true,
+                  "Value #A": true,
+                  "Value #B": true
+                },
+                "renameByName": {
+                  "device": "Device",
+                  "model": "Model",
+                  "serial": "Serial",
+                  "revision": "Firmware",
+                  "path": "Controller path",
+                  "pool": "Pool",
+                  "vdev": "Vdev",
+                  "bay": "Bay",
+                  "Value #C": "SMART",
+                  "Value #D": "Busy (1h)",
+                  "Value #E": "IOPS (1h)"
+                },
+                "indexByName": {
+                  "device": 0,
+                  "bay": 1,
+                  "pool": 2,
+                  "vdev": 3,
+                  "model": 4,
+                  "serial": 5,
+                  "revision": 6,
+                  "Value #C": 7,
+                  "Value #D": 8,
+                  "Value #E": 9,
+                  "path": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "title": "Zvol IO (VM disks)",
+          "id": 208,
+          "collapsed": true,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 66
+          },
+          "panels": [
+            {
+              "type": "timeseries",
+              "title": "Top 10 zvols by throughput",
+              "id": 209,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "gridPos": {
+                "h": 9,
+                "w": 12,
+                "x": 0,
+                "y": 67
+              },
+              "description": "The 10 zvols that moved the most bytes over the selected time range. zd devices are the zvols TrueNAS exports over iSCSI as Proxmox VM disks (partitions zdNpM excluded). The kernel names them by minor number, not by dataset. To map one on the NAS: `ls -l /dev/zvol/tank/proxmox_zfs_vms/` (each vm-<vmid>-disk-<n> links to ../../../zdN), then the VM id is the Proxmox guest. For per-VM IO already named by guest, see Platform / Storage (zvol objset counters).",
+              "targets": [
+                {
+                  "expr": "sum by (device) (rate(node_disk_read_bytes_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m]) + rate(node_disk_written_bytes_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])) and on (device) topk(10, sum by (device) (increase(node_disk_read_bytes_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[$__range] @ end()) + increase(node_disk_written_bytes_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[$__range] @ end())))",
+                  "legendFormat": "{{device}}",
+                  "range": true,
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "${datasource}"
+                  }
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "Bps",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 1,
+                    "fillOpacity": 10,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "gradientMode": "none"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "table",
+                  "placement": "right",
+                  "calcs": [
+                    "lastNotNull",
+                    "max"
+                  ],
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            },
+            {
+              "type": "timeseries",
+              "title": "Top 10 zvols by IOPS",
+              "id": 210,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "gridPos": {
+                "h": 9,
+                "w": 12,
+                "x": 12,
+                "y": 67
+              },
+              "description": "Same devices, by operations. Map zd numbers as described on the throughput panel.",
+              "targets": [
+                {
+                  "expr": "sum by (device) (rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m]) + rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])) and on (device) topk(10, sum by (device) (increase(node_disk_reads_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[$__range] @ end()) + increase(node_disk_writes_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[$__range] @ end())))",
+                  "legendFormat": "{{device}}",
+                  "range": true,
+                  "refId": "A",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "${datasource}"
+                  }
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "iops",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 1,
+                    "fillOpacity": 10,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "gradientMode": "none"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "table",
+                  "placement": "right",
+                  "calcs": [
+                    "lastNotNull",
+                    "max"
+                  ],
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            }
+          ]
         }
       ],
       "refresh": "1m",
@@ -850,6 +1529,37 @@ data:
             "regex": "",
             "skipUrlSync": false,
             "type": "datasource"
+          },
+          {
+            "name": "device",
+            "label": "Device",
+            "type": "query",
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "definition": "label_values(node_disk_info{instance=\"truenas\", device=~\"sd[a-z]+|nvme[0-9]+n[0-9]+\"}, device)",
+            "query": {
+              "query": "label_values(node_disk_info{instance=\"truenas\", device=~\"sd[a-z]+|nvme[0-9]+n[0-9]+\"}, device)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "refresh": 2,
+            "multi": true,
+            "includeAll": true,
+            "allValue": "sd[a-z]+|nvme[0-9]+n[0-9]+",
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "regex": "",
+            "sort": 1,
+            "options": [],
+            "hide": 0
           }
         ]
       },
@@ -861,6 +1571,6 @@ data:
       "timezone": "",
       "title": "Platform / TrueNAS storage and drive health",
       "uid": "nas-truenas-storage",
-      "version": 2,
+      "version": 3,
       "weekStart": ""
     }
