@@ -1,11 +1,22 @@
 loki:
-  deploymentMode: SingleBinary
+  # Chart 12 renamed SingleBinary to Monolithic. Same objects either way
+  # (rendered and diffed); the old name is deprecated.
+  deploymentMode: Monolithic
 
   loki:
     auth_enabled: false
 
     commonConfig:
       replication_factor: 1
+
+    # The community chart defaults this to true. With one replica the only
+    # member to join is this pod, through the headless loki-memberlist
+    # Service, which has no DNS record until the pod is Ready. Run locally
+    # with an unresolvable join address, 3.7.11 exits with "failed services"
+    # after the 10th attempt (about 3.5 minutes), where 3.4.2 keeps running.
+    # A slow readiness or a CoreDNS hiccup must not crash-loop the only Loki.
+    extraMemberlistConfig:
+      abort_if_cluster_join_fails: false
 
     schemaConfig:
       configs:
@@ -148,12 +159,6 @@ loki:
       enabled: true
       labels:
         release: kube-prometheus-stack
-      metricsInstance:
-        enabled: false
-    selfMonitoring:
-      enabled: false
-    lokiCanary:
-      enabled: false
 
 # Log sources that must never go quiet. templates/log-source-rules.yaml renders
 # one LogSourceSilent alert per entry. These are literal Loki label matchers:
