@@ -665,12 +665,12 @@ data:
             "uid": "${datasource}"
           },
           "gridPos": {
-            "h": 26,
+            "h": 28,
             "w": 24,
             "x": 0,
             "y": 13
           },
-          "description": "One row per host with node_exporter (k8cluster1 has no node_exporter scrape target today, so it is missing here; its versions are in Platform). Apt upgrades counts every pending package; Security counts what unattended-upgrades would install. TrueNAS has no apt collector, so those cells are empty for it.",
+          "description": "One row per host with node_exporter. Apt upgrades counts every pending package; Security counts what unattended-upgrades would install. TrueNAS has no apt collector, so those cells are empty for it.",
           "targets": [
             {
               "expr": "max by (instance, pretty_name, version_id) (node_os_info{job=\"vm-node-exporter\"})",
@@ -972,7 +972,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 39
+            "y": 41
           },
           "panels": []
         },
@@ -988,7 +988,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 0,
-            "y": 40
+            "y": 42
           },
           "description": "",
           "targets": [
@@ -1050,7 +1050,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 4,
-            "y": 40
+            "y": 42
           },
           "description": "Non-zero during a rolling upgrade (for example kubelet while nodes are upgraded one at a time), otherwise it is drift.",
           "targets": [
@@ -1116,7 +1116,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 8,
-            "y": 40
+            "y": 42
           },
           "description": "API server and kubelets together. More than one means a version skew.",
           "targets": [
@@ -1182,7 +1182,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 12,
-            "y": 40
+            "y": 42
           },
           "description": "etcd metrics are not scraped (etcd_server_version does not exist), so the version is the tag of the static pod image. The number is how many members run it.",
           "targets": [
@@ -1244,7 +1244,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 16,
-            "y": 40
+            "y": 42
           },
           "description": "",
           "targets": [
@@ -1306,7 +1306,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 20,
-            "y": 40
+            "y": 42
           },
           "description": "",
           "targets": [
@@ -1368,7 +1368,7 @@ data:
             "h": 23,
             "w": 24,
             "x": 0,
-            "y": 44
+            "y": 46
           },
           "description": "Version per component, with how many instances run it (nodes, pods or exporters). Proxmox, the API server, kubelet, containerd, CoreDNS, Argo CD and Falco come from their own metrics. Controller manager, scheduler, kube-proxy, etcd, Calico, MetalLB, External Secrets and trivy-operator export no build info metric that is scraped here, so their version is the running image tag. A component on two rows is on two versions. Right after a node upgrade the old kubelet and containerd series linger for up to 5 minutes after a node upgrade.",
           "targets": [
@@ -1443,7 +1443,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 67
+            "y": 69
           },
           "panels": []
         },
@@ -1459,7 +1459,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 0,
-            "y": 68
+            "y": 70
           },
           "description": "",
           "targets": [
@@ -1521,7 +1521,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 4,
-            "y": 68
+            "y": 70
           },
           "description": "",
           "targets": [
@@ -1587,7 +1587,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 8,
-            "y": 68
+            "y": 70
           },
           "description": "",
           "targets": [
@@ -1649,7 +1649,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 12,
-            "y": 68
+            "y": 70
           },
           "description": "",
           "targets": [
@@ -1711,7 +1711,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 16,
-            "y": 68
+            "y": 70
           },
           "description": "",
           "targets": [
@@ -1773,7 +1773,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 20,
-            "y": 68
+            "y": 70
           },
           "description": "",
           "targets": [
@@ -1835,7 +1835,7 @@ data:
             "h": 12,
             "w": 12,
             "x": 0,
-            "y": 72
+            "y": 74
           },
           "description": "Vector, kube-state-metrics and snmp_exporter versions come from the image tag: Vector exports no version metric (no vector_build_info). PostgreSQL is the server version from postgres_exporter (pg_static).",
           "targets": [
@@ -1913,7 +1913,7 @@ data:
             "h": 12,
             "w": 12,
             "x": 12,
-            "y": 72
+            "y": 74
           },
           "description": "",
           "targets": [
@@ -1989,7 +1989,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 84
+            "y": 86
           },
           "panels": []
         },
@@ -2005,7 +2005,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 0,
-            "y": 85
+            "y": 87
           },
           "description": "",
           "targets": [
@@ -2067,7 +2067,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 4,
-            "y": 85
+            "y": 87
           },
           "description": "",
           "targets": [
@@ -2129,7 +2129,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 8,
-            "y": 85
+            "y": 87
           },
           "description": "The same repository running at two tags somewhere in the cluster, for example two k8s-sidecar versions.",
           "targets": [
@@ -2195,7 +2195,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 12,
-            "y": 85
+            "y": 87
           },
           "description": "Floating tags: what runs depends on when the pod last pulled.",
           "targets": [
@@ -2261,7 +2261,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 16,
-            "y": 85
+            "y": 87
           },
           "description": "",
           "targets": [
@@ -2323,7 +2323,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 20,
-            "y": 85
+            "y": 87
           },
           "description": "",
           "targets": [
@@ -2385,7 +2385,7 @@ data:
             "h": 24,
             "w": 8,
             "x": 0,
-            "y": 89
+            "y": 91
           },
           "description": "docker.io covers images with no registry prefix. (digest only) are containers whose pod spec named an image by bare sha256, so kube-state-metrics has no repository or tag for them.",
           "targets": [
@@ -2448,7 +2448,7 @@ data:
             "h": 24,
             "w": 16,
             "x": 8,
-            "y": 89
+            "y": 91
           },
           "description": "Every running container from kube_pod_container_info, grouped by namespace, repository and tag, with digests stripped. Init containers are not in this metric.",
           "targets": [
@@ -2538,7 +2538,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 113
+            "y": 115
           },
           "panels": []
         },
@@ -2554,7 +2554,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 0,
-            "y": 114
+            "y": 116
           },
           "description": "Hosts that write lab_software_version. No data until the lab_software_version textfile collector lands (ansible-quasarlab, monitoring/node_exporter role, expert-cm-automation brief cm-automation-software-versions.md). Metric and labels as agreed: lab_software_version{software, version[, image]}, host from the scrape instance; a series that carries its own host label (pfSense, read by the command center) is shown under that host.",
           "targets": [
@@ -2616,7 +2616,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 4,
-            "y": 114
+            "y": 116
           },
           "description": " No data until the lab_software_version textfile collector lands (ansible-quasarlab, monitoring/node_exporter role, expert-cm-automation brief cm-automation-software-versions.md). Metric and labels as agreed: lab_software_version{software, version[, image]}, host from the scrape instance; a series that carries its own host label (pfSense, read by the command center) is shown under that host.",
           "targets": [
@@ -2678,7 +2678,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 8,
-            "y": 114
+            "y": 116
           },
           "description": "The same software at different versions on different hosts. No data until the lab_software_version textfile collector lands (ansible-quasarlab, monitoring/node_exporter role, expert-cm-automation brief cm-automation-software-versions.md). Metric and labels as agreed: lab_software_version{software, version[, image]}, host from the scrape instance; a series that carries its own host label (pfSense, read by the command center) is shown under that host.",
           "targets": [
@@ -2744,7 +2744,7 @@ data:
             "h": 4,
             "w": 4,
             "x": 12,
-            "y": 114
+            "y": 116
           },
           "description": " No data until the lab_software_version textfile collector lands (ansible-quasarlab, monitoring/node_exporter role, expert-cm-automation brief cm-automation-software-versions.md). Metric and labels as agreed: lab_software_version{software, version[, image]}, host from the scrape instance; a series that carries its own host label (pfSense, read by the command center) is shown under that host.",
           "targets": [
@@ -2806,7 +2806,7 @@ data:
             "h": 14,
             "w": 12,
             "x": 0,
-            "y": 118
+            "y": 120
           },
           "description": "Proxmox, PBS, TrueNAS, pfSense, Jellyfin, Wazuh, Docker, docker compose, PostgreSQL, nginx, HAProxy, kubeadm, kubelet, containerd, python3, ansible and node_exporter, per host. No data until the lab_software_version textfile collector lands (ansible-quasarlab, monitoring/node_exporter role, expert-cm-automation brief cm-automation-software-versions.md). Metric and labels as agreed: lab_software_version{software, version[, image]}, host from the scrape instance; a series that carries its own host label (pfSense, read by the command center) is shown under that host.",
           "targets": [
@@ -2885,7 +2885,7 @@ data:
             "h": 14,
             "w": 12,
             "x": 12,
-            "y": 118
+            "y": 120
           },
           "description": "Aggregated: how many hosts run each version. No data until the lab_software_version textfile collector lands (ansible-quasarlab, monitoring/node_exporter role, expert-cm-automation brief cm-automation-software-versions.md). Metric and labels as agreed: lab_software_version{software, version[, image]}, host from the scrape instance; a series that carries its own host label (pfSense, read by the command center) is shown under that host.",
           "targets": [
@@ -2963,7 +2963,7 @@ data:
             "h": 10,
             "w": 24,
             "x": 0,
-            "y": 132
+            "y": 134
           },
           "description": "Containers running under Docker outside Kubernetes (NPM, CrowdSec, Authentik, Uptime Kuma and others), one row per image. No data until the lab_software_version textfile collector lands (ansible-quasarlab, monitoring/node_exporter role, expert-cm-automation brief cm-automation-software-versions.md). Metric and labels as agreed: lab_software_version{software, version[, image]}, host from the scrape instance; a series that carries its own host label (pfSense, read by the command center) is shown under that host.",
           "targets": [
