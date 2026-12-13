@@ -1,0 +1,15 @@
+# postgres_exporter on vm119, installed by roles/postgresql in ansible-quasarlab.
+# instance matches the node_exporter target of the same VM.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: postgresql
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  staticConfigs:
+    - targets: ["192.168.1.123:9187"]
+      labels:
+        job: postgresql
+        instance: postgresql
