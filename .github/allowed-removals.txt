@@ -1,0 +1,6 @@
+# Exceptions for the storage and IP pool gate in .github/workflows/ci.yml.
+#
+# The gate fails when a pull request removes or renames a resource that holds data
+# or service addresses. To do that on purpose, add the line the job log prints
+# (Kind/namespace/name, with - for cluster-scoped kinds) and say why in a comment.
+# Remove the line again after the merge. The job warns about leftovers.
