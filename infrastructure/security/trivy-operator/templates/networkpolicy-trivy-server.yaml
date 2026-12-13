@@ -1,0 +1,21 @@
+# trivy-server answers vulnerability lookups over plain HTTP with no token.
+# Only the scan job pods, which trivy-operator runs in this namespace, need it,
+# so accept traffic from pods in the security namespace and nothing else.
+# Kubelet probes come from the node and are not affected.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: trivy-server-ingress
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: trivy-server
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 4954
