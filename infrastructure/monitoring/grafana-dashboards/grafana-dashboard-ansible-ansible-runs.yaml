@@ -7,7 +7,7 @@ metadata:
   labels:
     grafana_dashboard: "1"
   annotations:
-    grafana_folder: "Ansible"
+    grafana_folder: "Operations"
 data:
   ansible-runs.json: |
     {
@@ -580,8 +580,8 @@ data:
       "time": { "from": "now-24h", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Ansible Runs",
+      "title": "Operations / Ansible runs",
       "uid": "ansible-runs",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

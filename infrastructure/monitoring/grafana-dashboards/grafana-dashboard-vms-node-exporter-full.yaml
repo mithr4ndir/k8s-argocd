@@ -7,7 +7,7 @@ metadata:
   labels:
     grafana_dashboard: "1"
   annotations:
-    grafana_folder: "VMs"
+    grafana_folder: "Platform"
 data:
   node-exporter-full.json: |
     {
@@ -745,8 +745,8 @@ data:
       "time": { "from": "now-1h", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Node Exporter Full",
+      "title": "Platform / VM detail",
       "uid": "node-exporter-full",
-      "version": 2,
+      "version": 3,
       "weekStart": ""
     }

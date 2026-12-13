@@ -415,8 +415,8 @@ data:
       "time": { "from": "now-1h", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Kubernetes Node Metrics",
+      "title": "Kubernetes / Nodes",
       "uid": "k8s-node-metrics",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

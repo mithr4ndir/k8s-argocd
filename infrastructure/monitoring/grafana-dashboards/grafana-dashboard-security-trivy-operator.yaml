@@ -1330,9 +1330,9 @@ data:
       },
       "timepicker": {},
       "timezone": "",
-      "title": "Trivy Operator Vulnerabilities",
+      "title": "Security / Trivy vulnerabilities",
       "uid": "trivy-operator",
-      "version": 12,
+      "version": 13,
       "weekStart": "",
       "gnetId": 17813
     }

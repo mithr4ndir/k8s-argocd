@@ -9,7 +9,7 @@ metadata:
   labels:
     grafana_dashboard: "1"
   annotations:
-    grafana_folder: "Network"
+    grafana_folder: "Platform"
 data:
   pfsense-logs.json: |
     {
@@ -888,7 +888,7 @@ data:
       },
       "timepicker": {},
       "timezone": "browser",
-      "title": "pfSense Firewall Logs",
+      "title": "Platform / pfSense firewall logs",
       "uid": "pfsense-firewall-logs",
-      "version": 1
+      "version": 2
     }

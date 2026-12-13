@@ -9,12 +9,12 @@ metadata:
   labels:
     grafana_dashboard: "1"
   annotations:
-    grafana_folder: "VMs"
+    grafana_folder: "Services"
 data:
   jellyfin.json: |
     {
       "uid": "jellyfin",
-      "title": "Jellyfin Media Server",
+      "title": "Services / Jellyfin",
       "tags": [
         "jellyfin",
         "media",
@@ -27,7 +27,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 39,
-      "version": 2,
+      "version": 3,
       "templating": {
         "list": [
           {

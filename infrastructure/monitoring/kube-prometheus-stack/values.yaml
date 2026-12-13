@@ -82,6 +82,11 @@ kube-prometheus-stack:
     image:
       tag: "12.4.1"
 
+    # The chart ships 19 dashboards of its own and has no switch per dashboard.
+    # 17 of them were not opened once in five weeks and they overlap the ones
+    # in ../grafana-dashboards, so they are off. That directory is the only source.
+    defaultDashboardsEnabled: false
+
     # Server configuration
     grafana.ini:
       server:
@@ -143,7 +148,10 @@ kube-prometheus-stack:
         labelValue: "1"
         folderAnnotation: grafana_folder
         provider:
-          foldersFromFilesStructure: false
+          # The sidecar writes each dashboard to a directory named after its
+          # grafana_folder annotation. Without this Grafana ignores the
+          # directories and puts everything in the root folder.
+          foldersFromFilesStructure: true
           allowUiUpdates: true
 
     # No persistent volume — PostgreSQL is the backend
