@@ -524,7 +524,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "kube_deployment_status_replicas{namespace!~\"kube-system|argocd|external-secrets|metallb-system|reloader\"}",
+              "expr": "sum by (namespace, deployment) (kube_deployment_status_replicas{namespace!~\"kube-system|argocd|external-secrets|metallb-system|reloader\"})",
               "format": "table",
               "instant": true,
               "legendFormat": "{{namespace}}/{{deployment}}",
@@ -535,7 +535,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "kube_deployment_status_replicas_available{namespace!~\"kube-system|argocd|external-secrets|metallb-system|reloader\"}",
+              "expr": "sum by (namespace, deployment) (kube_deployment_status_replicas_available{namespace!~\"kube-system|argocd|external-secrets|metallb-system|reloader\"})",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -546,7 +546,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "kube_deployment_status_replicas_unavailable{namespace!~\"kube-system|argocd|external-secrets|metallb-system|reloader\"}",
+              "expr": "sum by (namespace, deployment) (kube_deployment_status_replicas_unavailable{namespace!~\"kube-system|argocd|external-secrets|metallb-system|reloader\"})",
               "format": "table",
               "instant": true,
               "legendFormat": "",
