@@ -15,6 +15,7 @@ external-secrets-cert-controller-metrics
 external-secrets-metrics
 external-secrets-webhook
 falco-metrics
+kube-etcd
 kube-prometheus-stack-alertmanager
 kube-prometheus-stack-grafana
 kube-prometheus-stack-operator
