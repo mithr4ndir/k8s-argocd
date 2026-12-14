@@ -1,6 +1,7 @@
-# promtool unit tests for the etcd-health group. The series shape is copied from
-# the live apiserver_storage_size_bytes: etcd is not scraped, so a rule on an
-# etcd_* metric can never fire (#244).
+# promtool unit tests for the etcd-health group. The size rules read the live
+# apiserver_storage_size_bytes shape. EtcdFrequentLeaderChanges reads etcd's own
+# metrics, scraped as job="kube-etcd" since #244; the label sets are copied from
+# the live members (etcd 3.6.6, 2026-12-13).
 rule_files:
   - rules.yml
 
@@ -41,3 +42,49 @@ tests:
             exp_annotations:
               summary: "etcd db behind 192.168.1.89:6443 is 200.3MiB (critical)"
               description: "The etcd database reported by apiserver 192.168.1.89:6443 has been larger than 200 MB for 15 minutes. In the 2026-04-18 incident the control plane became unstable at about 125 MB of undefragmented data. Compact and defrag now, one member at a time."
+
+  # 5 minute steps, 300 samples: 25 hours.
+  - interval: 5m
+    name: three elections in a day with no restart warn
+    input_series:
+      - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '0x100 1x100 2x50 3x49'
+      - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.89:2381"}'
+        values: '0x100 1x100 2x50 3x49'
+      - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '1765652055x299'
+      - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.89:2381"}'
+        values: '1765652627x299'
+    alert_rule_test:
+      - eval_time: 24h55m
+        alertname: EtcdFrequentLeaderChanges
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "etcd changed leader 3 times in 24h with no member restart"
+              description: "etcd elected a new leader about 3 times in the last 24 hours, and no member restarted in that time. In #244 this came with applies taking 300 to 730 ms and the API answering 'etcdserver: request timed out'. Check etcd_disk_wal_fsync_duration_seconds p99 per instance against the vzdump window and NAS load: the etcd disks are iSCSI on TrueNAS and two of three members run on pve2."
+
+  - interval: 5m
+    name: the same elections on a day a member restarted stay quiet
+    input_series:
+      - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '0x100 1x100 2x50 3x49'
+      - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '1765652055x150 1765697055x149'
+    alert_rule_test:
+      - eval_time: 24h55m
+        alertname: EtcdFrequentLeaderChanges
+        exp_alerts: []
+
+  - interval: 5m
+    name: one election in a day stays quiet
+    input_series:
+      - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '0x150 1x149'
+      - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '1765652055x299'
+    alert_rule_test:
+      - eval_time: 24h55m
+        alertname: EtcdFrequentLeaderChanges
+        exp_alerts: []
