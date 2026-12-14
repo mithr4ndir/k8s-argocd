@@ -11,13 +11,21 @@ external-secrets:
   certController:
     create: true
 
+  # Memory, from container_memory_working_set_bytes on 2026-12-14: the 2.13.0
+  # controller sat at a 24h median of ~200Mi, and pods on 2.1.0 had already
+  # peaked at 255Mi against the old 256Mi limit. The 1Password provider runs
+  # the SDK as WASM (extism), which allocates per client, so the peak comes
+  # when many ExternalSecrets reconcile at once. After the full-cluster cold
+  # start on 2026-12-14 the controller was OOMKilled 6 times at 256Mi and
+  # ended in CrashLoopBackOff. The request covers the steady state; the limit
+  # leaves 2x headroom for a cold start.
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       cpu: 200m
-      memory: 256Mi
+      memory: 512Mi
 
   # Limit concurrent reconciles to prevent retry storms from
   # overwhelming upstream secret providers (1Password, Vault, etc.)
