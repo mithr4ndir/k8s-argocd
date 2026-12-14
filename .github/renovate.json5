@@ -1,13 +1,15 @@
-// Renovate for k8s-argocd. Read by the Renovate GitHub App (Mend hosted).
-// Policy shared by all three lab repos: weekly, minor and patch grouped per
+// Renovate for k8s-argocd. Run by .github/workflows/renovate.yml
+// (self-hosted: the Renovate GitHub App is not installed on mithr4ndir).
+// Policy shared by all three lab repos: weekend mornings UTC, minor and patch grouped per
 // directory (one directory is one app here), majors on their own, labelled,
 // never merged automatically. A merge to main is a deployment.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['config:recommended', ':dependencyDashboard'],
-  timezone: 'America/Los_Angeles',
-  schedule: ['* 0-5 * * 1'],
-  labels: ['dependencies', 'renovate'],
+  timezone: 'UTC',
+  // Weekend mornings UTC. The workflow runs Saturday 07:17 UTC, inside this.
+  schedule: ['* 6-11 * * 0,6'],
+  labels: ['renovate', 'area/k8s'],
   automerge: false,
   platformAutomerge: false,
   prConcurrentLimit: 10,
@@ -23,6 +25,13 @@
   kubernetes: {
     // Plain manifests, rendered or hand written, so image tags are visible.
     managerFilePatterns: ['/^(apps|infrastructure)/.+\\.ya?ml$/'],
+  },
+  argocd: {
+    // Application and ApplicationSet specs. Today every app points at a path in
+    // this repo (its Chart.yaml dependencies are found by the helm manager), so
+    // this finds nothing yet; it covers any spec that names a remote chart with
+    // repoURL plus chart plus targetRevision.
+    managerFilePatterns: ['/^(apps|infrastructure|bootstrap|environments)/.+\\.ya?ml$/'],
   },
   customManagers: [
     {
@@ -75,6 +84,31 @@
       matchManagers: ['kubernetes', 'helm-values'],
       matchFileNames: ['infrastructure/metallb/**', 'infrastructure/nfs/**'],
       enabled: false,
+    },
+    {
+      description: 'Area labels by top-level directory, on top of area/k8s',
+      matchFileNames: ['infrastructure/monitoring/**'],
+      addLabels: ['area/monitoring'],
+    },
+    {
+      matchFileNames: ['infrastructure/security/**'],
+      addLabels: ['area/security'],
+    },
+    {
+      matchFileNames: ['infrastructure/external-secrets/**'],
+      addLabels: ['area/secrets'],
+    },
+    {
+      matchFileNames: ['infrastructure/metallb/**', 'infrastructure/nfs/**', 'infrastructure/reloader/**'],
+      addLabels: ['area/platform'],
+    },
+    {
+      matchFileNames: ['apps/media/**'],
+      addLabels: ['area/media'],
+    },
+    {
+      matchFileNames: ['apps/automation/**', 'apps/dashboard/**', 'apps/science/**'],
+      addLabels: ['area/apps'],
     },
     {
       description: 'Our own images are bumped by the repos that build them',
