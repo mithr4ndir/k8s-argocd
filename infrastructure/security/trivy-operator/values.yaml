@@ -2,9 +2,24 @@ trivy-operator:
   trivy:
     severity: CRITICAL,HIGH
     ignoreUnfixed: true
+    # The built-in server keeps its DB in an emptyDir, not a PVC: there is no
+    # default StorageClass here (an empty storageClassName would leave the PVC
+    # Pending), and the DB is bbolt with file locks, which does not belong on
+    # NFS. A restart costs one DB download, instead of one per scan job today.
+    storageClassEnabled: false
 
   operator:
     scanJobsConcurrentLimit: 3
+    # Standalone mode runs one trivy per workload container in a single scan
+    # pod, all sharing one cache directory. trivy locks that cache with a
+    # 5-second timeout, so for any workload with two or more containers all but
+    # one fail with "unable to initialize fs cache: cache may be in use by
+    # another process: timeout" (aquasecurity/trivy-operator#2967). That was
+    # 210 of 211 failed scan containers on 2026-12-13, every day, worse during
+    # node drains because each drain makes new ReplicaSets to scan (#304).
+    # ClientServer mode with the built-in server is upstream's workaround: the
+    # scan pods query trivy-server and open no local DB cache.
+    builtInTrivyServer: true
 
   serviceMonitor:
     enabled: true
