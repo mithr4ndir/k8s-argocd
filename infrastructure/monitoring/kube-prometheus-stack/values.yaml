@@ -30,6 +30,13 @@ kube-prometheus-stack:
               - '192.168.1.150:9598'
               labels:
                 instance: npm
+        # etcd members, see kubeEtcd below for why this is not a ServiceMonitor.
+        - job_name: 'kube-etcd'
+          static_configs:
+            - targets:
+              - '192.168.1.90:2381'
+              - '192.168.1.89:2381'
+              - '192.168.1.91:2381'
         - job_name: 'vm-node-exporter'
           relabel_configs:
             - source_labels: [__address__]
@@ -264,12 +271,19 @@ kube-prometheus-stack:
   # The chart's node rule groups select job="node-exporter", which has no
   # series here (the job is vm-node-exporter). Their useful alerts live in
   # additionalPrometheusRulesMap.node-exporter-upstream with the right job.
+  # Keep this the only defaultRules key in the file: a second one silently
+  # replaces this whole block (#308 did, and re-enabled the node groups).
   defaultRules:
     rules:
       network: false
       node: false
       nodeExporterAlerting: false
       nodeExporterRecording: false
+    disabled:
+      # Reads grpc_server_handling_seconds_bucket, which etcd only exports with
+      # --metrics=extensive. kubeadm runs it with the basic set, so the rule
+      # could never fire.
+      etcdGRPCRequestsSlow: true
 
   # Kube state metrics for Kubernetes object metrics
   kubeStateMetrics:
@@ -326,27 +340,18 @@ kube-prometheus-stack:
   # etcd serves metrics on http://0.0.0.0:2381 on each control-plane node once
   # ansible-quasarlab playbooks/k8s_etcd_metrics.yml has run (#244); kubeadm's
   # default binds them to 127.0.0.1. Port 2381 is metrics and health only, no
-  # client API. The stock etcd rules come with this (defaultRules.rules.etcd).
+  # client API. kubeEtcd.enabled keeps the stock etcd rules
+  # (defaultRules.rules.etcd). The chart's Service and ServiceMonitor are off:
+  # they depend on a hand-listed Endpoints object, and Argo CD's global
+  # resource.exclusions never applies Endpoints (#134), so the job had no
+  # targets at all. The kube-etcd job in additionalScrapeConfigs scrapes the
+  # members directly instead, over plain HTTP with no bearer token.
   kubeEtcd:
     enabled: true
-    endpoints:
-      - 192.168.1.90
-      - 192.168.1.89
-      - 192.168.1.91
     service:
-      port: 2381
-      targetPort: 2381
+      enabled: false
     serviceMonitor:
-      scheme: http
-      # The chart sends Prometheus' service account token by default. etcd does
-      # not check it, and over plain HTTP it would cross the LAN in clear text.
-      authorization: null
-  defaultRules:
-    disabled:
-      # Reads grpc_server_handling_seconds_bucket, which etcd only exports with
-      # --metrics=extensive. kubeadm runs it with the basic set, so the rule
-      # could never fire.
-      etcdGRPCRequestsSlow: true
+      enabled: false
   kubeProxy:
     enabled: false
 
