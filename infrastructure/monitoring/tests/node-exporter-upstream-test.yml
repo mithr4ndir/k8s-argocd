@@ -1,0 +1,89 @@
+# promtool unit tests for the upstream node alerts carried in
+# node-exporter-upstream (#208).
+#
+# The chart's copies selected job="node-exporter", which nothing here scrapes,
+# so they could never fire. These feed series labelled the way the
+# vm-node-exporter job labels them and assert the rules fire, so pointing them
+# back at a job that has no series fails this run.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: clock not synchronising fires after 10m
+    input_series:
+      - series: 'node_timex_sync_status{job="vm-node-exporter", instance="nginx1"}'
+        values: '0x40'
+      - series: 'node_timex_maxerror_seconds{job="vm-node-exporter", instance="nginx1"}'
+        values: '16x40'
+      - series: 'node_timex_sync_status{job="vm-node-exporter", instance="nginx2"}'
+        values: '1x40'
+      - series: 'node_timex_maxerror_seconds{job="vm-node-exporter", instance="nginx2"}'
+        values: '0.01x40'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: NodeClockNotSynchronising
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: NodeClockNotSynchronising
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: nginx1
+            exp_annotations:
+              description: "Clock at nginx1 is not synchronising. Ensure NTP is configured on this host."
+              runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodeclocknotsynchronising"
+              summary: "Clock not synchronising."
+
+  - interval: 1m
+    name: textfile collector error fires at once
+    input_series:
+      - series: 'node_textfile_scrape_error{job="vm-node-exporter", instance="wazuh"}'
+        values: '0 0 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: NodeTextFileCollectorScrapeError
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: NodeTextFileCollectorScrapeError
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: wazuh
+            exp_annotations:
+              description: "Node Exporter text file collector on wazuh failed to scrape."
+              runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodetextfilecollectorscrapeerror"
+              summary: "Node Exporter text file collector failed to scrape."
+
+  # Weighted IO time growing 20s per second = an average queue of 20, over the
+  # threshold of 10. The physical disk alerts; the Proxmox per-guest LVM volume
+  # (dm-*) with the same load does not, because it duplicates the disk under it.
+  - interval: 1m
+    name: disk IO saturation fires for a physical disk, not for a dm volume
+    input_series:
+      - series: 'node_disk_io_time_weighted_seconds_total{job="vm-node-exporter", instance="pve2", device="nvme0n1"}'
+        values: '0+1200x50'
+      - series: 'node_disk_io_time_weighted_seconds_total{job="vm-node-exporter", instance="pve2", device="dm-20"}'
+        values: '0+1200x50'
+      - series: 'node_disk_io_time_weighted_seconds_total{job="vm-node-exporter", instance="pve2", device="sda"}'
+        values: '0+60x50'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: NodeDiskIOSaturation
+        exp_alerts: []
+      - eval_time: 45m
+        alertname: NodeDiskIOSaturation
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: pve2
+              device: nvme0n1
+            exp_annotations:
+              description: "Disk IO queue (aqu-sq) is high on nvme0n1 at pve2, has been above 10 for the last 30 minutes, is currently at 20.00.\nThis symptom might indicate disk saturation.\n"
+              runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodediskiosaturation"
+              summary: "Disk IO queue is high."

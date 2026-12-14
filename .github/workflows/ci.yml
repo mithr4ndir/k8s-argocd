@@ -98,6 +98,11 @@ jobs:
         if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         run: promtool check rules "$RUNNER_TEMP"/head/rules/prometheus/*.yaml
 
+      # A rule that selects a job nothing scrapes can never fire (#208).
+      - name: Check rule job labels against the scrape jobs
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
+        run: python3 scripts/ci/gitops_ci.py jobs "$RUNNER_TEMP/head" .github/prometheus-scrape-jobs.txt
+
       # Loki rules are LogQL, which promtool cannot parse.
       - name: Check Loki rules
         if: ${{ !cancelled() && steps.render.outcome == 'success' }}

@@ -1,0 +1,33 @@
+# Every job Prometheus scrapes, one per line. scripts/ci/gitops_ci.py `jobs`
+# fails when a rule selects job="x" (or a job=~ regex) that matches none of
+# these, because such a rule can never fire (#208).
+# Taken from `count by (job) (up)` on the live Prometheus, 2026-12-13.
+# Add a line in the same pull request that adds a scrape job.
+apiserver
+argocd-applicationset-controller
+argocd-metrics
+argocd-notifications-controller-metrics
+argocd-repo-server
+argocd-server-metrics
+authentik
+coredns
+external-secrets-cert-controller-metrics
+external-secrets-metrics
+external-secrets-webhook
+falco-metrics
+kube-prometheus-stack-alertmanager
+kube-prometheus-stack-grafana
+kube-prometheus-stack-operator
+kube-prometheus-stack-prometheus
+kube-state-metrics
+kubelet
+lsdb-cluster-scheduler
+media-exporters
+monitoring/loki
+npm-vector
+postgresql
+proxmox
+pve-vector
+snmp-switch
+trivy-operator
+vm-node-exporter
