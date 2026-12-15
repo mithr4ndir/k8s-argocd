@@ -1,0 +1,113 @@
+---
+# Grafana MCP server (github.com/grafana/mcp-grafana), read-only.
+#
+# No Grafana credential is deployed. Every MCP client sends its own
+# X-Grafana-Service-Account-Token header, and --require-user-credentials
+# rejects a call without one (401) instead of falling back to anonymous
+# access. Grafana then enforces that token's own role, so a Viewer token
+# stays a Viewer here.
+#
+# --disable-write removes the create/update tools: dashboards, alert rules
+# and folders are GitOps-managed in this repo, so nothing should change
+# Grafana through MCP.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-grafana
+  namespace: monitoring
+  labels:
+    app: mcp-grafana
+    app.kubernetes.io/name: mcp-grafana
+spec:
+  # Stateless, but one replica is plenty for a few agent sessions.
+  # Streamable HTTP sessions live in process memory, so two replicas behind
+  # the LoadBalancer would need session affinity first.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-grafana
+  template:
+    metadata:
+      labels:
+        app: mcp-grafana
+        app.kubernetes.io/name: mcp-grafana
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # The image's user is mcp-grafana, uid 1000, gid 999. runAsNonRoot
+        # needs a numeric uid to verify, so it is stated here.
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-grafana
+          image: docker.io/grafana/mcp-grafana:2.7.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - -t
+            - streamable-http
+            - --address
+            - 0.0.0.0:8000
+            # /healthz and /metrics on side listeners. On the main port
+            # every path, /healthz included, goes through the Host header
+            # check, so a kubelet probe (Host: <pod ip>:8000) gets 403.
+            - --healthz-address
+            - 0.0.0.0:8081
+            - --metrics
+            - --metrics-address
+            - 0.0.0.0:9090
+            # The Host allowlist defaults to loopback, which rejects every
+            # client that uses the MetalLB IP. The IP is auto-assigned, so
+            # it cannot be listed ahead of time. This check is a DNS
+            # rebinding defence for browsers. The two that remain cover the
+            # same case: any request with an Origin header is still
+            # rejected (--allowed-origins is empty), and every call needs a
+            # Grafana token.
+            - --allowed-hosts
+            - "*"
+            - --disable-write
+            - --require-user-credentials
+          env:
+            - name: GRAFANA_URL
+              value: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80
+            # Opt out of anonymous usage reporting to Grafana Labs. The
+            # NetworkPolicy blocks it anyway; this stops the failing
+            # attempts.
+            - name: GRAFANA_USAGE_STATS
+              value: disabled
+          ports:
+            - name: http
+              containerPort: 8000
+            - name: healthz
+              containerPort: 8081
+            - name: metrics
+              containerPort: 9090
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: healthz
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: healthz
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

@@ -1,0 +1,65 @@
+---
+# Ingress: MCP on 8000 from the lab LAN and from pods. A LoadBalancer with
+# the default externalTrafficPolicy SNATs LAN clients to a node address,
+# which is inside 192.168.0.0/16 too. Probes on 8081 come from the kubelet,
+# which is also a node address. Metrics on 9090 from Prometheus only.
+#
+# Egress: Grafana and DNS only. A NetworkPolicy matches the pod port after
+# the Service DNATs, so Grafana is port 3000 on its pods, not the Service's
+# port 80. Likewise DNS is port 53 on the CoreDNS pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-grafana
+  namespace: monitoring
+  labels:
+    app: mcp-grafana
+spec:
+  podSelector:
+    matchLabels:
+      app: mcp-grafana
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 192.168.0.0/16
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 8081
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 9090
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: kube-prometheus-stack
+              app.kubernetes.io/name: grafana
+      ports:
+        - protocol: TCP
+          port: 3000
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
