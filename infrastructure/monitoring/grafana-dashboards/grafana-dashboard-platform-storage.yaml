@@ -900,7 +900,7 @@ data:
           "description": "Per-zvol write rate from ZFS objset kstats on the NAS, summed per VM and named from Proxmox.",
           "targets": [
             {
-              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/proxmox_zfs_vms/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"tank/proxmox_zfs_vms/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info)))",
+              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"tank/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info)))",
               "legendFormat": "{{name}}",
               "range": true,
               "refId": "A",
@@ -953,7 +953,7 @@ data:
           "description": "",
           "targets": [
             {
-              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/proxmox_zfs_vms/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/proxmox_zfs_vms/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
+              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -965,7 +965,7 @@ data:
               }
             },
             {
-              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nread{zpool=\"tank\", dataset=~\"tank/proxmox_zfs_vms/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/proxmox_zfs_vms/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
+              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nread{zpool=\"tank\", dataset=~\"tank/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1305,10 +1305,10 @@ data:
             "x": 12,
             "y": 42
           },
-          "description": "Used is size minus available as the mounted dataset reports it. The iSCSI zvols are not filesystems, so they are not here: their usage is truenas-iscsi under Proxmox storage used.",
+          "description": "Used is size minus available as the mounted dataset reports it. The iSCSI zvols are not filesystems, so they are not here: their usage is truenas-plugin (and truenas-iscsi until the plugin swap ends) under Proxmox storage used, and per dataset in Platform / Storage: TrueNAS plugin.",
           "targets": [
             {
-              "expr": "max by (mountpoint) (node_filesystem_size_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!=\"/mnt/tank/proxmox_zfs_vms\"} - node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!=\"/mnt/tank/proxmox_zfs_vms\"})",
+              "expr": "max by (mountpoint) (node_filesystem_size_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!~\"/mnt/tank/(proxmox_zfs_vms|proxmox_plugin)\"} - node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!~\"/mnt/tank/(proxmox_zfs_vms|proxmox_plugin)\"})",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1320,7 +1320,7 @@ data:
               }
             },
             {
-              "expr": "max by (mountpoint) (node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!=\"/mnt/tank/proxmox_zfs_vms\"})",
+              "expr": "max by (mountpoint) (node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!~\"/mnt/tank/(proxmox_zfs_vms|proxmox_plugin)\"})",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1592,6 +1592,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage",
       "uid": "platform-storage",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

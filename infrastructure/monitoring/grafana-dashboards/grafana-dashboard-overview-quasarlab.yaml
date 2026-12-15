@@ -873,7 +873,7 @@ data:
           "id": 15,
           "type": "bargauge",
           "title": "Storage used",
-          "description": "How full each Proxmox storage is. truenas-iscsi holds the VM disks on TrueNAS, NAS is the NFS share, pbs-lab is the backup store. pve-storage and isos are left out, they sit on the same disks as local or hold nothing.",
+          "description": "How full each Proxmox storage is. truenas-plugin holds the VM disks on TrueNAS (truenas-iscsi until the plugin swap moves the last of them), NAS is the NFS share, pbs-lab is the backup store. pve-storage and isos are left out, they sit on the same disks as local or hold nothing.",
           "gridPos": {
             "h": 10,
             "w": 9,
@@ -1703,5 +1703,5 @@ data:
       "timezone": "browser",
       "title": "Overview / QuasarLab",
       "uid": "overview-quasarlab",
-      "version": 1
+      "version": 2
     }

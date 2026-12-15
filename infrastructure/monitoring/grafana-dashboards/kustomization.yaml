@@ -18,6 +18,7 @@ resources:
   - grafana-dashboard-operations-software-inventory.yaml
   - grafana-dashboard-platform-proxmox-hosts.yaml
   - grafana-dashboard-platform-storage.yaml
+  - grafana-dashboard-platform-storage-truenas-plugin.yaml
   - grafana-dashboard-nas-truenas-storage.yaml
   - grafana-dashboard-proxmox-nodes-overview.yaml
   - grafana-dashboard-proxmox-storage-metrics.yaml
