@@ -273,8 +273,14 @@ speaker:
     mlSecretKeyPath: "/etc/ml_secret_key"
   excludeInterfaces:
     enabled: true
-  # ignore the exclude-from-external-loadbalancer label
-  ignoreExcludeLB: false
+  # Ignore node.kubernetes.io/exclude-from-external-load-balancers. kubeadm
+  # puts it on every control-plane node it joins, and all three nodes here are
+  # control planes: k8cluster2 and k8cluster3 got it at their 2026-03-23 join,
+  # k8cluster1 does not have it. With the label honoured only k8cluster1 could
+  # announce, so all 19 L2 services sat on it (a reboot took every LB IP down),
+  # and an externalTrafficPolicy Local service whose pods ran elsewhere was not
+  # announced at all (monitoring/mcp-grafana, k8s-argocd #318, 2026-12-15).
+  ignoreExcludeLB: true
 
   image:
     repository: quay.io/metallb/speaker
