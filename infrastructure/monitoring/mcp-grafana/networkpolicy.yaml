@@ -25,6 +25,10 @@ spec:
     - from:
         - ipBlock:
             cidr: 192.168.0.0/16
+        # kube-proxy SNATs LoadBalancer traffic to the announcing node Calico VXLAN
+        # address (pod CIDR) before it reaches a pod on another node.
+        - ipBlock:
+            cidr: 10.244.0.0/16
         - namespaceSelector: {}
       ports:
         - protocol: TCP

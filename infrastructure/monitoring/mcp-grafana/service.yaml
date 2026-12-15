@@ -10,10 +10,11 @@ metadata:
     app: mcp-grafana
 spec:
   type: LoadBalancer
-  # Local keeps the caller IP, so the NetworkPolicy ipBlock for the LAN matches.
-  # With Cluster, kube-proxy SNATs to the Calico VXLAN address of the announcing
-  # node, which the policy does not allow, and every request times out.
-  externalTrafficPolicy: Local
+  # Cluster on purpose: with Local, MetalLB L2 announced the address from no node
+  # (only k8cluster1 announces in this cluster, see the k8s-core ledger), so the
+  # address stopped answering. kube-proxy then SNATs to the announcing node
+  # Calico VXLAN address, which the NetworkPolicy allows via the pod CIDR.
+  externalTrafficPolicy: Cluster
   selector:
     app: mcp-grafana
   ports:
