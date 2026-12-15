@@ -1,0 +1,38 @@
+---
+# LAN entry point: http://<lb-ip>/mcp. MetalLB picks the address from
+# local-pool, so there is no fixed IP to keep in step.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-grafana
+  namespace: monitoring
+  labels:
+    app: mcp-grafana
+spec:
+  type: LoadBalancer
+  selector:
+    app: mcp-grafana
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+# Metrics only, cluster-internal, so /metrics is not exposed on the LAN.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-grafana-metrics
+  namespace: monitoring
+  labels:
+    app: mcp-grafana
+    app.kubernetes.io/name: mcp-grafana-metrics
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-grafana
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP

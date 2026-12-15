@@ -13,3 +13,4 @@ resources:
   - grafana-dashboards
   - service-monitors
   - discord-alert-proxy
+  - mcp-grafana
