@@ -1,0 +1,299 @@
+# promtool unit tests for the storage path after the TrueNAS plugin swap.
+#
+# Label sets are the live ones from 2026-12-15: pve_storage_info and pve_up
+# come from two pve exporter instances (192.168.1.10 and .11:9221) that both
+# report the whole cluster, the pve_storage_metrics collector writes
+# target="proxmox-plugin" sessions on instance pve and pve2, and the NAS
+# exporter labels datasets by full name. Each rule must FIRE on the failure it
+# exists for and stay quiet on the nearest healthy state.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: truenas-plugin inactive on pve2 pages; pbs-lab inactive is only a warning, after 30m
+    input_series:
+      - series: 'pve_up{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.10:9221"}'
+        values: '1x4 0x60'
+      - series: 'pve_up{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.11:9221"}'
+        values: '1x4 0x60'
+      - series: 'pve_up{job="proxmox", id="storage/pve/truenas-plugin", instance="192.168.1.10:9221"}'
+        values: '1x65'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.10:9221", node="pve2", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
+        values: '1x65'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve/truenas-plugin", instance="192.168.1.10:9221", node="pve", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
+        values: '1x65'
+      - series: 'pve_up{job="proxmox", id="storage/pve/pbs-lab", instance="192.168.1.10:9221"}'
+        values: '1x4 0x60'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve/pbs-lab", instance="192.168.1.10:9221", node="pve", storage="pbs-lab", plugintype="pbs", content="backup"}'
+        values: '1x65'
+      - series: 'pve_up{job="proxmox", id="storage/pve/local", instance="192.168.1.10:9221"}'
+        values: '1x4 0x60'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve/local", instance="192.168.1.10:9221", node="pve", storage="local", plugintype="dir", content="backup,images,iso,rootdir,snippets,vztmpl"}'
+        values: '1x65'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: PveStorageInactive
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: PveStorageInactive
+        exp_alerts:
+          - exp_labels: {severity: critical, node: pve2, storage: truenas-plugin}
+            exp_annotations:
+              summary: "PVE storage truenas-plugin inactive on pve2"
+              description: "Storage truenas-plugin is not active on pve2, so guests there cannot reach disks on it. On the node: pvesm status, then for truenas-plugin journalctl -u truenas-plugin-broker and iscsiadm -m session."
+          - exp_labels: {severity: critical, node: pve, storage: local}
+            exp_annotations:
+              summary: "PVE storage local inactive on pve"
+              description: "Storage local is not active on pve, so guests there cannot reach disks on it. On the node: pvesm status, then for truenas-plugin journalctl -u truenas-plugin-broker and iscsiadm -m session."
+      - eval_time: 20m
+        alertname: PveBackupStorageInactive
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: PveBackupStorageInactive
+        exp_alerts:
+          - exp_labels: {severity: warning, node: pve, storage: pbs-lab}
+            exp_annotations:
+              summary: "PVE backup storage pbs-lab inactive on pve"
+              description: "Backup storage pbs-lab has not been active on pve for 30 minutes. vzdump jobs that target it will fail."
+
+  - interval: 1m
+    name: a lost session pages only where truenas-plugin is enabled
+    input_series:
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve2", target="proxmox-plugin", iqn="iqn.2005-10.org.freenas.ctl:proxmox-plugin", state="LOGGED_IN"}'
+        values: '1x4 0x10'
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve3", target="proxmox-plugin", iqn="iqn.2005-10.org.freenas.ctl:proxmox-plugin", state="LOGGED_IN"}'
+        values: '0x15'
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve", target="proxmox-plugin", iqn="iqn.2005-10.org.freenas.ctl:proxmox-plugin", state="LOGGED_IN"}'
+        values: '1x15'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.10:9221", node="pve2", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
+        values: '1x15'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.11:9221", node="pve2", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
+        values: '1x15'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve/truenas-plugin", instance="192.168.1.10:9221", node="pve", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
+        values: '1x15'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PveIscsiSessionDown
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: PveIscsiSessionDown
+        exp_alerts:
+          - exp_labels: {severity: critical, instance: pve2, target: proxmox-plugin}
+            exp_annotations:
+              summary: "No iSCSI session to proxmox-plugin on pve2"
+              description: "pve2 has no LOGGED_IN iSCSI session to proxmox-plugin. Guests on truenas-plugin there cannot do I/O. On the node: iscsiadm -m session -P 1, journalctl -u iscsid -k."
+
+  - interval: 1m
+    name: the first kernel I/O error after a quiet spell pages; connection errors warn; old counts do not
+    input_series:
+      # The Vector counter series only exists once a line matched.
+      - series: 'host_storage_kernel_errors_total{job="pve-vector", instance="192.168.1.11:9598", host="pve2", kind="io_error"}'
+        values: '_x20 1x20'
+      - series: 'host_storage_kernel_errors_total{job="pve-vector", instance="192.168.1.11:9598", host="pve2", kind="conn_error"}'
+        values: '_x20 2 3 3x20'
+      - series: 'host_storage_kernel_errors_total{job="pve-vector", instance="192.168.1.10:9598", host="pve", kind="io_error"}'
+        values: '4x45'
+      - series: 'up{job="pve-vector", instance="192.168.1.11:9598"}'
+        values: '1x45'
+      - series: 'up{job="pve-vector", instance="192.168.1.10:9598"}'
+        values: '1x45'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HostStorageIoErrors
+        exp_alerts: []
+      - eval_time: 22m
+        alertname: HostStorageIoErrors
+        exp_alerts:
+          - exp_labels: {severity: critical, host: pve2, kind: io_error}
+            exp_annotations:
+              summary: "Kernel storage errors (io_error) on pve2"
+              description: "pve2 logged about 1 io_error lines in 10 minutes. Guests with disks behind that device may be failing writes. Detail in Loki: {host=\"pve2\"} |~ \"error, dev|offline device|recovery timed out\"."
+      - eval_time: 40m
+        alertname: HostStorageIoErrors
+        exp_alerts: []
+      - eval_time: 23m
+        alertname: HostIscsiConnectionErrors
+        exp_alerts:
+          - exp_labels: {severity: warning, host: pve2}
+            exp_annotations:
+              summary: "iSCSI connection errors on pve2"
+              description: "pve2 logged about 1 iSCSI connection errors in 15 minutes. The kernel reconnects on its own; repeated errors mean the storage link (vmbr1, 10.10.12.0/24) or the NAS target is unhealthy."
+
+  - interval: 1m
+    name: command timeouts warn, a LUN leaving does not
+    input_series:
+      - series: 'pve_iscsi_scsi_io_timeouts{job="vm-node-exporter", instance="pve2", target="proxmox-plugin"}'
+        values: '0x10 2x10'
+      - series: 'pve_iscsi_scsi_io_timeouts{job="vm-node-exporter", instance="pve", target="proxmox-plugin"}'
+        values: '3x10 1x10'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: PveIscsiCommandTimeouts
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: PveIscsiCommandTimeouts
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2, target: proxmox-plugin}
+            exp_annotations:
+              summary: "iSCSI command timeouts on pve2 (proxmox-plugin)"
+              description: "SCSI commands to proxmox-plugin timed out on pve2 in the last 15 minutes. Check NAS load (Platform / Storage vdev latency) and the storage link."
+
+  - interval: 1m
+    name: an automatic boot login to the old target warns, the plugin's own does not
+    input_series:
+      - series: 'pve_iscsi_node_startup_automatic{job="vm-node-exporter", instance="pve", target="proxmox-cluster", portal="10.10.12.2,3260,1"}'
+        values: '1x15'
+      - series: 'pve_iscsi_node_startup_automatic{job="vm-node-exporter", instance="pve", target="proxmox-plugin", portal="10.10.12.2,3260,1"}'
+        values: '1x15'
+      - series: 'pve_iscsi_node_startup_automatic{job="vm-node-exporter", instance="pve2", target="proxmox-cluster", portal="10.10.12.2,3260,1"}'
+        values: '0x15'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: PveIscsiUnexpectedBootLogin
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target: proxmox-cluster, portal: "10.10.12.2,3260,1"}
+            exp_annotations:
+              summary: "pve would log into proxmox-cluster at boot"
+              description: "The iSCSI node record for proxmox-cluster on pve has node.startup = automatic. Do not reboot the host until it is manual: iscsiadm -m node -T <iqn> -o update -n node.startup -v manual (or let the hourly pve/common run fix it)."
+
+  - interval: 1m
+    name: multipath maps, a stopped broker and a stopped iscsid
+    input_series:
+      - series: 'pve_multipath_maps{job="vm-node-exporter", instance="pve"}'
+        values: '0x5 1x15'
+      - series: 'pve_multipath_maps{job="vm-node-exporter", instance="pve2"}'
+        values: '0x20'
+      - series: 'node_systemd_unit_state{job="vm-node-exporter", instance="pve2", name="truenas-plugin-broker.service", state="active"}'
+        values: '1x5 0x15'
+      - series: 'node_systemd_unit_state{job="vm-node-exporter", instance="pve", name="iscsid.service", state="active"}'
+        values: '1x20'
+      - series: 'node_systemd_unit_state{job="vm-node-exporter", instance="pve", name="multipathd.service", state="active"}'
+        values: '0x20'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.10:9221", node="pve2", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
+        values: '1x20'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve/truenas-plugin", instance="192.168.1.10:9221", node="pve", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 18m
+        alertname: PveMultipathMapsPresent
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve}
+            exp_annotations:
+              summary: "1 multipath maps on pve"
+              description: "The TrueNAS plugin is configured without multipath, yet pve has 1 multipath maps. Check multipath -ll."
+      - eval_time: 18m
+        alertname: PveStorageServiceDown
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2, name: truenas-plugin-broker.service, state: active}
+            exp_annotations:
+              summary: "truenas-plugin-broker.service not active on pve2"
+              description: "truenas-plugin-broker.service is not active on pve2. For the broker: disk create, snapshot, resize and move on truenas-plugin fail there. For iscsid: a dropped connection is not recovered."
+
+  - interval: 1m
+    name: dataset quota above 80% warns; a dataset with no quota cannot
+    input_series:
+      - series: 'zfs_dataset_used_bytes{job="vm-node-exporter", instance="truenas", dataset="tank/proxmox_plugin"}'
+        values: '52373848064x5 3800000000000x20'
+      - series: 'zfs_dataset_quota_bytes{job="vm-node-exporter", instance="truenas", dataset="tank/proxmox_plugin"}'
+        values: '4398046511104x25'
+      - series: 'zfs_dataset_used_bytes{job="vm-node-exporter", instance="truenas", dataset="tank/proxmox_zfs_vms"}'
+        values: '869478862848x25'
+      - series: 'zfs_dataset_quota_bytes{job="vm-node-exporter", instance="truenas", dataset="tank/proxmox_zfs_vms"}'
+        values: '0x25'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ZfsDatasetQuotaHigh
+        exp_alerts: []
+      - eval_time: 24m
+        alertname: ZfsDatasetQuotaHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: truenas, dataset: tank/proxmox_plugin}
+            exp_annotations:
+              summary: "tank/proxmox_plugin at 86.4% of its quota"
+              description: "tank/proxmox_plugin uses 86.4% of its quota. At 100% every zvol in it stops taking writes. Snapshots count: see zfs_dataset_snapshot_used_bytes."
+
+  - interval: 1m
+    name: a migration that stops for a day warns; one that keeps moving does not
+    input_series:
+      # pve stalls at 30 in-use references for 30 hours.
+      - series: 'pve_guest_disks{job="vm-node-exporter", instance="pve", storage="truenas-iscsi", kind="disk", template="0"}'
+        values: '30x1800'
+      # unusedN leftovers grow as disks move; they must not count.
+      - series: 'pve_guest_disks{job="vm-node-exporter", instance="pve", storage="truenas-iscsi", kind="unused", template="0"}'
+        values: '9+0.01x1800'
+    alert_rule_test:
+      - eval_time: 20h
+        alertname: PveStorageMigrationStalled
+        exp_alerts: []
+      - eval_time: 26h
+        alertname: PveStorageMigrationStalled
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "No guest disk left truenas-iscsi in 24 hours"
+              description: "30 guest disks are still on truenas-iscsi, no fewer than 24 hours ago. The plugin swap has stalled (or paused on purpose); the old plugin cannot create LUNs, so nothing new can land there."
+
+  - interval: 1m
+    name: steady moves keep the migration alert quiet, and an empty old storage retires it
+    input_series:
+      - series: 'pve_guest_disks{job="vm-node-exporter", instance="pve", storage="truenas-iscsi", kind="disk", template="0"}'
+        values: '40-0.04x1000 0x800'
+    alert_rule_test:
+      - eval_time: 26h
+        alertname: PveStorageMigrationStalled
+        exp_alerts: []
+      - eval_time: 29h
+        alertname: PveStorageMigrationStalled
+        exp_alerts: []
+
+  - interval: 1m
+    name: a host with no collector output, and one whose output went stale
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="pve", target_address="192.168.1.10:9100"}'
+        values: '1x30'
+      - series: 'up{job="vm-node-exporter", instance="pve2", target_address="192.168.1.11:9100"}'
+        values: '1x30'
+      # pve2 writes until minute 5, then the timer dies (sample stays).
+      - series: 'pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve2"}'
+        values: '0+60x5 300x25'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PveStorageMetricsMissing
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: PveStorageMetricsMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target_address: "192.168.1.10:9100"}
+            exp_annotations:
+              summary: "PVE storage path metrics stale on pve"
+              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve for 5 minutes, so the iSCSI session, multipath and migration alerts cannot fire there. systemctl status pve-storage-metrics.service."
+      - eval_time: 28m
+        alertname: PveStorageMetricsMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target_address: "192.168.1.10:9100"}
+            exp_annotations:
+              summary: "PVE storage path metrics stale on pve"
+              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve for 5 minutes, so the iSCSI session, multipath and migration alerts cannot fire there. systemctl status pve-storage-metrics.service."
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2}
+            exp_annotations:
+              summary: "PVE storage path metrics stale on pve2"
+              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve2 for 5 minutes, so the iSCSI session, multipath and migration alerts cannot fire there. systemctl status pve-storage-metrics.service."
+
+  - interval: 1m
+    name: after a Prometheus outage old nonzero counters do not page
+    input_series:
+      # No scrape from minute 0 to 30 (Prometheus down), then the old count.
+      - series: 'host_storage_kernel_errors_total{job="pve-vector", instance="192.168.1.10:9598", host="pve", kind="io_error"}'
+        values: '_x30 4x20'
+      - series: 'up{job="pve-vector", instance="192.168.1.10:9598"}'
+        values: '_x30 1x20'
+    alert_rule_test:
+      - eval_time: 32m
+        alertname: HostStorageIoErrors
+        exp_alerts: []
+      - eval_time: 45m
+        alertname: HostStorageIoErrors
+        exp_alerts: []
