@@ -10,6 +10,10 @@ metadata:
     app: mcp-grafana
 spec:
   type: LoadBalancer
+  # Local keeps the caller IP, so the NetworkPolicy ipBlock for the LAN matches.
+  # With Cluster, kube-proxy SNATs to the Calico VXLAN address of the announcing
+  # node, which the policy does not allow, and every request times out.
+  externalTrafficPolicy: Local
   selector:
     app: mcp-grafana
   ports:
