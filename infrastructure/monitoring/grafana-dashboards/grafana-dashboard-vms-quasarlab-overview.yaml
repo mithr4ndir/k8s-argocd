@@ -30,8 +30,8 @@ data:
           {
             "current": {
               "selected": false,
-              "text": "Prometheus-K8s",
-              "value": "Prometheus-K8s"
+              "text": "Prometheus",
+              "value": "prometheus"
             },
             "hide": 0,
             "includeAll": false,
