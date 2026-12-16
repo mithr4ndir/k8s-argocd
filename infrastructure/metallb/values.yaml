@@ -267,7 +267,7 @@ speaker:
   tolerateMaster: true
   memberlist:
     # --  When enabled: false, the speaker pods must run on all nodes
-    enabled: false
+    enabled: true
     mlBindPort: 7946
     mlBindAddrOverride: ""
     mlSecretKeyPath: "/etc/ml_secret_key"
