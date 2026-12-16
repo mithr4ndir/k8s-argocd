@@ -4,6 +4,7 @@ resources:
   - service-accounts.yaml
   - rbac.yaml
   - exclude-l2-config.yaml
+  - memberlist-externalsecret.yaml
   - webhooks.yaml
   - controller.yaml
   - speaker.yaml
