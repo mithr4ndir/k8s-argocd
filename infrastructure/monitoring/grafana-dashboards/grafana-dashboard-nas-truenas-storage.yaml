@@ -1517,7 +1517,10 @@ data:
       "templating": {
         "list": [
           {
-            "current": {},
+            "current": {
+              "text": "Prometheus",
+              "value": "prometheus"
+            },
             "hide": 0,
             "includeAll": false,
             "label": "Datasource",
