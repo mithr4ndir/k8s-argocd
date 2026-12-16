@@ -2473,6 +2473,29 @@ kube-prometheus-stack:
                 summary: "PVE storage path metrics stale on {{ $labels.instance }}"
                 description: "pve-storage-metrics.timer has not written pve_storage.prom on {{ $labels.instance }} for 5 minutes, so the iSCSI session, boot login and multipath alerts cannot fire there. systemctl status pve-storage-metrics.service."
 
+    # Guest configuration inventory (Platform / Proxmox guest configuration).
+    # Collector: ansible-quasarlab roles/monitoring/pve_guest_config, a
+    # 5-minute timer on pve and pve2 that writes pve_guest_config_* from
+    # /etc/pve. Nothing in the fleet acts on these series, so the only alert
+    # is the one that says the inventory itself has gone stale: without it a
+    # dashboard full of yesterday's values looks exactly like today's.
+    pve-guest-config-alerts:
+      groups:
+        - name: pve-guest-config
+          rules:
+            - alert: PveGuestConfigMetricsMissing
+              expr: |
+                (time() - pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter"} > 1200)
+                or on (instance)
+                (up{job="vm-node-exporter", instance=~"pve|pve2"} == 1
+                  unless on (instance) pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter"})
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "PVE guest configuration metrics stale on {{ $labels.instance }}"
+                description: "pve-guest-config.timer has not written pve_guest_config.prom on {{ $labels.instance }} for 20 minutes, so Platform / Proxmox guest configuration shows old values for the guests on that host. systemctl status pve-guest-config.service."
+
     media-service-health:
       groups:
         - name: media-services
