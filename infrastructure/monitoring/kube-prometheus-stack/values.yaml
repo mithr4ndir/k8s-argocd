@@ -129,7 +129,6 @@ kube-prometheus-stack:
 
     # Plugins
     plugins:
-      - grafana-opensearch-datasource
       - marcusolsson-calendar-panel
       - neocat-cal-heatmap-panel
 
@@ -142,22 +141,20 @@ kube-prometheus-stack:
         isDefault: false
         jsonData:
           maxLines: 1000
+
+    # Wazuh-OpenSearch (added in #111) was removed. It pointed at
+    # https://192.168.1.171:9200, but wazuh-indexer binds 127.0.0.1 only, so the
+    # datasource never connected. No dashboard, library panel, alert rule or
+    # query history ever used it (checked in the Grafana database on
+    # 2026-12-15), and Wazuh health is already on Operations / Secrets through
+    # the wazuh-indexer-metrics collector. Opening the indexer to the cluster
+    # would have put the SIEM store, with its admin credential, in reach of
+    # every pod for no reader. Removing an entry from additionalDataSources
+    # does not remove it from Grafana's database, so deleteDatasources does.
+    # The entry is a no-op once the datasource is gone and can stay.
+    deleteDatasources:
       - name: Wazuh-OpenSearch
-        type: grafana-opensearch-datasource
-        access: proxy
-        url: https://192.168.1.171:9200
-        isDefault: false
-        jsonData:
-          database: "wazuh-alerts-*"
-          flavor: opensearch
-          version: "2.18.0"
-          pplEnabled: true
-          timeField: "timestamp"
-          tlsSkipVerify: true
-        secureJsonData:
-          basicAuthPassword: $__env{WAZUH_OPENSEARCH_PASSWORD}
-        basicAuth: true
-        basicAuthUser: admin
+        orgId: 1
 
     # All alerting goes Prometheus -> Alertmanager -> Discord; Grafana has no
     # alert rules of its own. These 18 Grafana-managed rules came over in the
