@@ -1926,6 +1926,691 @@ data:
               "sort": "desc"
             }
           }
+        },
+        {
+          "type": "row",
+          "title": "How much runway is left",
+          "id": 28,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 54
+          },
+          "panels": []
+        },
+        {
+          "type": "stat",
+          "title": "Peak share of tested ceiling, 24h",
+          "id": 29,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 24,
+            "x": 0,
+            "y": 55
+          },
+          "description": "The busiest minute of the last 24 hours on the plugin LUNs (2 minute rate, sampled each minute, the busier node), as a share of what the stress test reached. Throughput is compared with the sequential ceilings (1113 MiB/s read, 964 MiB/s write) and IOPS with the random 4k ceilings (55.9k read, 23.9k write); real traffic mixes block sizes, so the IOPS share is a rough guide. Read 1113 MiB/s is about 9.3 Gbit/s, close to the 10 Gbit/s storage link (vmbr1), so read throughput is effectively bounded by the network. Above 100% is possible: the 24h window can hold the stress test itself, and write throughput counts zero-fill from disk moves. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.5
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.8
+                  }
+                ]
+              },
+              "color": {
+                "mode": "thresholds"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / (1113 * 1024 * 1024)",
+              "legendFormat": "Read throughput (of 1113 MiB/s)",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false
+            },
+            {
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / (964 * 1024 * 1024)",
+              "legendFormat": "Write throughput (of 964 MiB/s)",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false
+            },
+            {
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / 55900",
+              "legendFormat": "Read IOPS (of 55.9k)",
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false
+            },
+            {
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / 23900",
+              "legendFormat": "Write IOPS (of 23.9k)",
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "textMode": "value_and_name",
+            "orientation": "auto",
+            "wideLayout": true,
+            "showPercentChange": false
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Throughput on plugin LUNs per node",
+          "id": 30,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 0,
+            "y": 60
+          },
+          "description": "Bytes read (up) and written (down) per second through each host's iSCSI session to proxmox-plugin, summed over the plugin LUNs only (node_disk_* joined to node_disk_info whose by-path name ends in :proxmox-plugin-lun-N; the hosts' local SATA SSDs are left out). Dashed lines: the sequential fio ceilings, 1113 MiB/s read and 964 MiB/s write. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "binBps",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none",
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "axisCenteredZero": false
+              },
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve$|^pve .*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#00a888"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve2.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#9887ef"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".* write.*"
+                },
+                "properties": [
+                  {
+                    "id": "custom.transform",
+                    "value": "negative-Y"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^ceiling.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0752d"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "legendFormat": "{{instance}} read",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "legendFormat": "{{instance}} write",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "vector(1113 * 1024 * 1024)",
+              "legendFormat": "ceiling read, fio sequential 1113 MiB/s",
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "vector(964 * 1024 * 1024)",
+              "legendFormat": "ceiling write, fio sequential 964 MiB/s",
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "IOPS on plugin LUNs per node",
+          "id": 31,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 60
+          },
+          "description": "Read (up) and write (down) requests completed per second on the plugin LUNs of each host (node_disk_reads_completed_total and node_disk_writes_completed_total, local SSDs left out). Dashed lines: the random 4k fio ceilings, 55.9k read and 23.9k write IOPS; larger requests run out of bandwidth before they reach these. A synchronous 4k write at queue depth 1 (fsync after every write, like a database commit) reached 1457 IOPS. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "iops",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none",
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "axisCenteredZero": false
+              },
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve$|^pve .*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#00a888"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve2.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#9887ef"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".* write.*"
+                },
+                "properties": [
+                  {
+                    "id": "custom.transform",
+                    "value": "negative-Y"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^ceiling.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0752d"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "legendFormat": "{{instance}} read",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "legendFormat": "{{instance}} write",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "vector(55900)",
+              "legendFormat": "ceiling read, fio random 4k 55.9k IOPS",
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "vector(23900)",
+              "legendFormat": "ceiling write, fio random 4k 23.9k IOPS",
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Average latency on plugin LUNs per node",
+          "id": 32,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 0,
+            "y": 69
+          },
+          "description": "Average time per completed read (up) and write (down) on each host's plugin LUNs: rate of node_disk_*_time_seconds_total over rate of completed requests. This is the host's view, including the network and the NAS. Dashed lines: the fio p99 at the random 4k ceilings, 5.93 ms read and 7.18 ms write (fsync p99 at queue depth 1 was 4.49 ms). The lines are p99 under full load and the series is an average, so an average near them means the path is saturated. Gaps mean no requests in that interval. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none",
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "axisCenteredZero": false
+              },
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve$|^pve .*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#00a888"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve2.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#9887ef"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".* write.*"
+                },
+                "properties": [
+                  {
+                    "id": "custom.transform",
+                    "value": "negative-Y"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^ceiling.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0752d"
+                    }
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})) / sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "legendFormat": "{{instance}} read",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})) / sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "legendFormat": "{{instance}} write",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "vector(0.00593)",
+              "legendFormat": "ceiling read, fio random 4k p99 5.93 ms",
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            },
+            {
+              "expr": "vector(0.00718)",
+              "legendFormat": "ceiling write, fio random 4k p99 7.18 ms",
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Busiest plugin LUNs, top 5 by throughput",
+          "id": 33,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 69
+          },
+          "description": "Read plus write bytes per second for the five busiest plugin LUNs at each moment, named by guest (pve_guest_info) and the start of the zvol name (from the LUN's SCSI id, exported by pve-storage-metrics as pve_iscsi_lun_device_info). A LUN without a guest name shows its sdX device and host. Compare with the TrueNAS-side 'VM disk writes on tank/proxmox_plugin' panel above, which counts writes at the pool.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "binBps",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never",
+                "spanNulls": false,
+                "gradientMode": "none",
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "axisCenteredZero": false
+              },
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "topk(5, (label_replace((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"}), \"id\", \"qemu/$1\", \"vmid\", \"(.+)\") * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})) or on (instance, device) ((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"})) or on (instance, device) (sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))))",
+              "legendFormat": "{{name}} {{volume}} {{device}} on {{instance}}",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
         }
       ],
       "refresh": "1m",
@@ -1963,6 +2648,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: TrueNAS plugin",
       "uid": "platform-storage-truenas-plugin",
-      "version": 2,
+      "version": 3,
       "weekStart": ""
     }
