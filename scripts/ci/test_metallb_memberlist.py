@@ -57,5 +57,51 @@ class MemberlistSecret(unittest.TestCase):
         self.assertEqual(gen["metadata"]["namespace"], "metallb-system")
 
 
+def env_of(container):
+    return {e["name"]: e for e in container.get("env", [])}
+
+
+class MemberlistEnabled(unittest.TestCase):
+    """The speakers and the controller point at the Secret above, and the
+    speakers can find each other. A wrong label selector here means every
+    speaker joins a cluster of one and announces every IP itself."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.docs = render()
+        cls.ds = one(cls.docs, "DaemonSet", "release-name-metallb-system-speaker")
+        pod = cls.ds["spec"]["template"]
+        cls.pod_labels = pod["metadata"]["labels"]
+        cls.pod_spec = pod["spec"]
+        cls.speaker = next(c for c in cls.pod_spec["containers"] if c["name"] == "speaker")
+        dep = one(cls.docs, "Deployment", "release-name-metallb-system-controller")
+        cls.controller = next(
+            c for c in dep["spec"]["template"]["spec"]["containers"] if c["name"] == "controller"
+        )
+
+    def test_speaker_mounts_the_secret_where_it_reads_the_key(self):
+        volumes = {v["name"]: v for v in self.pod_spec["volumes"]}
+        mounts = {m["mountPath"]: m["name"] for m in self.speaker["volumeMounts"]}
+        path = env_of(self.speaker)["METALLB_ML_SECRET_KEY_PATH"]["value"]
+        self.assertIn(path, mounts)
+        self.assertEqual(volumes[mounts[path]]["secret"]["secretName"], SECRET_NAME)
+
+    def test_controller_is_told_the_same_secret(self):
+        self.assertEqual(env_of(self.controller)["METALLB_ML_SECRET_NAME"]["value"], SECRET_NAME)
+
+    def test_member_label_selector_matches_the_speaker_pods(self):
+        selector = env_of(self.speaker)["METALLB_ML_LABELS"]["value"]
+        wanted = dict(term.split("=", 1) for term in selector.split(","))
+        for key, value in wanted.items():
+            self.assertEqual(self.pod_labels.get(key), value, key)
+
+    def test_bind_port_is_declared_for_tcp_and_udp(self):
+        port = int(env_of(self.speaker)["METALLB_ML_BIND_PORT"]["value"])
+        declared = {(p["containerPort"], p.get("protocol", "TCP")) for p in self.speaker["ports"]}
+        self.assertIn((port, "TCP"), declared)
+        self.assertIn((port, "UDP"), declared)
+        self.assertTrue(self.pod_spec["hostNetwork"])
+
+
 if __name__ == "__main__":
     unittest.main()

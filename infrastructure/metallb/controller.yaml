@@ -45,6 +45,10 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.name
+        - name: METALLB_ML_SECRET_NAME
+          value: release-name-metallb-system-memberlist
+        - name: METALLB_DEPLOYMENT
+          value: release-name-metallb-system-controller
         ports:
         - name: metricshttps
           containerPort: 7472
