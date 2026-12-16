@@ -29,7 +29,7 @@ data:
           }
         ]
       },
-      "description": "The VM-disk path after the TrueNAS plugin swap: storage truenas-plugin on tank/proxmox_plugin over the hosts' kernel iSCSI, and how much is still on truenas-iscsi. Collectors: pve_storage_metrics on the PVE hosts, host Vector, the NAS textfile exporter, the pve exporter.",
+      "description": "The VM-disk path: storage truenas-plugin on tank/proxmox_plugin over the hosts' kernel iSCSI (the TrueNAS plugin swap finished 2026-12-15, truenas-iscsi is gone). Collectors: pve_storage_metrics on the PVE hosts, host Vector, the NAS textfile exporter, the pve exporter.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -666,7 +666,7 @@ data:
             "x": 18,
             "y": 5
           },
-          "description": "Seconds since pve-storage-metrics last wrote on each node. Above 300 the session, multipath and migration panels and alerts are stale (PveStorageMetricsMissing).",
+          "description": "Seconds since pve-storage-metrics last wrote on each node. Above 300 the session, multipath and guest-disk panels and alerts are stale (PveStorageMetricsMissing).",
           "fieldConfig": {
             "defaults": {
               "thresholds": {
@@ -722,7 +722,7 @@ data:
         },
         {
           "type": "row",
-          "title": "How far is the migration off truenas-iscsi",
+          "title": "What runs on it",
           "id": 11,
           "collapsed": false,
           "panels": [],
@@ -735,7 +735,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Guest disks in use per storage",
+          "title": "Guest disks on truenas-plugin per node",
           "id": 12,
           "datasource": {
             "type": "prometheus",
@@ -747,7 +747,7 @@ data:
             "x": 0,
             "y": 10
           },
-          "description": "Disk references in the current guest configs (pve_guest_disks, kind != unused), both nodes. truenas-iscsi must fall to 0 through gates 5 to 7 (data disks, templates, cloud-init drives); PveStorageMigrationStalled warns when it has not fallen for 24 hours.",
+          "description": "In-use disk references (data, EFI, TPM, cloud-init) in the guest configs on each node that point at truenas-plugin (pve_guest_disks). Moves with live migrations and new guests.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -773,14 +773,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*"
+                  "options": "^pve$|^pve .*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#338ced"
+                      "fixedColor": "#00a888"
                     }
                   }
                 ]
@@ -788,14 +788,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-iscsi.*|.*tank/proxmox_zfs_vms.*"
+                  "options": "^pve2.*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#e76624"
+                      "fixedColor": "#9887ef"
                     }
                   }
                 ]
@@ -804,8 +804,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (storage) (pve_guest_disks{job=\"vm-node-exporter\", storage=~\"truenas-plugin|truenas-iscsi\", kind!=\"unused\"})",
-              "legendFormat": "{{storage}}",
+              "expr": "sum by (instance) (pve_guest_disks{job=\"vm-node-exporter\", storage=\"truenas-plugin\", kind!=\"unused\"})",
+              "legendFormat": "{{instance}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -832,7 +832,7 @@ data:
         },
         {
           "type": "bargauge",
-          "title": "Still on truenas-iscsi, by kind",
+          "title": "Guest disks by kind",
           "id": 13,
           "datasource": {
             "type": "prometheus",
@@ -844,7 +844,7 @@ data:
             "x": 12,
             "y": 10
           },
-          "description": "What is left on the old storage now. disk and efidisk move in gate 5, template disks are rebuilt in gate 6, cloud-init drives are recreated in gate 7. unused are the old zvols kept by --delete 0, removed in gate 8.",
+          "description": "truenas-plugin disk references now, both nodes. unused is a detached disk still holding a zvol: delete it or reattach it.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -853,7 +853,7 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "#e76624",
+                    "color": "#338ced",
                     "value": null
                   }
                 ]
@@ -866,8 +866,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (kind, template) (pve_guest_disks{job=\"vm-node-exporter\", storage=\"truenas-iscsi\"})",
-              "legendFormat": "{{kind}} (template {{template}})",
+              "expr": "sum by (kind) (pve_guest_disks{job=\"vm-node-exporter\", storage=\"truenas-plugin\"})",
+              "legendFormat": "{{kind}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -893,7 +893,7 @@ data:
         },
         {
           "type": "bargauge",
-          "title": "Guests per storage and node",
+          "title": "Guests per node",
           "id": 14,
           "datasource": {
             "type": "prometheus",
@@ -905,7 +905,7 @@ data:
             "x": 18,
             "y": 10
           },
-          "description": "Non-template guests with at least one in-use disk on the storage (a guest mid-move counts on both).",
+          "description": "Non-template guests with at least one in-use disk on truenas-plugin.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -927,14 +927,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-plugin.*"
+                  "options": "^pve$|^pve .*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#338ced"
+                      "fixedColor": "#00a888"
                     }
                   }
                 ]
@@ -942,14 +942,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-iscsi.*"
+                  "options": "^pve2.*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#e76624"
+                      "fixedColor": "#9887ef"
                     }
                   }
                 ]
@@ -958,8 +958,8 @@ data:
           },
           "targets": [
             {
-              "expr": "pve_guests_on_storage{job=\"vm-node-exporter\", storage=~\"truenas-plugin|truenas-iscsi\"}",
-              "legendFormat": "{{storage}} on {{instance}}",
+              "expr": "pve_guests_on_storage{job=\"vm-node-exporter\", storage=\"truenas-plugin\"}",
+              "legendFormat": "{{instance}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -1080,7 +1080,7 @@ data:
             "x": 6,
             "y": 20
           },
-          "description": "Space used by each VM-disk dataset, snapshots included. The old dataset only shrinks when its zvols are destroyed (gate 8) and its hourly snapshots age out a week later.",
+          "description": "Space used by the VM-disk dataset, snapshots included.",
           "fieldConfig": {
             "defaults": {
               "unit": "bytes",
@@ -1113,21 +1113,6 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#338ced"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^truenas-iscsi.*|.*tank/proxmox_zfs_vms.*"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -1209,21 +1194,6 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#338ced"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^truenas-iscsi.*|.*tank/proxmox_zfs_vms.*"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -1309,21 +1279,6 @@ data:
                     }
                   }
                 ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^truenas-iscsi.*|.*tank/proxmox_zfs_vms.*"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#e76624"
-                    }
-                  }
-                ]
               }
             ]
           },
@@ -1406,21 +1361,6 @@ data:
                     }
                   }
                 ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^truenas-iscsi.*|.*tank/proxmox_zfs_vms.*"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#e76624"
-                    }
-                  }
-                ]
               }
             ]
           },
@@ -1466,7 +1406,7 @@ data:
             "x": 16,
             "y": 29
           },
-          "description": "What PVE reports for each storage on each node (pve exporter). For truenas-plugin the size is the dataset quota.",
+          "description": "What PVE reports for truenas-plugin on each node (pve exporter). For truenas-plugin the size is the dataset quota.",
           "fieldConfig": {
             "defaults": {
               "unit": "percentunit",
@@ -1497,8 +1437,8 @@ data:
           },
           "targets": [
             {
-              "expr": "max by (node, storage) (max by (id) (pve_disk_usage_bytes{job=\"proxmox\", id=~\"storage/.*\"}) / max by (id) (pve_disk_size_bytes{job=\"proxmox\", id=~\"storage/.*\"}) * on (id) group_left (node, storage) max by (id, node, storage) (pve_storage_info{job=\"proxmox\", storage=~\"truenas-plugin|truenas-iscsi\"}))",
-              "legendFormat": "{{storage}} on {{node}}",
+              "expr": "max by (node, storage) (max by (id) (pve_disk_usage_bytes{job=\"proxmox\", id=~\"storage/.*\"}) / max by (id) (pve_disk_size_bytes{job=\"proxmox\", id=~\"storage/.*\"}) * on (id) group_left (node, storage) max by (id, node, storage) (pve_storage_info{job=\"proxmox\", storage=~\"truenas-plugin\"}))",
+              "legendFormat": "{{node}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -1742,7 +1682,7 @@ data:
             "x": 16,
             "y": 38
           },
-          "description": "Attached proxmox-plugin LUNs per node. Rises as guests move to truenas-plugin and with live migrations.",
+          "description": "Attached proxmox-plugin LUNs per node. Rises with new guest disks and with live migrations onto the node.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -1936,7 +1876,7 @@ data:
             "x": 12,
             "y": 46
           },
-          "description": "Write rate per zvol on the new dataset, named by guest (NAS objset stats joined to pve_guest_info). The old dataset's zvols are in Platform / Storage.",
+          "description": "Write rate per zvol on tank/proxmox_plugin, named by guest (NAS objset stats joined to pve_guest_info).",
           "fieldConfig": {
             "defaults": {
               "unit": "Bps",
@@ -2023,6 +1963,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: TrueNAS plugin",
       "uid": "platform-storage-truenas-plugin",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

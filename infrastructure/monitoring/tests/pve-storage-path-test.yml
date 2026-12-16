@@ -216,40 +216,6 @@ tests:
               description: "tank/proxmox_plugin uses 86.4% of its quota. At 100% every zvol in it stops taking writes. Snapshots count: see zfs_dataset_snapshot_used_bytes."
 
   - interval: 1m
-    name: a migration that stops for a day warns; one that keeps moving does not
-    input_series:
-      # pve stalls at 30 in-use references for 30 hours.
-      - series: 'pve_guest_disks{job="vm-node-exporter", instance="pve", storage="truenas-iscsi", kind="disk", template="0"}'
-        values: '30x1800'
-      # unusedN leftovers grow as disks move; they must not count.
-      - series: 'pve_guest_disks{job="vm-node-exporter", instance="pve", storage="truenas-iscsi", kind="unused", template="0"}'
-        values: '9+0.01x1800'
-    alert_rule_test:
-      - eval_time: 20h
-        alertname: PveStorageMigrationStalled
-        exp_alerts: []
-      - eval_time: 26h
-        alertname: PveStorageMigrationStalled
-        exp_alerts:
-          - exp_labels: {severity: warning}
-            exp_annotations:
-              summary: "No guest disk left truenas-iscsi in 24 hours"
-              description: "30 guest disks are still on truenas-iscsi, no fewer than 24 hours ago. The plugin swap has stalled (or paused on purpose); the old plugin cannot create LUNs, so nothing new can land there."
-
-  - interval: 1m
-    name: steady moves keep the migration alert quiet, and an empty old storage retires it
-    input_series:
-      - series: 'pve_guest_disks{job="vm-node-exporter", instance="pve", storage="truenas-iscsi", kind="disk", template="0"}'
-        values: '40-0.04x1000 0x800'
-    alert_rule_test:
-      - eval_time: 26h
-        alertname: PveStorageMigrationStalled
-        exp_alerts: []
-      - eval_time: 29h
-        alertname: PveStorageMigrationStalled
-        exp_alerts: []
-
-  - interval: 1m
     name: a host with no collector output, and one whose output went stale
     input_series:
       - series: 'up{job="vm-node-exporter", instance="pve", target_address="192.168.1.10:9100"}'
@@ -269,18 +235,18 @@ tests:
           - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target_address: "192.168.1.10:9100"}
             exp_annotations:
               summary: "PVE storage path metrics stale on pve"
-              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve for 5 minutes, so the iSCSI session, multipath and migration alerts cannot fire there. systemctl status pve-storage-metrics.service."
+              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve for 5 minutes, so the iSCSI session, boot login and multipath alerts cannot fire there. systemctl status pve-storage-metrics.service."
       - eval_time: 28m
         alertname: PveStorageMetricsMissing
         exp_alerts:
           - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target_address: "192.168.1.10:9100"}
             exp_annotations:
               summary: "PVE storage path metrics stale on pve"
-              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve for 5 minutes, so the iSCSI session, multipath and migration alerts cannot fire there. systemctl status pve-storage-metrics.service."
+              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve for 5 minutes, so the iSCSI session, boot login and multipath alerts cannot fire there. systemctl status pve-storage-metrics.service."
           - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2}
             exp_annotations:
               summary: "PVE storage path metrics stale on pve2"
-              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve2 for 5 minutes, so the iSCSI session, multipath and migration alerts cannot fire there. systemctl status pve-storage-metrics.service."
+              description: "pve-storage-metrics.timer has not written pve_storage.prom on pve2 for 5 minutes, so the iSCSI session, boot login and multipath alerts cannot fire there. systemctl status pve-storage-metrics.service."
 
   - interval: 1m
     name: after a Prometheus outage old nonzero counters do not page

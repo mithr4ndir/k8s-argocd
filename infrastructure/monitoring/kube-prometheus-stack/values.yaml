@@ -2313,7 +2313,8 @@ kube-prometheus-stack:
     # docs/upgrades/truenas-plugin-swap.md): storage truenas-plugin
     # (type truenasplugin) on dataset tank/proxmox_plugin, reached through the
     # host's kernel open-iscsi to target proxmox-plugin. The old truenas-iscsi
-    # storage (QEMU userspace iSCSI, tank/proxmox_zfs_vms) is retired at gate 8.
+    # storage (QEMU userspace iSCSI, tank/proxmox_zfs_vms) was removed at gate 8
+    # on 2026-12-15, and its migration alert with it.
     # Collectors: ansible-quasarlab roles/monitoring/pve_storage_metrics
     # (pve_iscsi_*, pve_multipath_maps, pve_guest_disks), the host Vector
     # counter host_storage_kernel_errors_total, and the NAS textfile exporter
@@ -2414,10 +2415,11 @@ kube-prometheus-stack:
                 summary: "iSCSI command timeouts on {{ $labels.instance }} ({{ $labels.target }})"
                 description: "SCSI commands to {{ $labels.target }} timed out on {{ $labels.instance }} in the last 15 minutes. Check NAS load (Platform / Storage vdev latency) and the storage link."
             # open-iscsi logs into every node record set to automatic at boot.
-            # A leftover automatic record for the old proxmox-cluster target
-            # would log the host kernel into every old guest LUN, outside the
-            # LVM filter (ansible-quasarlab #336). Only the plugin's own target
-            # is meant to be automatic.
+            # A leftover automatic record for another target (the old
+            # proxmox-cluster one, until gate 8 deleted it) would log the host
+            # kernel into that target's LUNs, outside the LVM filter
+            # (ansible-quasarlab #336). Only the plugin's own target may be
+            # automatic.
             - alert: PveIscsiUnexpectedBootLogin
               expr: pve_iscsi_node_startup_automatic{job="vm-node-exporter", target!="proxmox-plugin"} == 1
               for: 10m
@@ -2459,22 +2461,6 @@ kube-prometheus-stack:
               annotations:
                 summary: "{{ $labels.dataset }} at {{ $value | humanizePercentage }} of its quota"
                 description: "{{ $labels.dataset }} uses {{ $value | humanizePercentage }} of its quota. At 100% every zvol in it stops taking writes. Snapshots count: see zfs_dataset_snapshot_used_bytes."
-            # During the swap only: guest disks still in use on truenas-iscsi
-            # (templates and cloud-init drives included, unusedN leftovers not)
-            # must go down. The series disappears when truenas-iscsi leaves
-            # storage.cfg, which retires the alert with it.
-            - alert: PveStorageMigrationStalled
-              expr: |
-                sum(pve_guest_disks{job="vm-node-exporter", storage="truenas-iscsi", kind!="unused"}) > 0
-                and
-                sum(pve_guest_disks{job="vm-node-exporter", storage="truenas-iscsi", kind!="unused"})
-                  >= sum(pve_guest_disks{job="vm-node-exporter", storage="truenas-iscsi", kind!="unused"} offset 24h)
-              for: 1h
-              labels:
-                severity: warning
-              annotations:
-                summary: "No guest disk left truenas-iscsi in 24 hours"
-                description: "{{ $value }} guest disks are still on truenas-iscsi, no fewer than 24 hours ago. The plugin swap has stalled (or paused on purpose); the old plugin cannot create LUNs, so nothing new can land there."
             # Without the collector every rule above that reads pve_* from
             # vm-node-exporter is silent, which looks the same as healthy.
             - alert: PveStorageMetricsMissing
@@ -2488,7 +2474,7 @@ kube-prometheus-stack:
                 severity: warning
               annotations:
                 summary: "PVE storage path metrics stale on {{ $labels.instance }}"
-                description: "pve-storage-metrics.timer has not written pve_storage.prom on {{ $labels.instance }} for 5 minutes, so the iSCSI session, multipath and migration alerts cannot fire there. systemctl status pve-storage-metrics.service."
+                description: "pve-storage-metrics.timer has not written pve_storage.prom on {{ $labels.instance }} for 5 minutes, so the iSCSI session, boot login and multipath alerts cannot fire there. systemctl status pve-storage-metrics.service."
 
     media-service-health:
       groups:
