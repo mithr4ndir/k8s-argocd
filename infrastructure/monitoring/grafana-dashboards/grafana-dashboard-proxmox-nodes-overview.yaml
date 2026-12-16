@@ -358,7 +358,7 @@ data:
       "templating": {
         "list": [
           {
-            "current": { "selected": false, "text": "Prometheus-K8s", "value": "Prometheus-K8s" },
+            "current": { "selected": false, "text": "Prometheus", "value": "prometheus" },
             "hide": 0,
             "includeAll": false,
             "multi": false,
