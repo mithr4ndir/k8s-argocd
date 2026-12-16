@@ -1,0 +1,71 @@
+# promtool unit tests for the guest configuration inventory collector.
+#
+# Label sets are the live ones from 2026-12-16: node_exporter on the PVE hosts
+# is scraped as job vm-node-exporter with instance pve / pve2 and a
+# target_address label, and the collector's timestamp series carries the same
+# labels. The rule must FIRE for a host that never wrote the file and for one
+# whose file went stale, and stay quiet while the 5-minute timer is on time.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: a host with no collector output, and one whose output went stale
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="pve", target_address="192.168.1.10:9100"}'
+        values: '1x60'
+      - series: 'up{job="vm-node-exporter", instance="pve2", target_address="192.168.1.11:9100"}'
+        values: '1x60'
+      # pve2 writes every 5 minutes until minute 10, then the timer dies
+      # (the last sample stays in the file).
+      - series: 'pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve2", target_address="192.168.1.11:9100"}'
+        values: '0x5 300x5 600x50'
+    alert_rule_test:
+      # pve has never written: pending from minute 0, firing after the 10m for.
+      - eval_time: 9m
+        alertname: PveGuestConfigMetricsMissing
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: PveGuestConfigMetricsMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target_address: "192.168.1.10:9100"}
+            exp_annotations:
+              summary: "PVE guest configuration metrics stale on pve"
+              description: "pve-guest-config.timer has not written pve_guest_config.prom on pve for 20 minutes, so Platform / Proxmox guest configuration shows old values for the guests on that host. systemctl status pve-guest-config.service."
+      # pve2's file is 20 minutes old at minute 30 and the for runs to 40.
+      - eval_time: 39m
+        alertname: PveGuestConfigMetricsMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target_address: "192.168.1.10:9100"}
+            exp_annotations:
+              summary: "PVE guest configuration metrics stale on pve"
+              description: "pve-guest-config.timer has not written pve_guest_config.prom on pve for 20 minutes, so Platform / Proxmox guest configuration shows old values for the guests on that host. systemctl status pve-guest-config.service."
+      - eval_time: 41m
+        alertname: PveGuestConfigMetricsMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve, target_address: "192.168.1.10:9100"}
+            exp_annotations:
+              summary: "PVE guest configuration metrics stale on pve"
+              description: "pve-guest-config.timer has not written pve_guest_config.prom on pve for 20 minutes, so Platform / Proxmox guest configuration shows old values for the guests on that host. systemctl status pve-guest-config.service."
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2, target_address: "192.168.1.11:9100"}
+            exp_annotations:
+              summary: "PVE guest configuration metrics stale on pve2"
+              description: "pve-guest-config.timer has not written pve_guest_config.prom on pve2 for 20 minutes, so Platform / Proxmox guest configuration shows old values for the guests on that host. systemctl status pve-guest-config.service."
+
+  - interval: 1m
+    name: a timer that is on time never fires
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="pve", target_address="192.168.1.10:9100"}'
+        values: '1x60'
+      # A write every 5 minutes: the file is at most 5 minutes old.
+      - series: 'pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve", target_address="192.168.1.10:9100"}'
+        values: '0x4 300x5 600x5 900x5 1200x5 1500x5 1800x5 2100x5 2400x5 2700x5 3000x5 3300x5'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PveGuestConfigMetricsMissing
+        exp_alerts: []
+      - eval_time: 59m
+        alertname: PveGuestConfigMetricsMissing
+        exp_alerts: []
