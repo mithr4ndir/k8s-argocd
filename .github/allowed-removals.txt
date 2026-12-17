@@ -4,10 +4,3 @@
 # or service addresses. To do that on purpose, add the line the job log prints
 # (Kind/namespace/name, with - for cluster-scoped kinds) and say why in a comment.
 # Remove the line again after the merge. The job warns about leftovers.
-
-# tank-split (window PR): the provisioner's own static PV and PVC are renamed
-# with a -flash suffix because a PV's nfs.path is immutable. Reclaim is Retain,
-# so pruning the old pair touches no data on tank/k8s. The 16 app PVs are not
-# renamed here; they move one app at a time during the window.
-PersistentVolume/-/pv-release-name-nfs-subdir-external-provisioner
-PersistentVolumeClaim/nfs/pvc-release-name-nfs-subdir-external-provisioner
