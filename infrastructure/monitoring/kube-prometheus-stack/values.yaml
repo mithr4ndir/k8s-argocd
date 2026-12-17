@@ -209,6 +209,11 @@ kube-prometheus-stack:
       datasources:
         skipReload: true
         initDatasources: true
+        # The init container takes METHOD from watchMethod (default WATCH),
+        # and a WATCH never exits, so the pod sat in Init forever. LIST loads
+        # the datasources once and exits. No datasource watcher container is
+        # rendered with skipReload, so nothing else reads this.
+        watchMethod: LIST
       dashboards:
         skipReload: true
         enabled: true
