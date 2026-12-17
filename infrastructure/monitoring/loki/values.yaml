@@ -109,6 +109,12 @@ loki:
 
   singleBinary:
     replicas: 1
+    # tank-split K5: the chart renders 1 replica whatever replicas says when
+    # storage is the filesystem, so Loki is stopped with a label no node has.
+    # Its pod stays Pending (unscheduled, so it does not hold the PVC) while
+    # storage-loki-0 moves to /mnt/flash/k8s. Reverted after the move.
+    nodeSelector:
+      tank-split/hold: "true"
     # Working set over 2026-10-01..14: p50 418Mi, p99 478Mi, max 569Mi. The
     # request sits above p99 so the scheduler reserves what Loki really uses;
     # the limit leaves about 1.4Gi above the busiest normal day for queries.
