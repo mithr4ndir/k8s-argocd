@@ -641,7 +641,7 @@ data:
         },
         {
           "type": "table",
-          "title": "Drive inventory and wear",
+          "title": "Drive inventory (power-on hours)",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -829,6 +829,505 @@ data:
           ]
         },
         {
+          "id": 300,
+          "type": "row",
+          "title": "Drive wear (NAS and PVE hosts)",
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 35
+          },
+          "panels": []
+        },
+        {
+          "id": 301,
+          "type": "table",
+          "title": "NVMe wear",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 36
+          },
+          "description": "Every NVMe on the NAS (2x WD_BLACK SN850X, YSR128 boot) and on pve and pve2 (WD SN750), from the drive wear collector (ansible-quasarlab roles/monitoring/drive_wear). Percentage used is the vendor estimate of rated endurance consumed: DriveWearHigh warns at 80 and is critical at 90. Spare below its threshold (NvmeSpareBelowThreshold) and any media error (NvmeMediaErrors) alert too.",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "max by (instance, device, model, serial) (smart_nvme_percentage_used{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "max by (instance, device, model, serial) (smart_nvme_available_spare_percent{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "C",
+              "expr": "max by (instance, device, model, serial) (smart_nvme_available_spare_threshold_percent{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "D",
+              "expr": "max by (instance, device, model, serial) (smart_nvme_data_written_bytes{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "E",
+              "expr": "max by (instance, device, model, serial) (smart_nvme_media_errors_total{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "F",
+              "expr": "max by (instance, device, model, serial) (smart_nvme_power_on_hours{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "instance": "Host",
+                  "device": "Device",
+                  "model": "Model",
+                  "serial": "Serial",
+                  "Value #A": "Used %",
+                  "Value #B": "Spare %",
+                  "Value #C": "Spare threshold %",
+                  "Value #D": "Written",
+                  "Value #E": "Media errors",
+                  "Value #F": "Power-on hours"
+                }
+              }
+            }
+          ],
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Used %",
+                "desc": true
+              }
+            ]
+          },
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Used %"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 80
+                        },
+                        {
+                          "color": "red",
+                          "value": 90
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Written"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "decbytes"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Media errors"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "red",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 302,
+          "type": "table",
+          "title": "SATA wear (NAS)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 44
+          },
+          "description": "Host writes are attribute 241 in GiB (WD SA510 Host_Writes_GiB; Inland read as Phison Lifetime_Writes_GiB, its model has no smartmontools entry). For the WD SA510: average P/E cycles per block (attribute 173) and NAND writes (attribute 233). The Inland life counter (attribute 169) reads 100 on every drive whatever was written, so it is shown as unreliable and nothing alerts on it. Power-on hours are in Drive inventory above.",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "max by (instance, device, model, serial) (smart_ata_host_written_bytes{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "max by (instance, device, model, serial) (smart_ata_nand_written_bytes{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "C",
+              "expr": "max by (instance, device, model, serial) (smart_ata_average_erase_count{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "D",
+              "expr": "max by (instance, device, model, serial) (smart_ata_life_remaining_percent{job=\"vm-node-exporter\"})",
+              "instant": true,
+              "range": false,
+              "format": "table"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "instance": "Host",
+                  "device": "Device",
+                  "model": "Model",
+                  "serial": "Serial",
+                  "Value #A": "Host writes",
+                  "Value #B": "NAND writes",
+                  "Value #C": "Avg P/E cycles",
+                  "Value #D": "Life counter (unreliable)"
+                }
+              }
+            }
+          ],
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Host writes",
+                "desc": true
+              }
+            ]
+          },
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Host writes"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "decbytes"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "NAND writes"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "decbytes"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Life counter (unreliable)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "text"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 303,
+          "type": "timeseries",
+          "title": "Writes per day",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 53
+          },
+          "description": "Bytes the host wrote to each drive over the trailing 24 h (NVMe data_units_written, SATA attribute 241). The SATA counter moves in whole GiB.",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "increase(smart_nvme_data_written_bytes{job=\"vm-node-exporter\"}[1d])",
+              "legendFormat": "{{instance}} {{device}} {{model}}"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "increase(smart_ata_host_written_bytes{job=\"vm-node-exporter\"}[1d])",
+              "legendFormat": "{{instance}} {{device}} {{model}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "decbytes",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 304,
+          "type": "timeseries",
+          "title": "NVMe percentage used",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 53
+          },
+          "description": "Rated endurance consumed per NVMe. It moves in whole percent, so expect steps months apart. Warning at 80, critical at 90.",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "smart_nvme_percentage_used{job=\"vm-node-exporter\"}",
+              "legendFormat": "{{instance}} {{device}} {{model}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "max": 100,
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "thresholdsStyle": {
+                  "mode": "line"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 80
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
           "type": "row",
           "title": "Per-drive IO",
           "id": 201,
@@ -837,7 +1336,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 35
+            "y": 61
           },
           "panels": []
         },
@@ -853,7 +1352,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 36
+            "y": 62
           },
           "description": "Completed operations per second per physical device, from the kernel's view on the NAS (node_disk_*).",
           "targets": [
@@ -920,7 +1419,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 36
+            "y": 62
           },
           "description": "",
           "targets": [
@@ -987,7 +1486,7 @@ data:
             "h": 8,
             "w": 8,
             "x": 0,
-            "y": 44
+            "y": 70
           },
           "description": "Share of wall time the device had at least one IO in flight. On SSDs and NVMe 100% does not mean saturated, because they serve many IOs in parallel; compare members of the same mirror instead.",
           "targets": [
@@ -1046,7 +1545,7 @@ data:
             "h": 8,
             "w": 8,
             "x": 8,
-            "y": 44
+            "y": 70
           },
           "description": "Time spent on completed IOs over the number completed, per 5 minutes. A mean, so it hides tails; the vdev p99 in Platform / Storage covers the tail. One disk of a mirror sitting well above its partner is the signal to look for. A disk that completed no reads (or writes) in a 5 minute window is drawn at 0 for that window, so lines stay continuous: read 0 as idle, not as fast.",
           "targets": [
@@ -1113,7 +1612,7 @@ data:
             "h": 8,
             "w": 8,
             "x": 16,
-            "y": 44
+            "y": 70
           },
           "description": "node_disk_io_now is a point sample at scrape time, so it misses short bursts. The avg series is the time-weighted average queue over 5 minutes (rate of io_time_weighted), which does not.",
           "targets": [
@@ -1179,7 +1678,7 @@ data:
             "h": 14,
             "w": 24,
             "x": 0,
-            "y": 52
+            "y": 78
           },
           "description": "node_disk_info gives model, serial, firmware and controller path. zfs_vdev_state (zfs-smart-textfile) gives the pool, vdev and bay; SMART health comes from the same collector. A blank pool means ZFS does not use the device (nvme1n1 today). Busy and IOPS are 1h averages. The firmware column is where the bad Inland batch (VE1R9204) shows.",
           "targets": [
@@ -1388,7 +1887,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 66
+            "y": 92
           },
           "panels": [
             {
@@ -1403,7 +1902,7 @@ data:
                 "h": 9,
                 "w": 12,
                 "x": 0,
-                "y": 67
+                "y": 93
               },
               "description": "The 10 zvols that moved the most bytes over the selected time range. zd devices are the zvols TrueNAS exports over iSCSI as Proxmox VM disks (partitions zdNpM excluded). The kernel names them by minor number, not by dataset. To map one on the NAS: `ls -l /dev/zvol/tank/proxmox_zfs_vms/` (each vm-<vmid>-disk-<n> links to ../../../zdN), then the VM id is the Proxmox guest. For per-VM IO already named by guest, see Platform / Storage (zvol objset counters).",
               "targets": [
@@ -1460,7 +1959,7 @@ data:
                 "h": 9,
                 "w": 12,
                 "x": 12,
-                "y": 67
+                "y": 93
               },
               "description": "Same devices, by operations. Map zd numbers as described on the throughput panel.",
               "targets": [
@@ -1576,6 +2075,6 @@ data:
       "timezone": "",
       "title": "Platform / TrueNAS storage and drive health",
       "uid": "nas-truenas-storage",
-      "version": 4,
+      "version": 5,
       "weekStart": ""
     }
