@@ -1542,6 +1542,20 @@ kube-prometheus-stack:
             # width of the condition. 15m bounds the blind window after a
             # fresh deploy to one step, and 672 points over 18 series is
             # roughly 12k samples per evaluation, which is cheap.
+            #
+            # The gate cannot tell a guest that stopped backing up from one
+            # that no longer exists: a deleted VM's snapshots stay in PBS and
+            # look exactly like a failing guest for 7 days (9100 on
+            # 2026-12-17; 101 and 114 before it), and so does a template that
+            # got a one-off backup (102). So the third arm keeps only guests
+            # Proxmox still reports as non-template VMs or containers
+            # (VMIDs are cluster-unique, so guest alone is the join key; max
+            # by id collapses the two pve exporter instances). It fails OPEN:
+            # if the pve exporter reports no guests at all, the arm passes
+            # everything, so a scrape outage cannot hide real staleness.
+            # pve_not_backed_up_info is deliberately NOT used: it would also
+            # silence a real guest that was accidentally dropped from the job,
+            # which is one of the failures this rule exists to catch.
             - alert: PbsGuestBackupStale
               expr: |
                 (
@@ -1552,6 +1566,12 @@ kube-prometheus-stack:
                   max_over_time(
                     (pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1"} > time() - 30 * 3600)[7d:15m]
                   ) > 0
+                )
+                and on(guest)
+                (
+                  label_replace(max by (id) (pve_guest_info{job="proxmox", template="0"}), "guest", "$1", "id", "(?:qemu|lxc)/(.+)")
+                  or on()
+                  (pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1"} unless on() count(pve_guest_info{job="proxmox"}) > 0)
                 )
               for: 30m
               labels:
