@@ -2063,6 +2063,26 @@ data:
           "panels": []
         },
         {
+          "type": "text",
+          "title": "Flash load test 2026-12-17: flash vs tank (same method)",
+          "id": 34,
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 55
+          },
+          "options": {
+            "mode": "markdown",
+            "content": "**Flash load test, 2026-12-17** (expert-proxmox, ledger `flash-loadtest`). fio 3.39 in one 2 vCPU test VM on pve, 8 GiB file, `direct=1`, libaio, 60 s per test, numjobs 1, one VM at a time. Same method on both pools; tank was empty, flash carried all production.\n\n| test | flash IOPS | flash MB/s | flash p50 / p99 / p99.9 (us) | tank IOPS | tank MB/s | tank p50 / p99 / p99.9 (us) |\n|---|---|---|---|---|---|---|\n| 4k randread QD1 | 2510 | 10.3 | 276 / 856 / 946 | 2805 | 11.5 | 247 / 791 / 987 |\n| 4k randread QD32 | 81516 | 333.9 | 371 / 750 / 1012 | 79994 | 327.7 | 375 / 709 / 1155 |\n| 4k randwrite QD1 | 2729 | 11.2 | 234 / 881 / 1036 | 3075 | 12.6 | 230 / 774 / 1286 |\n| 4k randwrite QD32 | 54904 | 224.9 | 436 / 4424 / 15794 | 53009 | 217.1 | 428 / 2736 / 12124 |\n| 4k randrw 70/30 QD16, read | 36790 | 150.7 | 255 / 627 / 7635 | 36898 | 151.1 | 259 / 578 / 4555 |\n| 4k randrw 70/30 QD16, write | 15776 | 64.6 | 276 / 930 / 7700 | 15823 | 64.8 | 285 / 733 / 4686 |\n| 1M seq read QD8 | 1137 | 1192.1 | 6717 / 7504 / 9241 | 1174 | 1230.8 | 6717 / 6980 / 8028 |\n| 1M seq write QD8 | 910 | 954.5 | 6914 / 35914 / 96993 | 767 | 803.9 | 6849 / 46924 / 79167 |\n\nHow to read it: NAS ARC demand-data hit ratio was 100% for every test but tank 4k randread QD1 (99.6%) and tank 4k randwrite QD1 (89.8%): the 8 GiB file fits the 66 GB ARC, and non-sync writes land in RAM transaction groups. So both pools stop at the same place, the 10 Gbit/s link and the iSCSI target, not the disks. Only sustained sequential write reaches the media (flash +19%). Sync writes (fsync, where tank now has no SLOG) and a working set larger than ARC were not measured. The dashed ceilings in the panels below are still the 2026-12-15 tank-path test.",
+            "code": {
+              "language": "plaintext",
+              "showLineNumbers": false,
+              "showMiniMap": false
+            }
+          }
+        },
+        {
           "type": "stat",
           "title": "Peak share of tested ceiling, 24h",
           "id": 29,
@@ -2074,7 +2094,7 @@ data:
             "h": 5,
             "w": 24,
             "x": 0,
-            "y": 55
+            "y": 65
           },
           "description": "The busiest minute of the last 24 hours on the plugin LUNs (2 minute rate, sampled each minute, the busier node), as a share of what the stress test reached. Throughput is compared with the sequential ceilings (1113 MiB/s read, 964 MiB/s write) and IOPS with the random 4k ceilings (55.9k read, 23.9k write); real traffic mixes block sizes, so the IOPS share is a rough guide. Read 1113 MiB/s is about 9.3 Gbit/s, close to the 10 Gbit/s storage link (vmbr1), so read throughput is effectively bounded by the network. Above 100% is possible: the 24h window can hold the stress test itself, and write throughput counts zero-fill from disk moves. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did. The ceilings were measured on the tank path (truenas-plugin, 2026-12-15); the flash path has not been stress-tested and its ceiling is higher, so on flash this share overstates how close the path is to its limit.",
           "fieldConfig": {
@@ -2180,7 +2200,7 @@ data:
             "h": 9,
             "w": 12,
             "x": 0,
-            "y": 60
+            "y": 70
           },
           "description": "Bytes read (up) and written (down) per second through each host's iSCSI sessions to proxmox-flash and proxmox-plugin, summed over the plugin LUNs only (node_disk_* joined to node_disk_info whose by-path name ends in :proxmox-plugin-lun-N or :proxmox-flash-lun-N; the hosts' local SATA SSDs are left out). Dashed lines: the sequential fio ceilings, 1113 MiB/s read and 964 MiB/s write. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
           "fieldConfig": {
@@ -2347,7 +2367,7 @@ data:
             "h": 9,
             "w": 12,
             "x": 12,
-            "y": 60
+            "y": 70
           },
           "description": "Read (up) and write (down) requests completed per second on the plugin LUNs of each host (node_disk_reads_completed_total and node_disk_writes_completed_total, local SSDs left out). Dashed lines: the random 4k fio ceilings, 55.9k read and 23.9k write IOPS; larger requests run out of bandwidth before they reach these. A synchronous 4k write at queue depth 1 (fsync after every write, like a database commit) reached 1457 IOPS. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
           "fieldConfig": {
@@ -2514,7 +2534,7 @@ data:
             "h": 9,
             "w": 12,
             "x": 0,
-            "y": 69
+            "y": 79
           },
           "description": "Average time per completed read (up) and write (down) on each host's plugin LUNs: rate of node_disk_*_time_seconds_total over rate of completed requests. This is the host's view, including the network and the NAS. Dashed lines: the fio p99 at the random 4k ceilings, 5.93 ms read and 7.18 ms write (fsync p99 at queue depth 1 was 4.49 ms). The lines are p99 under full load and the series is an average, so an average near them means the path is saturated. Gaps mean no requests in that interval. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did. A node with no reads (or writes) on the plugin LUNs in an interval is drawn at 0 there (idle, not fast).",
           "fieldConfig": {
@@ -2681,7 +2701,7 @@ data:
             "h": 9,
             "w": 12,
             "x": 12,
-            "y": 69
+            "y": 79
           },
           "description": "Read plus write bytes per second for the five busiest plugin LUNs at each moment, named by guest (pve_guest_info) and the start of the zvol name (from the LUN's SCSI id, exported by pve-storage-metrics as pve_iscsi_lun_device_info). A LUN without a guest name shows its sdX device and host. Compare with the TrueNAS-side 'VM disk writes on tank/proxmox_plugin' panel above, which counts writes at the pool.",
           "fieldConfig": {
@@ -2770,6 +2790,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: TrueNAS plugin",
       "uid": "platform-storage-truenas-plugin",
-      "version": 5,
+      "version": 6,
       "weekStart": ""
     }
