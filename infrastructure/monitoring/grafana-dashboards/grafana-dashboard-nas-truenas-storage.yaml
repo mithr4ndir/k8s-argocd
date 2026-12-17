@@ -1048,10 +1048,10 @@ data:
             "x": 8,
             "y": 44
           },
-          "description": "Time spent on completed IOs over the number completed, per 5 minutes. A mean, so it hides tails; the vdev p99 in Platform / Storage covers the tail. One disk of a mirror sitting well above its partner is the signal to look for. A disk that completed no reads (or writes) in a 5 minute window has no latency to show, so it has no point there. Gaps up to 1 hour are drawn connected, so an idle drive's line runs straight across, and only longer idle periods leave a gap. Idle is deliberately not drawn as 0 ms, which would read as a perfectly fast drive.",
+          "description": "Time spent on completed IOs over the number completed, per 5 minutes. A mean, so it hides tails; the vdev p99 in Platform / Storage covers the tail. One disk of a mirror sitting well above its partner is the signal to look for. A disk that completed no reads (or writes) in a 5 minute window is drawn at 0 for that window, so lines stay continuous: read 0 as idle, not as fast.",
           "targets": [
             {
-              "expr": "rate(node_disk_read_time_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m]) / (rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"$device\"}[5m]) > 0)",
+              "expr": "rate(node_disk_read_time_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m]) / clamp_min(rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"$device\"}[5m]), 1e-9)",
               "legendFormat": "{{device}} read",
               "range": true,
               "refId": "A",
@@ -1061,7 +1061,7 @@ data:
               }
             },
             {
-              "expr": "rate(node_disk_write_time_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m]) / (rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"$device\"}[5m]) > 0)",
+              "expr": "rate(node_disk_write_time_seconds_total{instance=\"truenas\", device=~\"$device\"}[5m]) / clamp_min(rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"$device\"}[5m]), 1e-9)",
               "legendFormat": "{{device}} write",
               "range": true,
               "refId": "B",
@@ -1079,7 +1079,7 @@ data:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000,
+                "spanNulls": false,
                 "gradientMode": "none"
               }
             },

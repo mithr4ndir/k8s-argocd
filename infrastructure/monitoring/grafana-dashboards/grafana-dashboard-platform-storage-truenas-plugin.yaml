@@ -2516,7 +2516,7 @@ data:
             "x": 0,
             "y": 69
           },
-          "description": "Average time per completed read (up) and write (down) on each host's plugin LUNs: rate of node_disk_*_time_seconds_total over rate of completed requests. This is the host's view, including the network and the NAS. Dashed lines: the fio p99 at the random 4k ceilings, 5.93 ms read and 7.18 ms write (fsync p99 at queue depth 1 was 4.49 ms). The lines are p99 under full load and the series is an average, so an average near them means the path is saturated. Gaps mean no requests in that interval. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "description": "Average time per completed read (up) and write (down) on each host's plugin LUNs: rate of node_disk_*_time_seconds_total over rate of completed requests. This is the host's view, including the network and the NAS. Dashed lines: the fio p99 at the random 4k ceilings, 5.93 ms read and 7.18 ms write (fsync p99 at queue depth 1 was 4.49 ms). The lines are p99 under full load and the series is an average, so an average near them means the path is saturated. Gaps mean no requests in that interval. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did. A node with no reads (or writes) on the plugin LUNs in an interval is drawn at 0 there (idle, not fast).",
           "fieldConfig": {
             "defaults": {
               "unit": "s",
@@ -2613,7 +2613,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
               "legendFormat": "{{instance}} read",
               "refId": "A",
               "datasource": {
@@ -2623,7 +2623,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
               "legendFormat": "{{instance}} write",
               "refId": "B",
               "datasource": {

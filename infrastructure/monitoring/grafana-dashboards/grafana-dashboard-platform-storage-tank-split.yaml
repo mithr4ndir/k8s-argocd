@@ -61,7 +61,7 @@ data:
           }
         ]
       },
-      "description": "Before and after the tank-split of 2026-12-17: VM disks moved from truenas-plugin (tank/proxmox_plugin, HDD mirrors with NVMe SLOG) to truenas-flash (flash/proxmox_plugin, NVMe mirror) between 03:52 and 05:25Z, k8s NFS from tank/k8s to flash/k8s between 03:02 and 04:02Z. Shaded regions mark both moves. Use the shift variable to compare now with the same hour on an earlier day.",
+      "description": "Before and after the tank-split of 2026-12-17: VM disks moved from truenas-plugin (tank/proxmox_plugin, HDD mirrors with NVMe SLOG) to truenas-flash (flash/proxmox_plugin, NVMe mirror) between 03:52 and 05:25Z, k8s NFS from tank/k8s to flash/k8s between 03:02 and 04:02Z. Shaded regions mark both moves. Latency ratios draw intervals with no I/O as 0 (idle, not fast), so lines stay continuous. Use the shift variable to compare now with the same hour on an earlier day.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -175,7 +175,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum (increase(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (increase(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (increase(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (increase(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "before (24h to 12-17 03:00Z)",
               "refId": "A",
               "datasource": {
@@ -186,7 +186,7 @@ data:
               "range": false
             },
             {
-              "expr": "sum (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "after (last hour)",
               "refId": "B",
               "datasource": {
@@ -282,7 +282,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum (increase(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (increase(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (increase(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (increase(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "before (24h to 12-17 03:00Z)",
               "refId": "A",
               "datasource": {
@@ -293,7 +293,7 @@ data:
               "range": false
             },
             {
-              "expr": "sum (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "after (last hour)",
               "refId": "B",
               "datasource": {
@@ -345,7 +345,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (increase(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum by (instance) (increase(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum by (instance) (increase(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum by (instance) (increase(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "__auto",
               "refId": "A",
               "datasource": {
@@ -356,7 +356,7 @@ data:
               "range": false
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "__auto",
               "refId": "B",
               "datasource": {
@@ -367,7 +367,7 @@ data:
               "range": false
             },
             {
-              "expr": "sum by (instance) (increase(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum by (instance) (increase(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum by (instance) (increase(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum by (instance) (increase(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "__auto",
               "refId": "C",
               "datasource": {
@@ -378,7 +378,7 @@ data:
               "range": false
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "__auto",
               "refId": "D",
               "datasource": {
@@ -505,7 +505,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "now",
               "refId": "A",
               "datasource": {
@@ -515,7 +515,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "${shift} ago",
               "refId": "B",
               "datasource": {
@@ -621,7 +621,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "now",
               "refId": "A",
               "datasource": {
@@ -631,7 +631,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / sum (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "sum (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[5m] offset $shift) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
               "legendFormat": "${shift} ago",
               "refId": "B",
               "datasource": {
@@ -1022,7 +1022,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (target) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / sum by (target) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\")))",
+              "expr": "sum by (target) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / clamp_min(sum by (target) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))), 1e-9)",
               "legendFormat": "{{target}} write",
               "refId": "A",
               "datasource": {
@@ -1032,7 +1032,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (target) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / sum by (target) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\")))",
+              "expr": "sum by (target) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / clamp_min(sum by (target) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))), 1e-9)",
               "legendFormat": "{{target}} read",
               "refId": "B",
               "datasource": {
@@ -1138,7 +1138,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\")))",
+              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m]) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))), 1e-9)",
               "legendFormat": "now {{instance}}",
               "refId": "A",
               "datasource": {
@@ -1148,7 +1148,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m] offset $shift) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"} offset $shift, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m] offset $shift) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"} offset $shift, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\")))",
+              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m] offset $shift) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"} offset $shift, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[5m] offset $shift) * on (instance, device) group_left (target) max by (instance, device, target) (label_replace(node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"} offset $shift, \"target\", \"$1\", \"path\", \".*:(proxmox-(?:plugin|flash))-lun-[0-9]+\"))), 1e-9)",
               "legendFormat": "${shift} ago {{instance}}",
               "refId": "B",
               "datasource": {
@@ -1267,7 +1267,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(rate(node_disk_write_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])) / sum(rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m]))",
+              "expr": "sum(rate(node_disk_write_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])) / clamp_min(sum(rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])), 1e-9)",
               "legendFormat": "now",
               "refId": "A",
               "datasource": {
@@ -1277,7 +1277,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum(rate(node_disk_write_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift)) / sum(rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift))",
+              "expr": "sum(rate(node_disk_write_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift)) / clamp_min(sum(rate(node_disk_writes_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift)), 1e-9)",
               "legendFormat": "${shift} ago",
               "refId": "B",
               "datasource": {
@@ -1383,7 +1383,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(rate(node_disk_read_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])) / sum(rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m]))",
+              "expr": "sum(rate(node_disk_read_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])) / clamp_min(sum(rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m])), 1e-9)",
               "legendFormat": "now",
               "refId": "A",
               "datasource": {
@@ -1393,7 +1393,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum(rate(node_disk_read_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift)) / sum(rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift))",
+              "expr": "sum(rate(node_disk_read_time_seconds_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift)) / clamp_min(sum(rate(node_disk_reads_completed_total{instance=\"truenas\", device=~\"zd[0-9]+\"}[5m] offset $shift)), 1e-9)",
               "legendFormat": "${shift} ago",
               "refId": "B",
               "datasource": {
