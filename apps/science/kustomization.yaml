@@ -3,6 +3,8 @@ resources:
   - resource-quota.yaml
   - application.yaml
   - hats-catalogs-pvc.yaml
+  - dask-cluster.yaml
+  - dask-autoscaler.yaml
   - dask-dashboard-service.yaml
   - servicemonitor.yaml
   - prometheus-rules.yaml
