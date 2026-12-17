@@ -715,7 +715,8 @@ data:
                 }
               }
             }
-          ]
+          ],
+          "description": "Identity and power-on hours of every NAS SATA drive. The reliable column is false where the counter is known to be wrong. WD Blue SA510 4TB (firmware 530400WD, sdf/sdg/sdh): power-on hours and host writes (attribute 241) are wrong on this firmware and carry reliable=\"false\" (1.4k to 1.7k hours on drives installed with the pool in 2025-01, identical 241 on sdf and sdg). Use average P/E cycles (attribute 173) as the WD wear signal; NAND writes (233) agree with it."
         },
         {
           "type": "timeseries",
@@ -1060,7 +1061,7 @@ data:
             "x": 0,
             "y": 44
           },
-          "description": "Host writes are attribute 241 in GiB (WD SA510 Host_Writes_GiB; Inland read as Phison Lifetime_Writes_GiB, its model has no smartmontools entry). For the WD SA510: average P/E cycles per block (attribute 173) and NAND writes (attribute 233). The Inland life counter (attribute 169) reads 100 on every drive whatever was written, so it is shown as unreliable and nothing alerts on it. Power-on hours are in Drive inventory above.",
+          "description": "Host writes are attribute 241 in GiB (WD SA510 Host_Writes_GiB; Inland read as Phison Lifetime_Writes_GiB, its model has no smartmontools entry). For the WD SA510: average P/E cycles per block (attribute 173) and NAND writes (attribute 233). The Inland life counter (attribute 169) reads 100 on every drive whatever was written, so it is shown as unreliable and nothing alerts on it. WD Blue SA510 4TB (firmware 530400WD, sdf/sdg/sdh): power-on hours and host writes (attribute 241) are wrong on this firmware and carry reliable=\"false\" (1.4k to 1.7k hours on drives installed with the pool in 2025-01, identical 241 on sdf and sdg). Use average P/E cycles (attribute 173) as the WD wear signal; NAND writes (233) agree with it. Power-on hours are in Drive inventory above.",
           "targets": [
             {
               "datasource": {
@@ -1124,7 +1125,7 @@ data:
                   "device": "Device",
                   "model": "Model",
                   "serial": "Serial",
-                  "Value #A": "Host writes",
+                  "Value #A": "Host writes (WD: unreliable)",
                   "Value #B": "NAND writes",
                   "Value #C": "Avg P/E cycles",
                   "Value #D": "Life counter (unreliable)"
@@ -1136,7 +1137,7 @@ data:
             "showHeader": true,
             "sortBy": [
               {
-                "displayName": "Host writes",
+                "displayName": "Avg P/E cycles",
                 "desc": true
               }
             ]
@@ -1147,7 +1148,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Host writes"
+                  "options": "Host writes (WD: unreliable)"
                 },
                 "properties": [
                   {
@@ -1210,7 +1211,7 @@ data:
             "x": 0,
             "y": 53
           },
-          "description": "Bytes the host wrote to each drive over the trailing 24 h (NVMe data_units_written, SATA attribute 241). The SATA counter moves in whole GiB.",
+          "description": "Bytes the host wrote to each drive over the trailing 24 h (NVMe data_units_written, SATA attribute 241). The SATA counter moves in whole GiB. WD SA510 drives are left out: their host-write counter is not credible (see SATA wear).",
           "targets": [
             {
               "datasource": {
@@ -1227,7 +1228,7 @@ data:
                 "uid": "${datasource}"
               },
               "refId": "B",
-              "expr": "increase(smart_ata_host_written_bytes{job=\"vm-node-exporter\"}[1d])",
+              "expr": "increase(smart_ata_host_written_bytes{job=\"vm-node-exporter\", reliable!=\"false\"}[1d])",
               "legendFormat": "{{instance}} {{device}} {{model}}"
             }
           ],
@@ -2075,6 +2076,6 @@ data:
       "timezone": "",
       "title": "Platform / TrueNAS storage and drive health",
       "uid": "nas-truenas-storage",
-      "version": 5,
+      "version": 6,
       "weekStart": ""
     }
