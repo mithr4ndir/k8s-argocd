@@ -2,8 +2,6 @@ kube-prometheus-stack:
   # Prometheus configuration
   prometheus:
     prometheusSpec:
-      # tank-split K5: stopped while its PVC moves to /mnt/flash/k8s; reverted after.
-      replicas: 0
       retention: 15d
       additionalScrapeConfigs:
         - job_name: 'proxmox'
