@@ -2370,6 +2370,84 @@ kube-prometheus-stack:
     # (pve_iscsi_*, pve_multipath_maps, pve_guest_disks), the host Vector
     # counter host_storage_kernel_errors_total, and the NAS textfile exporter
     # (zfs_dataset_*). Dashboard: Platform / Storage: TrueNAS plugin.
+    # SSD wear on the NAS and PVE hosts, from roles/monitoring/drive_wear in
+    # ansible-quasarlab (drive_wear.prom). NVMe wear is the standard health
+    # log, so it means the same on every model. The SATA life counters do not:
+    # the Inland (Phison) attribute 169 reads 100 on every drive whatever was
+    # written, so it is exported with reliable="false" and nothing here alerts
+    # on it. SATA wear is for the dashboard (writes, WD SA510 erase counts).
+    drive-wear-alerts:
+      groups:
+        - name: drive-wear
+          rules:
+            # percentage_used is the vendor's estimate of rated endurance
+            # consumed; it can pass 100 and the drive keeps working, but past
+            # 90 replacement should be scheduled. Two ranges rather than two
+            # overlapping thresholds: there are no inhibit rules, so >= 80 and
+            # >= 90 would page twice for one drive.
+            - alert: DriveWearHigh
+              expr: smart_nvme_percentage_used{job="vm-node-exporter"} >= 80 < 90
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} at {{ $value }}% of rated endurance"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} reports percentage_used {{ $value }}%. Plan a replacement; check the write rate on Platform / TrueNAS storage and drive health, Drive wear row."
+            - alert: DriveWearHigh
+              expr: smart_nvme_percentage_used{job="vm-node-exporter"} >= 90
+              for: 1h
+              labels:
+                severity: critical
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} at {{ $value }}% of rated endurance"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} reports percentage_used {{ $value }}%. Replace it: past its rated endurance the drive may go read-only."
+            # The NVMe spec raises a critical warning when spare capacity falls
+            # below the drive's own threshold (10% on the SN850X and SN750, 5%
+            # on the boot YSR128). Compared per drive, so no fixed number.
+            - alert: NvmeSpareBelowThreshold
+              expr: |
+                smart_nvme_available_spare_percent{job="vm-node-exporter"}
+                < on (job, instance, device, model, serial)
+                smart_nvme_available_spare_threshold_percent{job="vm-node-exporter"}
+              for: 15m
+              labels:
+                severity: critical
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} is below its spare threshold"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} has {{ $value }}% spare capacity left, below its threshold. The drive is out of replacement blocks: replace it."
+            # Unrecovered data integrity errors. Zero on every drive today; any
+            # one is data the drive could not return.
+            - alert: NvmeMediaErrors
+              expr: smart_nvme_media_errors_total{job="vm-node-exporter"} > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} has {{ $value }} media errors"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} has reported {{ $value }} unrecovered media errors. Check zpool status for checksum errors on that device and smartctl -a for the error log."
+            # The rules above are only as good as the collector. A host whose
+            # node_exporter is up but whose drive_wear.prom is missing or
+            # stale would make them silent, which looks exactly like healthy.
+            - alert: DriveWearMetricsMissing
+              expr: |
+                up{job="vm-node-exporter", instance=~"truenas|pve|pve2"} == 1
+                unless on (instance)
+                (time() - drive_wear_last_run_timestamp_seconds{job="vm-node-exporter"} < 3600)
+              for: 2h
+              labels:
+                severity: warning
+              annotations:
+                summary: "No drive wear metrics from {{ $labels.instance }}"
+                description: "{{ $labels.instance }} is up but drive_wear.prom is missing or older than an hour, so the drive wear alerts cannot fire there. Check systemctl status drive-wear-metrics.timer drive-wear-metrics.service on the host (roles/monitoring/drive_wear in ansible-quasarlab)."
+            - alert: DriveWearScrapeFailed
+              expr: drive_wear_scrape_ok{job="vm-node-exporter"} == 0
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "smartctl cannot read {{ $labels.device }} on {{ $labels.instance }}"
+                description: "The drive wear collector could not read {{ $labels.device }} on {{ $labels.instance }} for an hour, so its wear is unknown. smartctl -j -a /dev/{{ $labels.device }} on the host."
+
     pve-storage-path-alerts:
       groups:
         - name: pve-storage-path
