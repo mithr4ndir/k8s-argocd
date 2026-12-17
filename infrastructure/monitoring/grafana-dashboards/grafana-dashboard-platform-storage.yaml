@@ -29,7 +29,7 @@ data:
           }
         ]
       },
-      "description": "Where the lab's bytes live and how fast they move: the tank pool, vdev latency, iSCSI to the hosts, NFS, the local lvmthin pools and the Kubernetes NFS share. Drive SMART detail is in Platform / TrueNAS storage and drive health.",
+      "description": "Where the lab's bytes live and how fast they move: the tank and flash pools, vdev latency, iSCSI to the hosts, NFS, the local lvmthin pools and the Kubernetes NFS share. Drive SMART detail is in Platform / TrueNAS storage and drive health.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -85,7 +85,7 @@ data:
           },
           "gridPos": {
             "h": 4,
-            "w": 5,
+            "w": 4,
             "x": 0,
             "y": 1
           },
@@ -194,7 +194,7 @@ data:
           "gridPos": {
             "h": 4,
             "w": 3,
-            "x": 5,
+            "x": 4,
             "y": 1
           },
           "description": "Per disk, because a pool can say ONLINE with a FAULTED member (2026-10-08).",
@@ -260,7 +260,7 @@ data:
           "gridPos": {
             "h": 4,
             "w": 3,
-            "x": 8,
+            "x": 7,
             "y": 1
           },
           "description": "Read + write + checksum error counters across all disks.",
@@ -317,7 +317,7 @@ data:
         },
         {
           "type": "gauge",
-          "title": "tank used",
+          "title": "Pool used",
           "id": 5,
           "datasource": {
             "type": "prometheus",
@@ -325,15 +325,15 @@ data:
           },
           "gridPos": {
             "h": 4,
-            "w": 3,
-            "x": 11,
+            "w": 4,
+            "x": 10,
             "y": 1
           },
-          "description": "",
+          "description": "tank: the HDD mirrors (media, files, k8s history, the replica of the VM disks). flash: the NVMe mirror holding the VM disks (flash/proxmox_plugin) and the k8s NFS share (flash/k8s) since the tank-split, 2026-12-17.",
           "targets": [
             {
-              "expr": "max(zfs_pool_capacity_ratio{instance=\"truenas\", pool=\"tank\"})",
-              "legendFormat": "__auto",
+              "expr": "max by (pool) (zfs_pool_capacity_ratio{instance=\"truenas\", pool=~\"tank|flash\"})",
+              "legendFormat": "{{pool}}",
               "instant": true,
               "range": false,
               "refId": "A",
@@ -384,7 +384,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "tank free",
+          "title": "Pool free",
           "id": 6,
           "datasource": {
             "type": "prometheus",
@@ -399,8 +399,8 @@ data:
           "description": "",
           "targets": [
             {
-              "expr": "max(zfs_pool_free_bytes{instance=\"truenas\", pool=\"tank\"})",
-              "legendFormat": "__auto",
+              "expr": "max by (pool) (zfs_pool_free_bytes{instance=\"truenas\", pool=~\"tank|flash\"})",
+              "legendFormat": "{{pool}}",
               "instant": true,
               "range": false,
               "refId": "A",
@@ -439,7 +439,7 @@ data:
             "colorMode": "value",
             "graphMode": "none",
             "justifyMode": "auto",
-            "textMode": "auto",
+            "textMode": "value_and_name",
             "orientation": "auto",
             "wideLayout": true,
             "showPercentChange": false
@@ -459,10 +459,10 @@ data:
             "x": 17,
             "y": 1
           },
-          "description": "The ratio ZfsVdevLatencyOutlier tests (it also needs the vdev above 50 ms). Over 5 means one mirror sets the pool's latency.",
+          "description": "The ratio ZfsVdevLatencyOutlier tests (it also needs the vdev above 50 ms). Over 5 means one mirror sets the pool's latency. Per pool: the NVMe flash pool would otherwise drag the median down and inflate the ratio for tank.",
           "targets": [
             {
-              "expr": "max(zfs:vdev_total_wait_p99_seconds) / quantile(0.5, zfs:vdev_total_wait_p99_seconds)",
+              "expr": "max(max by (pool) (zfs:vdev_total_wait_p99_seconds) / quantile by (pool) (0.5, zfs:vdev_total_wait_p99_seconds))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -897,10 +897,10 @@ data:
             "x": 16,
             "y": 16
           },
-          "description": "Per-zvol write rate from ZFS objset kstats on the NAS, summed per VM and named from Proxmox.",
+          "description": "Per-zvol write rate from ZFS objset kstats on the NAS, summed per VM and named from Proxmox. Covers tank and, since the tank-split (2026-12-17), flash/proxmox_plugin.",
           "targets": [
             {
-              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"tank/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info)))",
+              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=~\"tank|flash\", dataset=~\"(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"(?:tank|flash)/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info)))",
               "legendFormat": "{{name}}",
               "range": true,
               "refId": "A",
@@ -953,7 +953,7 @@ data:
           "description": "",
           "targets": [
             {
-              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
+              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=~\"tank|flash\", dataset=~\"(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"(?:tank|flash)/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -965,7 +965,7 @@ data:
               }
             },
             {
-              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nread{zpool=\"tank\", dataset=~\"tank/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
+              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nread{zpool=~\"tank|flash\", dataset=~\"(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"(?:tank|flash)/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1305,10 +1305,10 @@ data:
             "x": 12,
             "y": 42
           },
-          "description": "Used is size minus available as the mounted dataset reports it. The iSCSI zvols are not filesystems, so they are not here: their usage is truenas-plugin (and truenas-iscsi until the plugin swap ends) under Proxmox storage used, and per dataset in Platform / Storage: TrueNAS plugin.",
+          "description": "Used is size minus available as the mounted dataset reports it, for the datasets under both pools (/mnt/tank and /mnt/flash). The iSCSI zvol parents (tank/proxmox_plugin, flash/proxmox_plugin) are left out: zvols are not filesystems, so their usage is under Proxmox storage used (truenas-plugin, truenas-flash) and in Platform / Storage: TrueNAS plugin.",
           "targets": [
             {
-              "expr": "max by (mountpoint) (node_filesystem_size_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!~\"/mnt/tank/(proxmox_zfs_vms|proxmox_plugin)\"} - node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!~\"/mnt/tank/(proxmox_zfs_vms|proxmox_plugin)\"})",
+              "expr": "max by (mountpoint) (node_filesystem_size_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/(tank|flash)/[^/]+\", mountpoint!~\"/mnt/(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)\"} - node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/(tank|flash)/[^/]+\", mountpoint!~\"/mnt/(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)\"})",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1320,7 +1320,7 @@ data:
               }
             },
             {
-              "expr": "max by (mountpoint) (node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!~\"/mnt/tank/(proxmox_zfs_vms|proxmox_plugin)\"})",
+              "expr": "max by (mountpoint) (node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/(tank|flash)/[^/]+\", mountpoint!~\"/mnt/(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)\"})",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1592,6 +1592,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage",
       "uid": "platform-storage",
-      "version": 2,
+      "version": 3,
       "weekStart": ""
     }
