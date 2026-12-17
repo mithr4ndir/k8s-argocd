@@ -282,3 +282,129 @@ tests:
               summary: The last etcd snapshot on k8cluster1 failed
               description: The last run on k8cluster1 did not save, verify, encrypt, copy and prune cleanly. Older snapshots are kept while runs fail. Check `journalctl -u etcd-snapshot.service -n 50`.
               runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd
+
+  # Incomplete. Label sets copied from the live series on 2026-12-17: postgres_exporter
+  # (job postgresql) names databases datname, the dump script names them database.
+  # The templates exist on the server and are never dumped, as on vm119.
+  - interval: 5m
+    name: 'PostgresqlBackupIncomplete: a run that dumps only postgres fires for the three app databases after 30m, not before'
+    input_series:
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="claude_bridge"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="grafana"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="nq_ibb"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="postgres"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="template0"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="template1"}
+        values: 8000000x600
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="claude_bridge"}
+        values: 30000x360 stale
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="grafana"}
+        values: 30000x360 stale
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="nq_ibb"}
+        values: 30000x360 stale
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="postgres"}
+        values: 1377x600
+    alert_rule_test:
+      - eval_time: 30h
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts: []
+      - eval_time: 30h25m
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts: []
+      - eval_time: 30h40m
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: postgresql
+              instance: postgresql
+              datname: claude_bridge
+            exp_annotations:
+              summary: "Database claude_bridge on postgresql is missing from the nightly dump"
+              description: "claude_bridge has existed on postgresql for over a day, but the last dump run wrote no archive for it, so it has no logical backup (PBS of the VM is crash-consistent only). Check /var/log/pg_backup.log and the database list query in pg_backup.sh. A database marked as a template or closed to connections is skipped by the script and also lands here."
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+          - exp_labels:
+              severity: warning
+              job: postgresql
+              instance: postgresql
+              datname: grafana
+            exp_annotations:
+              summary: "Database grafana on postgresql is missing from the nightly dump"
+              description: "grafana has existed on postgresql for over a day, but the last dump run wrote no archive for it, so it has no logical backup (PBS of the VM is crash-consistent only). Check /var/log/pg_backup.log and the database list query in pg_backup.sh. A database marked as a template or closed to connections is skipped by the script and also lands here."
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+          - exp_labels:
+              severity: warning
+              job: postgresql
+              instance: postgresql
+              datname: nq_ibb
+            exp_annotations:
+              summary: "Database nq_ibb on postgresql is missing from the nightly dump"
+              description: "nq_ibb has existed on postgresql for over a day, but the last dump run wrote no archive for it, so it has no logical backup (PBS of the VM is crash-consistent only). Check /var/log/pg_backup.log and the database list query in pg_backup.sh. A database marked as a template or closed to connections is skipped by the script and also lands here."
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
+  - interval: 5m
+    name: 'PostgresqlBackupIncomplete: every database dumped stays quiet, templates included'
+    input_series:
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="claude_bridge"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="grafana"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="nq_ibb"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="postgres"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="template0"}
+        values: 8000000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="template1"}
+        values: 8000000x600
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="claude_bridge"}
+        values: 30000x600
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="grafana"}
+        values: 30000x600
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="nq_ibb"}
+        values: 30000x600
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="postgres"}
+        values: 30000x600
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts: []
+      - eval_time: 49h
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts: []
+  - interval: 5m
+    name: 'PostgresqlBackupIncomplete: a database created at 10h is not paged before it is a day old, then fires if still undumped'
+    input_series:
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="grafana"}
+        values: 8000000x600
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="grafana"}
+        values: 30000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="postgres"}
+        values: 8000000x600
+      - series: postgresql_backup_dump_size_bytes{job="vm-node-exporter", instance="postgresql", target_address="192.168.1.123:9100", database="postgres"}
+        values: 30000x600
+      - series: pg_database_size_bytes{job="postgresql", instance="postgresql", datname="nq_ibb"}
+        values: _x120 8000000x480
+    alert_rule_test:
+      - eval_time: 33h
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts: []
+      - eval_time: 34h25m
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts: []
+      - eval_time: 34h35m
+        alertname: PostgresqlBackupIncomplete
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: postgresql
+              instance: postgresql
+              datname: nq_ibb
+            exp_annotations:
+              summary: "Database nq_ibb on postgresql is missing from the nightly dump"
+              description: "nq_ibb has existed on postgresql for over a day, but the last dump run wrote no archive for it, so it has no logical backup (PBS of the VM is crash-consistent only). Check /var/log/pg_backup.log and the database list query in pg_backup.sh. A database marked as a template or closed to connections is skipped by the script and also lands here."
+              runbook_url: https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql
