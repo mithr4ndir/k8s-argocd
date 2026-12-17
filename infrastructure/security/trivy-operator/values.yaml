@@ -26,9 +26,16 @@ trivy-operator:
     labels:
       release: kube-prometheus-stack
 
+  # The operator caches every pod, ReplicaSet and report in the cluster, so its
+  # memory grows with the workload count and peaks during a full rescan. Daily
+  # peak working set: about 335Mi 2026-12-01 to 12-06, 385Mi 12-10, 500Mi
+  # 12-11 (still Standalone), 506Mi 12-14. It was OOM-killed at 512Mi on
+  # 2026-12-14 00:06:35Z (anon-rss 521 MB) during the first ClientServer
+  # rescan, then settled at 330 to 425Mi. 1Gi leaves room for the trend; the
+  # request follows the steady state so the scheduler reserves what it uses.
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 384Mi
     limits:
-      memory: 512Mi
+      memory: 1Gi
