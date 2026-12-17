@@ -29,7 +29,7 @@ data:
           }
         ]
       },
-      "description": "The VM-disk path: TrueNAS plugin storages over the hosts' kernel iSCSI. truenas-flash (flash/proxmox_plugin, NVMe mirror, target proxmox-flash) holds the VM disks since the tank-split on 2026-12-17; truenas-plugin (tank/proxmox_plugin, HDD mirrors, target proxmox-plugin) still exists on both nodes. Collectors: pve_storage_metrics on the PVE hosts, host Vector, the NAS textfile exporter, the pve exporter. Before/after comparison: Platform / Storage: tank-split before and after.",
+      "description": "The VM-disk path: TrueNAS plugin storages over the hosts' kernel iSCSI. truenas-flash (flash/proxmox_plugin, NVMe mirror, target proxmox-flash) holds the VM disks since the tank-split on 2026-12-17; truenas-plugin (tank/proxmox_plugin, SATA SSD mirrors, target proxmox-plugin) still exists on both nodes. Collectors: pve_storage_metrics on the PVE hosts, host Vector, the NAS textfile exporter, the pve exporter. Before/after comparison: Platform / Storage: tank-split before and after.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -2770,6 +2770,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: TrueNAS plugin",
       "uid": "platform-storage-truenas-plugin",
-      "version": 4,
+      "version": 5,
       "weekStart": ""
     }
