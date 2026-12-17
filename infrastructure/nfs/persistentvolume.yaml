@@ -3,13 +3,13 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: pv-release-name-nfs-subdir-external-provisioner
+  name: pv-release-name-nfs-subdir-external-provisioner-flash
   labels:
     chart: nfs-subdir-external-provisioner-4.0.18
     heritage: Helm
     app: nfs-subdir-external-provisioner
     release: release-name
-    nfs-subdir-external-provisioner: release-name-nfs-subdir-external-provisioner
+    nfs-subdir-external-provisioner: release-name-nfs-subdir-external-provisioner-flash
 spec:
   capacity:
     storage: 10Mi
@@ -25,4 +25,4 @@ spec:
     - retrans=2
   nfs:
     server: 192.168.1.15
-    path: /mnt/tank/k8s
+    path: /mnt/flash/k8s

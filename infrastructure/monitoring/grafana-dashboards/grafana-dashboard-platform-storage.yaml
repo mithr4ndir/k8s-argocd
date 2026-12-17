@@ -1387,7 +1387,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "k8s-nfs share used (tank/k8s)",
+          "title": "k8s-nfs share used (flash/k8s)",
           "id": 25,
           "datasource": {
             "type": "prometheus",
@@ -1402,7 +1402,7 @@ data:
           "description": "The real consumption of every k8s-nfs PVC together. Per-PVC usage is not measurable today: all subdir PVCs share one export, so kubelet reports the whole share for each of them.",
           "targets": [
             {
-              "expr": "max(node_filesystem_size_bytes{instance=\"truenas\", mountpoint=\"/mnt/tank/k8s\"} - node_filesystem_avail_bytes{instance=\"truenas\", mountpoint=\"/mnt/tank/k8s\"})",
+              "expr": "max(node_filesystem_size_bytes{instance=\"truenas\", mountpoint=\"/mnt/flash/k8s\"} - node_filesystem_avail_bytes{instance=\"truenas\", mountpoint=\"/mnt/flash/k8s\"})",
               "legendFormat": "used",
               "range": true,
               "refId": "A",
