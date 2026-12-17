@@ -10,6 +10,7 @@ metadata:
     app.kubernetes.io/name: lab-scout
     app.kubernetes.io/component: digest
 spec:
+  suspend: true
   schedule: "0 14 * * 6"
   timeZone: Etc/UTC
   # Replaces the file lock: seen.json must never have two writers.

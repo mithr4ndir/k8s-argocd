@@ -12,7 +12,7 @@ metadata:
 spec:
   # Exactly one: a second gateway session on the same token would answer every
   # command twice, and the state files on the PVC must have a single writer.
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
