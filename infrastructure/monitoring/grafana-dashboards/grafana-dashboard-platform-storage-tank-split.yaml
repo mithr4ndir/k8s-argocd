@@ -61,7 +61,7 @@ data:
           }
         ]
       },
-      "description": "Before and after the tank-split of 2026-12-17: VM disks moved from truenas-plugin (tank/proxmox_plugin, SATA SSD mirrors with NVMe SLOG) to truenas-flash (flash/proxmox_plugin, NVMe mirror) between 03:52 and 05:25Z, k8s NFS from tank/k8s to flash/k8s between 03:02 and 04:02Z. Shaded regions mark both moves. Latency ratios draw intervals with no I/O as 0 (idle, not fast), so lines stay continuous. Use the shift variable to compare now with the same hour on an earlier day.",
+      "description": "Before and after the tank-split of 2026-12-17: VM disks moved from truenas-plugin (tank/proxmox_plugin, SATA SSD mirrors with NVMe SLOG) to truenas-flash (flash/proxmox_plugin, NVMe mirror) between 03:52 and 05:25Z, k8s NFS from tank/k8s to flash/k8s between 03:02 and 04:02Z. Shaded regions mark both moves. Latency ratios draw intervals with no I/O as 0 (idle, not fast), so lines stay continuous. Use the shift variable to compare now with the same hour on an earlier day. Default range is the last 3 h so the now lines are all on flash; pick a shift that lands before 2026-12-17 03:00Z (1d works until 2026-12-18 00:00Z, then 2d, 3d or 7d) so the shift lines are all on tank. A wider range mixes both pools in one window.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -353,7 +353,8 @@ data:
                 "uid": "${datasource}"
               },
               "instant": true,
-              "range": false
+              "range": false,
+              "format": "table"
             },
             {
               "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
@@ -364,7 +365,8 @@ data:
                 "uid": "${datasource}"
               },
               "instant": true,
-              "range": false
+              "range": false,
+              "format": "table"
             },
             {
               "expr": "sum by (instance) (increase(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum by (instance) (increase(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[24h] @ 1797476400) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
@@ -375,7 +377,8 @@ data:
                 "uid": "${datasource}"
               },
               "instant": true,
-              "range": false
+              "range": false,
+              "format": "table"
             },
             {
               "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")) / clamp_min(sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", device=\"sda\"}[1h]) and on (instance) label_replace(max by (name) (max by (id) (label_replace(pve_iscsi_lun_device_info{job=\"vm-node-exporter\", target=\"proxmox-flash\", vmid!=\"\"}, \"id\", \"qemu/$1\", \"vmid\", \"(.*)\")) * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})), \"instance\", \"$1\", \"name\", \"(.*)\")), 1e-9)",
@@ -386,7 +389,8 @@ data:
                 "uid": "${datasource}"
               },
               "instant": true,
-              "range": false
+              "range": false,
+              "format": "table"
             }
           ],
           "options": {
@@ -1935,13 +1939,13 @@ data:
         ]
       },
       "time": {
-        "from": "now-36h",
+        "from": "now-3h",
         "to": "now"
       },
       "timepicker": {},
       "timezone": "browser",
       "title": "Platform / Storage: tank-split before and after",
       "uid": "platform-storage-tank-split",
-      "version": 2,
+      "version": 3,
       "weekStart": ""
     }
