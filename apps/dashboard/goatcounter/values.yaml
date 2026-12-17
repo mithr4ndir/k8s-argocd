@@ -17,7 +17,7 @@
 controllers:
   main:
     type: deployment
-    replicas: 0
+    replicas: 1
     strategy: Recreate
     pod:
       securityContext:
