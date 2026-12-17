@@ -1,0 +1,36 @@
+# promtool unit tests for router-alerts (OPNsense node_exporter).
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: a scrape failure of 5 minutes warns, a 3 minute blip does not
+    input_series:
+      - series: 'up{job="opnsense-node", instance="core.home.arpa"}'
+        values: '1x9 0x3 1x6 0x10'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: RouterExporterDown
+        exp_alerts: []
+      - eval_time: 26m
+        alertname: RouterExporterDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: opnsense-node
+              instance: core.home.arpa
+            exp_annotations:
+              summary: "node_exporter on the router core.home.arpa is not answering"
+              description: "Prometheus has failed to scrape core.home.arpa (192.168.1.1:9100) for 5 minutes. Check Services, Node Exporter on OPNsense, and that it listens on the LAN address. Runbook: ansible-quasarlab docs/upgrades/opnsense-migration.md."
+
+  - interval: 1m
+    name: other jobs do not trigger it
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="npm"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: RouterExporterDown
+        exp_alerts: []
