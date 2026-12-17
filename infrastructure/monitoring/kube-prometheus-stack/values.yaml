@@ -126,6 +126,10 @@ kube-prometheus-stack:
     # Grafana keeps running with stale env vars until manual restart.
     podAnnotations:
       reloader.stakater.com/auto: "true"
+      # With the datasource sidecar's reload call off (below), a datasource
+      # change only applies at startup, so restart on it. auto only covers
+      # objects the pod mounts; the sidecar reads this one through the API.
+      configmap.reloader.stakater.com/reload: "kube-prometheus-stack-grafana-datasource"
 
     # Plugins
     plugins:
@@ -192,7 +196,21 @@ kube-prometheus-stack:
 
     # Dashboard sidecar
     sidecar:
+      # No reload calls from the sidecars (k8s-argocd #347). They POST
+      # /api/admin/provisioning/*/reload with the admin credentials from the
+      # kube-prometheus-stack-grafana secret, but Grafana keeps its admin
+      # password in the external PostgreSQL database and GF_SECURITY_ADMIN_*
+      # only seed it on first start, so the secret no longer matches: every
+      # call is a 401, and a burst of them during one sync trips Grafana's
+      # login lockout for the admin user. Dashboards do not need the call (the
+      # file provider rescans every 30 s, updateIntervalSeconds); datasources
+      # load at startup through initDatasources, plus the reloader annotation
+      # above. This also keeps the admin credentials out of the sidecars.
+      datasources:
+        skipReload: true
+        initDatasources: true
       dashboards:
+        skipReload: true
         enabled: true
         label: grafana_dashboard
         labelValue: "1"
