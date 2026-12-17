@@ -3,7 +3,8 @@
 # Label sets are the live ones from 2026-12-15: pve_storage_info and pve_up
 # come from two pve exporter instances (192.168.1.10 and .11:9221) that both
 # report the whole cluster, the pve_storage_metrics collector writes
-# target="proxmox-plugin" sessions on instance pve and pve2, and the NAS
+# target="proxmox-plugin" sessions on instance pve and pve2 (proxmox-flash
+# added after the 2026-12-17 tank-split), and the NAS
 # exporter labels datasets by full name. Each rule must FIRE on the failure it
 # exists for and stay quiet on the nearest healthy state.
 rule_files:
@@ -68,6 +69,12 @@ tests:
         values: '0x15'
       - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve", target="proxmox-plugin", iqn="iqn.2005-10.org.freenas.ctl:proxmox-plugin", state="LOGGED_IN"}'
         values: '1x15'
+      - series: 'pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve"}'
+        values: '0+60x15'
+      - series: 'pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve2"}'
+        values: '0+60x15'
+      - series: 'pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve3"}'
+        values: '0+60x15'
       - series: 'pve_storage_info{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.10:9221", node="pve2", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
         values: '1x15'
       - series: 'pve_storage_info{job="proxmox", id="storage/pve2/truenas-plugin", instance="192.168.1.11:9221", node="pve2", storage="truenas-plugin", plugintype="truenasplugin", content="images"}'
@@ -81,10 +88,41 @@ tests:
       - eval_time: 8m
         alertname: PveIscsiSessionDown
         exp_alerts:
-          - exp_labels: {severity: critical, instance: pve2, target: proxmox-plugin}
+          - exp_labels: {severity: critical, instance: pve2, node: pve2, storage: truenas-plugin, target: proxmox-plugin}
             exp_annotations:
               summary: "No iSCSI session to proxmox-plugin on pve2"
-              description: "pve2 has no LOGGED_IN iSCSI session to proxmox-plugin. Guests on truenas-plugin there cannot do I/O. On the node: iscsiadm -m session -P 1, journalctl -u iscsid -k."
+              description: "pve2 has no LOGGED_IN iSCSI session to proxmox-plugin. Guests with disks on truenas-plugin there cannot do I/O. On the node: iscsiadm -m session -P 1, journalctl -u iscsid -k."
+
+  - interval: 1m
+    name: proxmox-flash sessions page too, missing line or zero, but not without the collector
+    input_series:
+      # pve: the flash session vanishes with no line at all.
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve", target="proxmox-flash", iqn="iqn.2005-10.org.freenas.ctl:proxmox-flash", state="LOGGED_IN"}'
+        values: '1x4'
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve2", target="proxmox-flash", iqn="iqn.2005-10.org.freenas.ctl:proxmox-flash", state="LOGGED_IN"}'
+        values: '1x15'
+      - series: 'pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve"}'
+        values: '0+60x15'
+      - series: 'pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve2"}'
+        values: '0+60x15'
+      # pve3 has truenas-flash enabled but no collector output.
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve/truenas-flash", instance="192.168.1.10:9221", node="pve", storage="truenas-flash", plugintype="truenasplugin", content="images"}'
+        values: '1x15'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve2/truenas-flash", instance="192.168.1.11:9221", node="pve2", storage="truenas-flash", plugintype="truenasplugin", content="images"}'
+        values: '1x15'
+      - series: 'pve_storage_info{job="proxmox", id="storage/pve3/truenas-flash", instance="192.168.1.11:9221", node="pve3", storage="truenas-flash", plugintype="truenasplugin", content="images"}'
+        values: '1x15'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: PveIscsiSessionDown
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: PveIscsiSessionDown
+        exp_alerts:
+          - exp_labels: {severity: critical, instance: pve, node: pve, storage: truenas-flash, target: proxmox-flash}
+            exp_annotations:
+              summary: "No iSCSI session to proxmox-flash on pve"
+              description: "pve has no LOGGED_IN iSCSI session to proxmox-flash. Guests with disks on truenas-flash there cannot do I/O. On the node: iscsiadm -m session -P 1, journalctl -u iscsid -k."
 
   - interval: 1m
     name: the first kernel I/O error after a quiet spell pages; connection errors warn; old counts do not
@@ -142,7 +180,7 @@ tests:
               description: "SCSI commands to proxmox-plugin timed out on pve2 in the last 15 minutes. Check NAS load (Platform / Storage vdev latency) and the storage link."
 
   - interval: 1m
-    name: an automatic boot login to the old target warns, the plugin's own does not
+    name: an automatic boot login to the old target warns, the plugin targets' own do not
     input_series:
       - series: 'pve_iscsi_node_startup_automatic{job="vm-node-exporter", instance="pve", target="proxmox-cluster", portal="10.10.12.2,3260,1"}'
         values: '1x15'
@@ -150,6 +188,8 @@ tests:
         values: '1x15'
       - series: 'pve_iscsi_node_startup_automatic{job="vm-node-exporter", instance="pve2", target="proxmox-cluster", portal="10.10.12.2,3260,1"}'
         values: '0x15'
+      - series: 'pve_iscsi_node_startup_automatic{job="vm-node-exporter", instance="pve", target="proxmox-flash", portal="10.10.12.2,3260,1"}'
+        values: '1x15'
     alert_rule_test:
       - eval_time: 12m
         alertname: PveIscsiUnexpectedBootLogin
@@ -190,7 +230,7 @@ tests:
           - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2, name: truenas-plugin-broker.service, state: active}
             exp_annotations:
               summary: "truenas-plugin-broker.service not active on pve2"
-              description: "truenas-plugin-broker.service is not active on pve2. For the broker: disk create, snapshot, resize and move on truenas-plugin fail there. For iscsid: a dropped connection is not recovered."
+              description: "truenas-plugin-broker.service is not active on pve2. For the broker: disk create, snapshot, resize and move on the TrueNAS plugin storages fail there. For iscsid: a dropped connection is not recovered."
 
   - interval: 1m
     name: dataset quota above 80% warns; a dataset with no quota cannot
@@ -263,3 +303,30 @@ tests:
       - eval_time: 45m
         alertname: HostStorageIoErrors
         exp_alerts: []
+
+  - interval: 1m
+    name: logged-in sessions with no readable node record warn; records present or no session do not
+    input_series:
+      - series: 'pve_iscsi_node_records{job="vm-node-exporter", instance="pve"}'
+        values: '0x45'
+      - series: 'pve_iscsi_node_records{job="vm-node-exporter", instance="pve2"}'
+        values: '2x45'
+      - series: 'pve_iscsi_node_records{job="vm-node-exporter", instance="pve3"}'
+        values: '0x45'
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve", target="proxmox-flash", iqn="iqn.2005-10.org.freenas.ctl:proxmox-flash", state="LOGGED_IN"}'
+        values: '1x45'
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve2", target="proxmox-flash", iqn="iqn.2005-10.org.freenas.ctl:proxmox-flash", state="LOGGED_IN"}'
+        values: '1x45'
+      - series: 'pve_iscsi_sessions{job="vm-node-exporter", instance="pve3", target="proxmox-flash", iqn="iqn.2005-10.org.freenas.ctl:proxmox-flash", state="LOGGED_IN"}'
+        values: '0x45'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: PveIscsiNodeRecordsUnreadable
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: PveIscsiNodeRecordsUnreadable
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve}
+            exp_annotations:
+              summary: "iSCSI node records unreadable on pve"
+              description: "pve has logged-in iSCSI sessions but pve-storage-metrics reads no node records, so PveIscsiUnexpectedBootLogin cannot see a stray automatic record there. Check where open-iscsi keeps its records (ls /var/lib/iscsi/nodes /etc/iscsi/nodes) against PSM_ISCSI_NODES."
