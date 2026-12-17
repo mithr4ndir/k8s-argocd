@@ -31,7 +31,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 1,
+      "version": 2,
       "annotations": {
         "list": []
       },
@@ -1044,7 +1044,7 @@ data:
           "id": 15,
           "type": "timeseries",
           "title": "Locks",
-          "description": "",
+          "description": "Idle intervals (no requests or I/O) are drawn as 0 so the line stays continuous: read 0 there as idle, not as fast or empty.",
           "gridPos": {
             "x": 8,
             "y": 14,
@@ -1062,7 +1062,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (mode) (pg_locks_count{instance=\"postgresql\",datname=~\"$database\"}) > 0",
+              "expr": "sum by (mode) (pg_locks_count{instance=\"postgresql\",datname=~\"$database\"})",
               "legendFormat": "{{mode}}",
               "instant": false,
               "range": true,

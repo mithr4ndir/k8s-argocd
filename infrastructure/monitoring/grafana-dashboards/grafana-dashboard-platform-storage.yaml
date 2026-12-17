@@ -700,10 +700,10 @@ data:
             "x": 12,
             "y": 6
           },
-          "description": "Total wait (queue plus disk, the same measure as the alert) per disk, labelled with its mirror and bay. A fixed bucket boundary, so it is not distorted by the coarse histogram like the p99. Disk-only wait never passes 100 ms here: the slowness is queueing in front of the disk.",
+          "description": "Total wait (queue plus disk, the same measure as the alert) per disk, labelled with its mirror and bay. A fixed bucket boundary, so it is not distorted by the coarse histogram like the p99. Disk-only wait never passes 100 ms here: the slowness is queueing in front of the disk. Idle intervals (no requests or I/O) are drawn as 0 so the line stays continuous: read 0 there as idle, not as fast or empty.",
           "targets": [
             {
-              "expr": "(1 - sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=\"tank\", le=\"0.1\", vdev!~\"mirror-.*|tank\"}[1h])) / sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_count{pool=\"tank\", vdev!~\"mirror-.*|tank\"}[1h]))) * on (vdev) group_left (bay, device, mirror) max by (vdev, bay, device, mirror) (label_replace(label_replace(zfs_vdev_state{pool=\"tank\"}, \"mirror\", \"$1\", \"vdev\", \"(.*)\"), \"vdev\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "((sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_count{pool=\"tank\", vdev!~\"mirror-.*|tank\"}[1h])) - sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=\"tank\", le=\"0.1\", vdev!~\"mirror-.*|tank\"}[1h]))) / clamp_min(sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_count{pool=\"tank\", vdev!~\"mirror-.*|tank\"}[1h])), 1e-9)) * on (vdev) group_left (bay, device, mirror) max by (vdev, bay, device, mirror) (label_replace(label_replace(zfs_vdev_state{pool=\"tank\"}, \"mirror\", \"$1\", \"vdev\", \"(.*)\"), \"vdev\", \"$1\", \"name\", \"(.*)\"))",
               "legendFormat": "{{mirror}} bay {{bay}} {{device}}",
               "range": true,
               "refId": "A",
@@ -1592,6 +1592,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage",
       "uid": "platform-storage",
-      "version": 3,
+      "version": 4,
       "weekStart": ""
     }

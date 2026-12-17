@@ -1514,7 +1514,7 @@ data:
           },
           "targets": [
             {
-              "expr": "1 - sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=~\"tank|flash\", vdev=~\"mirror-.*\", le=\"0.01\"}[15m])) / sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_count{pool=~\"tank|flash\", vdev=~\"mirror-.*\"}[15m]))",
+              "expr": "(sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_count{pool=~\"tank|flash\", vdev=~\"mirror-.*\"}[15m])) - sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=~\"tank|flash\", vdev=~\"mirror-.*\", le=\"0.01\"}[15m]))) / clamp_min(sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_count{pool=~\"tank|flash\", vdev=~\"mirror-.*\"}[15m])), 1e-9)",
               "legendFormat": "{{pool}} now",
               "refId": "A",
               "datasource": {
@@ -1524,7 +1524,7 @@ data:
               "range": true
             },
             {
-              "expr": "1 - sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=~\"tank|flash\", vdev=~\"mirror-.*\", le=\"0.01\"}[15m] offset $shift)) / sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_count{pool=~\"tank|flash\", vdev=~\"mirror-.*\"}[15m] offset $shift))",
+              "expr": "(sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_count{pool=~\"tank|flash\", vdev=~\"mirror-.*\"}[15m] offset $shift)) - sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=~\"tank|flash\", vdev=~\"mirror-.*\", le=\"0.01\"}[15m] offset $shift))) / clamp_min(sum by (pool) (rate(zfs_vdev_total_wait_write_seconds_count{pool=~\"tank|flash\", vdev=~\"mirror-.*\"}[15m] offset $shift)), 1e-9)",
               "legendFormat": "{{pool}} ${shift} ago",
               "refId": "B",
               "datasource": {
