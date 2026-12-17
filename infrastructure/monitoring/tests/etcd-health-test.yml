@@ -1,7 +1,6 @@
-# promtool unit tests for the etcd-health group. The size rules read the live
-# apiserver_storage_size_bytes shape. EtcdFrequentLeaderChanges reads etcd's own
+# promtool unit tests for the etcd-health group. All rules read etcd's own
 # metrics, scraped as job="kube-etcd" since #244; the label sets are copied from
-# the live members (etcd 3.6.6, 2026-12-13).
+# the live members (etcd 3.7.0, 2026-12-17). The quota is the 2 GiB default.
 rule_files:
   - rules.yml
 
@@ -9,15 +8,29 @@ evaluation_interval: 1m
 
 tests:
   - interval: 1m
-    name: the normal weekly peak is quiet, 160 MB warns, 210 MB is critical
+    name: today's 151 MiB and exactly half stay quiet, 55% warns, 85% is critical
     input_series:
-      # 121.655296 MB is the highest value seen in the two weeks to 2026-12-12.
-      - series: 'apiserver_storage_size_bytes{job="apiserver", instance="192.168.1.91:6443", storage_cluster_id="etcd-0"}'
-        values: '121655296x200'
-      - series: 'apiserver_storage_size_bytes{job="apiserver", instance="192.168.1.90:6443", storage_cluster_id="etcd-0"}'
-        values: '160000000x200'
-      - series: 'apiserver_storage_size_bytes{job="apiserver", instance="192.168.1.89:6443", storage_cluster_id="etcd-0"}'
-        values: '121655296x99 210000000x100'
+      - series: 'etcd_server_quota_backend_bytes{job="kube-etcd", instance="192.168.1.91:2381"}'
+        values: '2147483648x200'
+      - series: 'etcd_server_quota_backend_bytes{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '2147483648x200'
+      - series: 'etcd_server_quota_backend_bytes{job="kube-etcd", instance="192.168.1.89:2381"}'
+        values: '2147483648x200'
+      - series: 'etcd_server_quota_backend_bytes{job="kube-etcd", instance="192.168.1.92:2381"}'
+        values: '2147483648x200'
+      # 158646272 B = 151.3 MiB, the largest member on 2026-12-17 when the old
+      # 150 MB rule fired with 87.7 MiB in use.
+      - series: 'etcd_mvcc_db_total_size_in_bytes{job="kube-etcd", instance="192.168.1.91:2381"}'
+        values: '158646272x200'
+      # 55% of the quota.
+      - series: 'etcd_mvcc_db_total_size_in_bytes{job="kube-etcd", instance="192.168.1.90:2381"}'
+        values: '1181116006x200'
+      # 85% of the quota from minute 100.
+      - series: 'etcd_mvcc_db_total_size_in_bytes{job="kube-etcd", instance="192.168.1.89:2381"}'
+        values: '158646272x99 1825361101x100'
+      # Exactly half: the rule is strictly greater than.
+      - series: 'etcd_mvcc_db_total_size_in_bytes{job="kube-etcd", instance="192.168.1.92:2381"}'
+        values: '1073741824x200'
     promql_expr_test:
       - expr: count(ALERTS{alertname="EtcdDbSizeLarge", alertstate="firing"})
         eval_time: 50m
@@ -25,7 +38,7 @@ tests:
       - expr: count by (instance) (ALERTS{alertname="EtcdDbSizeLarge", alertstate="firing"})
         eval_time: 70m
         exp_samples:
-          - labels: '{instance="192.168.1.90:6443"}'
+          - labels: '{instance="192.168.1.90:2381"}'
             value: 1
       - expr: count(ALERTS{alertname="EtcdDbSizeCritical", alertstate="firing"})
         eval_time: 110m
@@ -36,12 +49,21 @@ tests:
         exp_alerts:
           - exp_labels:
               severity: critical
-              job: apiserver
-              instance: 192.168.1.89:6443
-              storage_cluster_id: etcd-0
+              job: kube-etcd
+              instance: 192.168.1.89:2381
             exp_annotations:
-              summary: "etcd db behind 192.168.1.89:6443 is 200.3MiB (critical)"
-              description: "The etcd database reported by apiserver 192.168.1.89:6443 has been larger than 200 MB for 15 minutes. In the 2026-04-18 incident the control plane became unstable at about 125 MB of undefragmented data. Compact and defrag now, one member at a time."
+              summary: "etcd member 192.168.1.89:2381 db is 85% of its quota (critical)"
+              description: "The etcd database file on member 192.168.1.89:2381 has been above 80% of its backend quota for 15 minutes. At 100% etcd raises the NOSPACE alarm and refuses every write, which stops the control plane. Compact and defrag now, one member at a time, and find what is growing (etcd_mvcc_db_total_size_in_use_in_bytes, apiserver_resource_objects)."
+      - eval_time: 70m
+        alertname: EtcdDbSizeLarge
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: kube-etcd
+              instance: 192.168.1.90:2381
+            exp_annotations:
+              summary: "etcd member 192.168.1.90:2381 db is 55% of its quota"
+              description: "The etcd database file on member 192.168.1.90:2381 has been above half of its backend quota for over 1 hour. Normal is under 10%: about 88 MiB of live data plus free pages against 2 GiB. Compare etcd_mvcc_db_total_size_in_use_in_bytes: if in-use is also high something is storing far more than usual (check the largest kinds, Trivy sbomreports were 65 MiB in December), otherwise check `systemctl status etcd-defrag.timer` on command-center1 and defrag one member at a time. See the 2026-04-18 RCA."
 
   # 5 minute steps, 300 samples: 25 hours.
   - interval: 5m
