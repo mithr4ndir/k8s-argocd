@@ -2314,9 +2314,13 @@ kube-prometheus-stack:
                 summary: "Bay LED service on {{ $labels.instance }} is not running"
                 description: "The front-panel bay LEDs on {{ $labels.instance }} are not being driven, so a faulted disk will NOT light its tray red, and the panel may be frozen in a healthy-looking state. Check `systemctl status bay-leds.service` and `journalctl -u bay-leds`; `ExecStartPre` needs `modprobe i2c-dev`."
     # The VM-disk path after the TrueNAS plugin swap (ansible-quasarlab
-    # docs/upgrades/truenas-plugin-swap.md): storage truenas-plugin
-    # (type truenasplugin) on dataset tank/proxmox_plugin, reached through the
-    # host's kernel open-iscsi to target proxmox-plugin. The old truenas-iscsi
+    # docs/upgrades/truenas-plugin-swap.md): TrueNAS plugin storages (type
+    # truenasplugin) reached through the host's kernel open-iscsi. Since the
+    # tank-split (2026-12-17) the VM disks are on truenas-flash
+    # (flash/proxmox_plugin, target proxmox-flash); truenas-plugin
+    # (tank/proxmox_plugin, target proxmox-plugin) still exists. A storage
+    # truenas-X is served by target proxmox-X: the session rule maps one to
+    # the other by name. The old truenas-iscsi
     # storage (QEMU userspace iSCSI, tank/proxmox_zfs_vms) was removed at gate 8
     # on 2026-12-15, and its migration alert with it.
     # Collectors: ansible-quasarlab roles/monitoring/pve_storage_metrics
@@ -2358,21 +2362,28 @@ kube-prometheus-stack:
               annotations:
                 summary: "PVE backup storage {{ $labels.storage }} inactive on {{ $labels.node }}"
                 description: "Backup storage {{ $labels.storage }} has not been active on {{ $labels.node }} for 30 minutes. vzdump jobs that target it will fail."
-            # The session is the only path from a node to its truenas-plugin
-            # disks. The collector always writes the expected target, so a lost
-            # session is a 0, not a missing series. Only where the storage is
-            # enabled for the node.
+            # The session is the only path from a node to the disks on a plugin
+            # storage. Fires for every plugin storage enabled on a node whose
+            # target has no LOGGED_IN session there: an explicit 0 line (the
+            # collector writes one for its expected targets) and a missing line
+            # alike. Only where the collector reports at all; without it,
+            # PveStorageMetricsMissing fires instead.
             - alert: PveIscsiSessionDown
               expr: |
-                (sum by (instance, target) (pve_iscsi_sessions{job="vm-node-exporter", target="proxmox-plugin", state="LOGGED_IN"}) == 0)
+                label_replace(
+                  label_replace(max by (node, storage) (pve_storage_info{job="proxmox", storage=~"truenas-(plugin|flash)"}),
+                    "instance", "$1", "node", "(.*)"),
+                  "target", "proxmox-$1", "storage", "truenas-(plugin|flash)")
+                unless on (instance, target)
+                (sum by (instance, target) (pve_iscsi_sessions{job="vm-node-exporter", state="LOGGED_IN"}) > 0)
                 and on (instance)
-                label_replace(max by (node) (pve_storage_info{job="proxmox", storage="truenas-plugin"}), "instance", "$1", "node", "(.*)")
+                pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter"}
               for: 2m
               labels:
                 severity: critical
               annotations:
                 summary: "No iSCSI session to {{ $labels.target }} on {{ $labels.instance }}"
-                description: "{{ $labels.instance }} has no LOGGED_IN iSCSI session to {{ $labels.target }}. Guests on truenas-plugin there cannot do I/O. On the node: iscsiadm -m session -P 1, journalctl -u iscsid -k."
+                description: "{{ $labels.instance }} has no LOGGED_IN iSCSI session to {{ $labels.target }}. Guests with disks on {{ $labels.storage }} there cannot do I/O. On the node: iscsiadm -m session -P 1, journalctl -u iscsid -k."
             # Kernel lines counted by host Vector. The series only exists once a
             # line matched and starts at 1, so increase() alone would miss the
             # first error after a quiet spell: the second branch catches a
@@ -2422,16 +2433,31 @@ kube-prometheus-stack:
             # A leftover automatic record for another target (the old
             # proxmox-cluster one, until gate 8 deleted it) would log the host
             # kernel into that target's LUNs, outside the LVM filter
-            # (ansible-quasarlab #336). Only the plugin's own target may be
-            # automatic.
+            # (ansible-quasarlab #336). Only the plugin targets (proxmox-flash,
+            # proxmox-plugin) may be automatic.
             - alert: PveIscsiUnexpectedBootLogin
-              expr: pve_iscsi_node_startup_automatic{job="vm-node-exporter", target!="proxmox-plugin"} == 1
+              expr: pve_iscsi_node_startup_automatic{job="vm-node-exporter", target!~"proxmox-(plugin|flash)"} == 1
               for: 10m
               labels:
                 severity: warning
               annotations:
                 summary: "{{ $labels.instance }} would log into {{ $labels.target }} at boot"
                 description: "The iSCSI node record for {{ $labels.target }} on {{ $labels.instance }} has node.startup = automatic. Do not reboot the host until it is manual: iscsiadm -m node -T <iqn> -o update -n node.startup -v manual (or let the hourly pve/common run fix it)."
+            # The boot-login rule above is only as good as the records the
+            # collector can read. open-iscsi moved them to /var/lib/iscsi/nodes
+            # on Debian 13 and the rule went silent unnoticed; a logged-in
+            # session with no readable record means the check is blind again.
+            - alert: PveIscsiNodeRecordsUnreadable
+              expr: |
+                pve_iscsi_node_records{job="vm-node-exporter"} == 0
+                and on (instance)
+                (sum by (instance) (pve_iscsi_sessions{job="vm-node-exporter", state="LOGGED_IN"}) > 0)
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "iSCSI node records unreadable on {{ $labels.instance }}"
+                description: "{{ $labels.instance }} has logged-in iSCSI sessions but pve-storage-metrics reads no node records, so PveIscsiUnexpectedBootLogin cannot see a stray automatic record there. Check where open-iscsi keeps its records (ls /var/lib/iscsi/nodes /etc/iscsi/nodes) against PSM_ISCSI_NODES."
             # The plugin runs without multipath (pve_truenas_plugin_use_multipath
             # false), so any map is unexpected and would put a device-mapper
             # layer under guest disks that nothing manages.
@@ -2450,13 +2476,13 @@ kube-prometheus-stack:
               expr: |
                 node_systemd_unit_state{job="vm-node-exporter", name=~"truenas-plugin-broker.service|iscsid.service", state="active"} == 0
                 and on (instance)
-                label_replace(max by (node) (pve_storage_info{job="proxmox", storage="truenas-plugin"}), "instance", "$1", "node", "(.*)")
+                label_replace(max by (node) (pve_storage_info{job="proxmox", storage=~"truenas-(plugin|flash)"}), "instance", "$1", "node", "(.*)")
               for: 5m
               labels:
                 severity: warning
               annotations:
                 summary: "{{ $labels.name }} not active on {{ $labels.instance }}"
-                description: "{{ $labels.name }} is not active on {{ $labels.instance }}. For the broker: disk create, snapshot, resize and move on truenas-plugin fail there. For iscsid: a dropped connection is not recovered."
+                description: "{{ $labels.name }} is not active on {{ $labels.instance }}. For the broker: disk create, snapshot, resize and move on the TrueNAS plugin storages fail there. For iscsid: a dropped connection is not recovered."
             - alert: ZfsDatasetQuotaHigh
               expr: zfs_dataset_used_bytes{job="vm-node-exporter"} / (zfs_dataset_quota_bytes{job="vm-node-exporter"} > 0) > 0.8
               for: 15m
