@@ -12,6 +12,7 @@ metadata:
     app.kubernetes.io/name: outings
     app.kubernetes.io/component: digest
 spec:
+  suspend: true
   schedule: "50 8 * * 0"
   timeZone: America/Los_Angeles
   # history.json must never have two writers.
