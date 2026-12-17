@@ -61,7 +61,7 @@ data:
           }
         ]
       },
-      "description": "Before and after the tank-split of 2026-12-17: VM disks moved from truenas-plugin (tank/proxmox_plugin, HDD mirrors with NVMe SLOG) to truenas-flash (flash/proxmox_plugin, NVMe mirror) between 03:52 and 05:25Z, k8s NFS from tank/k8s to flash/k8s between 03:02 and 04:02Z. Shaded regions mark both moves. Latency ratios draw intervals with no I/O as 0 (idle, not fast), so lines stay continuous. Use the shift variable to compare now with the same hour on an earlier day.",
+      "description": "Before and after the tank-split of 2026-12-17: VM disks moved from truenas-plugin (tank/proxmox_plugin, SATA SSD mirrors with NVMe SLOG) to truenas-flash (flash/proxmox_plugin, NVMe mirror) between 03:52 and 05:25Z, k8s NFS from tank/k8s to flash/k8s between 03:02 and 04:02Z. Shaded regions mark both moves. Latency ratios draw intervals with no I/O as 0 (idle, not fast), so lines stay continuous. Use the shift variable to compare now with the same hour on an earlier day.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -1942,6 +1942,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: tank-split before and after",
       "uid": "platform-storage-tank-split",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

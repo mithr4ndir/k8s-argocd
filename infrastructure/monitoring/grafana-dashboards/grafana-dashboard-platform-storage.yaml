@@ -329,7 +329,7 @@ data:
             "x": 10,
             "y": 1
           },
-          "description": "tank: the HDD mirrors (media, files, k8s history, the replica of the VM disks). flash: the NVMe mirror holding the VM disks (flash/proxmox_plugin) and the k8s NFS share (flash/k8s) since the tank-split, 2026-12-17.",
+          "description": "tank: the SATA SSD mirrors (media, files, k8s history, the replica of the VM disks). flash: the NVMe mirror holding the VM disks (flash/proxmox_plugin) and the k8s NFS share (flash/k8s) since the tank-split, 2026-12-17.",
           "targets": [
             {
               "expr": "max by (pool) (zfs_pool_capacity_ratio{instance=\"truenas\", pool=~\"tank|flash\"})",
@@ -1592,6 +1592,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage",
       "uid": "platform-storage",
-      "version": 4,
+      "version": 5,
       "weekStart": ""
     }
