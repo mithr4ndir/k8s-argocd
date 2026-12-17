@@ -814,31 +814,38 @@ kube-prometheus-stack:
       groups:
         - name: etcd-database
           rules:
-            # These read the size each apiserver reports for the etcd member it
-            # talks to. They predate the etcd scrape (#244) and keep working if
-            # it breaks, so they stay. On kubeadm that is the local member, so
-            # `instance` names the node.
+            # Size against the backend quota, read from etcd's own metrics
+            # (job="kube-etcd", one series per member). A lost scrape is caught
+            # by TargetDown and etcdMembersDown, so these need no fallback.
             #
-            # The file is a sawtooth: the weekly defrag (Sunday 04:00 UTC,
-            # ansible-quasarlab k8s_maintenance) takes it to about 48 MB and it
-            # climbs back to about 122 MB. The old 100 MB threshold would fire
-            # most of every week, so 150 MB means growth beyond that cycle.
+            # They used to be absolute (150 MB warning, 200 MB critical on
+            # apiserver_storage_size_bytes). Since the December upgrades the
+            # live data is about 88 MiB, so the file sits near 150 MiB of
+            # normal free-page slack within a day of the Sunday defrag
+            # (ansible-quasarlab k8s_maintenance, etcd-defrag.timer) and the
+            # warning fired most of the week while nothing was wrong. etcd
+            # refuses writes (NOSPACE alarm) only at the quota, 2 GiB here, so
+            # half of it warns early and 80% leaves room to compact and defrag.
             - alert: EtcdDbSizeLarge
-              expr: apiserver_storage_size_bytes{job="apiserver"} > 150e6
+              expr: |
+                etcd_mvcc_db_total_size_in_bytes{job="kube-etcd"}
+                  / etcd_server_quota_backend_bytes{job="kube-etcd"} > 0.5
               for: 1h
               labels:
                 severity: warning
               annotations:
-                summary: "etcd db behind {{ $labels.instance }} is {{ $value | humanize1024 }}B"
-                description: "The etcd database reported by apiserver {{ $labels.instance }} has been larger than 150 MB for over 1 hour. The weekly cycle normally peaks near 122 MB, so either the Sunday defrag stopped working or something is writing far more than usual. Check `systemctl status etcd-defrag.timer` on command-center1, then compact and defrag. See the 2026-04-18 RCA."
+                summary: "etcd member {{ $labels.instance }} db is {{ $value | humanizePercentage }} of its quota"
+                description: "The etcd database file on member {{ $labels.instance }} has been above half of its backend quota for over 1 hour. Normal is under 10%: about 88 MiB of live data plus free pages against 2 GiB. Compare etcd_mvcc_db_total_size_in_use_in_bytes: if in-use is also high something is storing far more than usual (check the largest kinds, Trivy sbomreports were 65 MiB in December), otherwise check `systemctl status etcd-defrag.timer` on command-center1 and defrag one member at a time. See the 2026-04-18 RCA."
             - alert: EtcdDbSizeCritical
-              expr: apiserver_storage_size_bytes{job="apiserver"} > 200e6
+              expr: |
+                etcd_mvcc_db_total_size_in_bytes{job="kube-etcd"}
+                  / etcd_server_quota_backend_bytes{job="kube-etcd"} > 0.8
               for: 15m
               labels:
                 severity: critical
               annotations:
-                summary: "etcd db behind {{ $labels.instance }} is {{ $value | humanize1024 }}B (critical)"
-                description: "The etcd database reported by apiserver {{ $labels.instance }} has been larger than 200 MB for 15 minutes. In the 2026-04-18 incident the control plane became unstable at about 125 MB of undefragmented data. Compact and defrag now, one member at a time."
+                summary: "etcd member {{ $labels.instance }} db is {{ $value | humanizePercentage }} of its quota (critical)"
+                description: "The etcd database file on member {{ $labels.instance }} has been above 80% of its backend quota for 15 minutes. At 100% etcd raises the NOSPACE alarm and refuses every write, which stops the control plane. Compact and defrag now, one member at a time, and find what is growing (etcd_mvcc_db_total_size_in_use_in_bytes, apiserver_resource_objects)."
             # The stock etcdHighNumberOfLeaderChanges needs 4 in 15 minutes.
             # What #244 found was 2 to 4 a day per member, with slow applies
             # and client timeouts, which that never catches. A restarted member
