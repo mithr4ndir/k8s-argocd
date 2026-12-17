@@ -31,7 +31,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 1,
+      "version": 2,
       "annotations": {
         "list": []
       },
@@ -670,7 +670,7 @@ data:
           "id": 11,
           "type": "timeseries",
           "title": "Request time",
-          "description": "",
+          "description": "Idle intervals (no requests or I/O) are drawn as 0 so the line stays continuous: read 0 there as idle, not as fast or empty.",
           "gridPos": {
             "x": 16,
             "y": 6,
@@ -688,7 +688,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "histogram_quantile(0.5, sum by (le) (rate(authentik_main_request_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval])))",
+              "expr": "((histogram_quantile(0.5, sum by (le) (rate(authentik_main_request_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval]))) >= 0) or (sum without (le) (sum by (le) (rate(authentik_main_request_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval]))) * 0))",
               "legendFormat": "median",
               "instant": false,
               "range": true,
@@ -700,7 +700,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "histogram_quantile(0.95, sum by (le) (rate(authentik_main_request_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval])))",
+              "expr": "((histogram_quantile(0.95, sum by (le) (rate(authentik_main_request_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval]))) >= 0) or (sum without (le) (sum by (le) (rate(authentik_main_request_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval]))) * 0))",
               "legendFormat": "95th percentile",
               "instant": false,
               "range": true,
@@ -812,7 +812,7 @@ data:
           "id": 13,
           "type": "timeseries",
           "title": "Slowest views, mean",
-          "description": "",
+          "description": "Idle intervals (no requests or I/O) are drawn as 0 so the line stays continuous: read 0 there as idle, not as fast or empty.",
           "gridPos": {
             "x": 12,
             "y": 14,
@@ -830,7 +830,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "topk(10, sum by (view) (rate(django_http_requests_latency_seconds_by_view_method_sum{job=\"authentik\"}[$__rate_interval])) / (sum by (view) (rate(django_http_requests_latency_seconds_by_view_method_count{job=\"authentik\"}[$__rate_interval])) > 0))",
+              "expr": "topk(10, sum by (view) (rate(django_http_requests_latency_seconds_by_view_method_sum{job=\"authentik\"}[$__rate_interval])) / clamp_min(sum by (view) (rate(django_http_requests_latency_seconds_by_view_method_count{job=\"authentik\"}[$__rate_interval])), 1e-9))",
               "legendFormat": "{{view}}",
               "instant": false,
               "range": true,
@@ -967,7 +967,7 @@ data:
           "id": 16,
           "type": "timeseries",
           "title": "Database query time, 95th percentile",
-          "description": "",
+          "description": "Idle intervals (no requests or I/O) are drawn as 0 so the line stays continuous: read 0 there as idle, not as fast or empty.",
           "gridPos": {
             "x": 8,
             "y": 23,
@@ -985,7 +985,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "histogram_quantile(0.95, sum by (le) (rate(django_db_query_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval])))",
+              "expr": "((histogram_quantile(0.95, sum by (le) (rate(django_db_query_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval]))) >= 0) or (sum without (le) (sum by (le) (rate(django_db_query_duration_seconds_bucket{job=\"authentik\"}[$__rate_interval]))) * 0))",
               "legendFormat": "queries",
               "instant": false,
               "range": true,

@@ -32,7 +32,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 1,
+      "version": 2,
       "annotations": {
         "list": []
       },
@@ -818,7 +818,7 @@ data:
           "id": 14,
           "type": "timeseries",
           "title": "Query time, 95th percentile",
-          "description": "",
+          "description": "Idle intervals (no requests or I/O) are drawn as 0 so the line stays continuous: read 0 there as idle, not as fast or empty.",
           "gridPos": {
             "x": 8,
             "y": 15,
@@ -836,7 +836,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "histogram_quantile(0.95, sum by (le,route) (rate(loki_request_duration_seconds_bucket{job=\"monitoring/loki\",route=~\"loki_api_v1_(query|query_range|push)\"}[$__rate_interval])))",
+              "expr": "((histogram_quantile(0.95, sum by (le,route) (rate(loki_request_duration_seconds_bucket{job=\"monitoring/loki\",route=~\"loki_api_v1_(query|query_range|push)\"}[$__rate_interval]))) >= 0) or (sum without (le) (sum by (le,route) (rate(loki_request_duration_seconds_bucket{job=\"monitoring/loki\",route=~\"loki_api_v1_(query|query_range|push)\"}[$__rate_interval]))) * 0))",
               "legendFormat": "{{route}}",
               "instant": false,
               "range": true,

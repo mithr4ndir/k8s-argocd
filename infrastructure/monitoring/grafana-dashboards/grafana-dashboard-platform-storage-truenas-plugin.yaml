@@ -29,7 +29,7 @@ data:
           }
         ]
       },
-      "description": "The VM-disk path: storage truenas-plugin on tank/proxmox_plugin over the hosts' kernel iSCSI (the TrueNAS plugin swap finished 2026-12-15, truenas-iscsi is gone). Collectors: pve_storage_metrics on the PVE hosts, host Vector, the NAS textfile exporter, the pve exporter.",
+      "description": "The VM-disk path: TrueNAS plugin storages over the hosts' kernel iSCSI. truenas-flash (flash/proxmox_plugin, NVMe mirror, target proxmox-flash) holds the VM disks since the tank-split on 2026-12-17; truenas-plugin (tank/proxmox_plugin, HDD mirrors, target proxmox-plugin) still exists on both nodes. Collectors: pve_storage_metrics on the PVE hosts, host Vector, the NAS textfile exporter, the pve exporter. Before/after comparison: Platform / Storage: tank-split before and after.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -77,7 +77,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "truenas-plugin active",
+          "title": "Plugin storages active",
           "id": 2,
           "datasource": {
             "type": "prometheus",
@@ -89,7 +89,7 @@ data:
             "x": 0,
             "y": 1
           },
-          "description": "PVE's own active flag for the storage on each node (pve_up from the pve exporter). Inactive on a node means guests there have lost their disks on it: PveStorageInactive pages after 5 minutes.",
+          "description": "PVE's own active flag for each plugin storage (truenas-flash and truenas-plugin) on each node (pve_up from the pve exporter). Inactive on a node means guests there have lost their disks on it: PveStorageInactive pages after 5 minutes.",
           "fieldConfig": {
             "defaults": {
               "thresholds": {
@@ -130,8 +130,8 @@ data:
           },
           "targets": [
             {
-              "expr": "max by (node, storage) (max by (id) (pve_up{job=\"proxmox\", id=~\"storage/.*\"}) * on (id) group_left (node, storage) max by (id, node, storage) (pve_storage_info{job=\"proxmox\", storage=~\"truenas-plugin\"}))",
-              "legendFormat": "{{node}}",
+              "expr": "max by (node, storage) (max by (id) (pve_up{job=\"proxmox\", id=~\"storage/.*\"}) * on (id) group_left (node, storage) max by (id, node, storage) (pve_storage_info{job=\"proxmox\", storage=~\"truenas-plugin|truenas-flash\"}))",
+              "legendFormat": "{{storage}} on {{node}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -160,7 +160,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "iSCSI session to proxmox-plugin",
+          "title": "iSCSI sessions",
           "id": 3,
           "datasource": {
             "type": "prometheus",
@@ -172,7 +172,7 @@ data:
             "x": 4,
             "y": 1
           },
-          "description": "LOGGED_IN kernel sessions per node, from the pve_storage_metrics collector. 0 on a node where the storage is enabled pages (PveIscsiSessionDown).",
+          "description": "LOGGED_IN kernel sessions per node and target (proxmox-flash for truenas-flash, proxmox-plugin for truenas-plugin), from the pve_storage_metrics collector. PveIscsiSessionDown watches proxmox-plugin only.",
           "fieldConfig": {
             "defaults": {
               "thresholds": {
@@ -208,8 +208,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (pve_iscsi_sessions{job=\"vm-node-exporter\", target=\"proxmox-plugin\", state=\"LOGGED_IN\"})",
-              "legendFormat": "{{instance}}",
+              "expr": "sum by (instance, target) (pve_iscsi_sessions{job=\"vm-node-exporter\", target=~\"proxmox-(plugin|flash)\", state=\"LOGGED_IN\"})",
+              "legendFormat": "{{instance}} {{target}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -536,7 +536,7 @@ data:
             "x": 6,
             "y": 5
           },
-          "description": "iSCSI node records other than proxmox-plugin set to node.startup = automatic. Must be 0 before any host reboot (#336): otherwise the host kernel logs into every old guest LUN at boot.",
+          "description": "iSCSI node records other than the plugin targets (proxmox-flash, proxmox-plugin) set to node.startup = automatic. Must be 0 before any host reboot (#336). Known gap 2026-12-17: open-iscsi now keeps its records in /var/lib/iscsi/nodes, and the collector still reads /etc/iscsi/nodes, so this tile reads 0 without checking anything until the collector is fixed.",
           "fieldConfig": {
             "defaults": {
               "thresholds": {
@@ -561,7 +561,7 @@ data:
           },
           "targets": [
             {
-              "expr": "count by (instance) (pve_iscsi_node_startup_automatic{job=\"vm-node-exporter\", target!=\"proxmox-plugin\"} == 1) or on (instance) 0 * group by (instance) (pve_storage_metrics_last_run_timestamp_seconds{job=\"vm-node-exporter\"})",
+              "expr": "count by (instance) (pve_iscsi_node_startup_automatic{job=\"vm-node-exporter\", target!~\"proxmox-(plugin|flash)\"} == 1) or on (instance) 0 * group by (instance) (pve_storage_metrics_last_run_timestamp_seconds{job=\"vm-node-exporter\"})",
               "legendFormat": "{{instance}}",
               "refId": "A",
               "datasource": {
@@ -603,7 +603,7 @@ data:
             "x": 12,
             "y": 5
           },
-          "description": "SCSI devices on each node's proxmox-plugin session: one per truenas-plugin disk of a guest that has run on that node since boot.",
+          "description": "SCSI devices per node and target: one per plugin disk of a guest that has run on that node since boot.",
           "fieldConfig": {
             "defaults": {
               "thresholds": {
@@ -624,8 +624,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (pve_iscsi_luns{job=\"vm-node-exporter\", target=\"proxmox-plugin\"})",
-              "legendFormat": "{{instance}}",
+              "expr": "sum by (instance, target) (pve_iscsi_luns{job=\"vm-node-exporter\", target=~\"proxmox-(plugin|flash)\"})",
+              "legendFormat": "{{instance}} {{target}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -722,7 +722,7 @@ data:
         },
         {
           "type": "row",
-          "title": "What runs on it",
+          "title": "What runs on them",
           "id": 11,
           "collapsed": false,
           "panels": [],
@@ -735,7 +735,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Guest disks on truenas-plugin per node",
+          "title": "Guest disks per storage and node",
           "id": 12,
           "datasource": {
             "type": "prometheus",
@@ -747,7 +747,7 @@ data:
             "x": 0,
             "y": 10
           },
-          "description": "In-use disk references (data, EFI, TPM, cloud-init) in the guest configs on each node that point at truenas-plugin (pve_guest_disks). Moves with live migrations and new guests.",
+          "description": "In-use disk references (data, EFI, TPM, cloud-init) in the guest configs on each node, per plugin storage (pve_guest_disks). The tank-split moved them from truenas-plugin to truenas-flash between 03:52 and 05:25Z on 2026-12-17.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -773,14 +773,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^pve$|^pve .*"
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#00a888"
+                      "fixedColor": "#338ced"
                     }
                   }
                 ]
@@ -788,14 +788,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^pve2.*"
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#9887ef"
+                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -804,8 +804,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (pve_guest_disks{job=\"vm-node-exporter\", storage=\"truenas-plugin\", kind!=\"unused\"})",
-              "legendFormat": "{{instance}}",
+              "expr": "sum by (storage, instance) (pve_guest_disks{job=\"vm-node-exporter\", storage=~\"truenas-plugin|truenas-flash\", kind!=\"unused\"})",
+              "legendFormat": "{{storage}} on {{instance}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -844,7 +844,7 @@ data:
             "x": 12,
             "y": 10
           },
-          "description": "truenas-plugin disk references now, both nodes. unused is a detached disk still holding a zvol: delete it or reattach it.",
+          "description": "Plugin storage disk references now, both nodes. unused is a detached disk still holding a zvol: delete it or reattach it.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -853,7 +853,7 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "#338ced",
+                    "color": "text",
                     "value": null
                   }
                 ]
@@ -862,12 +862,43 @@ data:
                 "mode": "thresholds"
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#338ced"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e76624"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "targets": [
             {
-              "expr": "sum by (kind) (pve_guest_disks{job=\"vm-node-exporter\", storage=\"truenas-plugin\"})",
-              "legendFormat": "{{kind}}",
+              "expr": "sum by (storage, kind) (pve_guest_disks{job=\"vm-node-exporter\", storage=~\"truenas-plugin|truenas-flash\"})",
+              "legendFormat": "{{storage}} {{kind}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -905,7 +936,7 @@ data:
             "x": 18,
             "y": 10
           },
-          "description": "Non-template guests with at least one in-use disk on truenas-plugin.",
+          "description": "Non-template guests with at least one in-use disk on each plugin storage.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -927,14 +958,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^pve$|^pve .*"
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#00a888"
+                      "fixedColor": "#338ced"
                     }
                   }
                 ]
@@ -942,14 +973,14 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^pve2.*"
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#9887ef"
+                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -958,8 +989,8 @@ data:
           },
           "targets": [
             {
-              "expr": "pve_guests_on_storage{job=\"vm-node-exporter\", storage=\"truenas-plugin\"}",
-              "legendFormat": "{{instance}}",
+              "expr": "pve_guests_on_storage{job=\"vm-node-exporter\", storage=~\"truenas-plugin|truenas-flash\"}",
+              "legendFormat": "{{storage}} on {{instance}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -998,7 +1029,7 @@ data:
         },
         {
           "type": "bargauge",
-          "title": "tank/proxmox_plugin used of quota",
+          "title": "Plugin datasets used of quota",
           "id": 16,
           "datasource": {
             "type": "prometheus",
@@ -1010,7 +1041,7 @@ data:
             "x": 0,
             "y": 20
           },
-          "description": "Used (zvols and their snapshots) over the dataset's 4 TiB quota, from the NAS textfile exporter. At 100% every zvol in it stops taking writes. ZfsDatasetQuotaHigh warns at 80%.",
+          "description": "Used (zvols and their snapshots) over each plugin dataset's quota, from the NAS textfile exporter. At 100% every zvol in it stops taking writes. ZfsDatasetQuotaHigh warns at 80%. flash/proxmox_plugin appears once it is added to truenas_dataset_metrics in ansible-quasarlab; until then PVE storage used per node (below) shows truenas-flash against its quota.",
           "fieldConfig": {
             "defaults": {
               "unit": "percentunit",
@@ -1041,7 +1072,7 @@ data:
           },
           "targets": [
             {
-              "expr": "zfs_dataset_used_bytes{job=\"vm-node-exporter\", dataset=\"tank/proxmox_plugin\"} / (zfs_dataset_quota_bytes{job=\"vm-node-exporter\", dataset=\"tank/proxmox_plugin\"} > 0)",
+              "expr": "zfs_dataset_used_bytes{job=\"vm-node-exporter\", dataset=~\"(tank|flash)/proxmox_plugin\"} / (zfs_dataset_quota_bytes{job=\"vm-node-exporter\", dataset=~\"(tank|flash)/proxmox_plugin\"} > 0)",
               "legendFormat": "{{dataset}}",
               "refId": "A",
               "datasource": {
@@ -1105,7 +1136,7 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*"
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
                 },
                 "properties": [
                   {
@@ -1113,6 +1144,21 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#338ced"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -1186,7 +1232,7 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*"
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
                 },
                 "properties": [
                   {
@@ -1194,6 +1240,21 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#338ced"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -1268,7 +1329,7 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*"
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
                 },
                 "properties": [
                   {
@@ -1276,6 +1337,21 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#338ced"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -1350,7 +1426,7 @@ data:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*"
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
                 },
                 "properties": [
                   {
@@ -1358,6 +1434,21 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#338ced"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e76624"
                     }
                   }
                 ]
@@ -1406,7 +1497,7 @@ data:
             "x": 16,
             "y": 29
           },
-          "description": "What PVE reports for truenas-plugin on each node (pve exporter). For truenas-plugin the size is the dataset quota.",
+          "description": "What PVE reports for each plugin storage on each node (pve exporter). For a plugin storage the size is its dataset quota (truenas-flash 2.5 TiB, truenas-plugin 4 TiB).",
           "fieldConfig": {
             "defaults": {
               "unit": "percentunit",
@@ -1433,12 +1524,43 @@ data:
               },
               "max": 1
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-plugin.*|.*tank/proxmox_plugin.*|.*proxmox-plugin.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#338ced"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^truenas-flash.*|.*flash/proxmox_plugin.*|.*proxmox-flash.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e76624"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "targets": [
             {
-              "expr": "max by (node, storage) (max by (id) (pve_disk_usage_bytes{job=\"proxmox\", id=~\"storage/.*\"}) / max by (id) (pve_disk_size_bytes{job=\"proxmox\", id=~\"storage/.*\"}) * on (id) group_left (node, storage) max by (id, node, storage) (pve_storage_info{job=\"proxmox\", storage=~\"truenas-plugin\"}))",
-              "legendFormat": "{{node}}",
+              "expr": "max by (node, storage) (max by (id) (pve_disk_usage_bytes{job=\"proxmox\", id=~\"storage/.*\"}) / max by (id) (pve_disk_size_bytes{job=\"proxmox\", id=~\"storage/.*\"}) * on (id) group_left (node, storage) max by (id, node, storage) (pve_storage_info{job=\"proxmox\", storage=~\"truenas-plugin|truenas-flash\"}))",
+              "legendFormat": "{{storage}} on {{node}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -1585,7 +1707,7 @@ data:
             "x": 8,
             "y": 38
           },
-          "description": "Kernel iSCSI sessions to proxmox-plugin per node and state. Anything other than one LOGGED_IN line per node is a path problem.",
+          "description": "Kernel iSCSI sessions per node, target and state. Anything other than one LOGGED_IN line per node and target is a path problem.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -1642,8 +1764,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance, state) (pve_iscsi_sessions{job=\"vm-node-exporter\", target=\"proxmox-plugin\"})",
-              "legendFormat": "{{instance}} {{state}}",
+              "expr": "sum by (instance, target, state) (pve_iscsi_sessions{job=\"vm-node-exporter\", target=~\"proxmox-(plugin|flash)\"})",
+              "legendFormat": "{{instance}} {{target}} {{state}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -1670,7 +1792,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "LUNs per node",
+          "title": "LUNs per node and target",
           "id": 25,
           "datasource": {
             "type": "prometheus",
@@ -1682,7 +1804,7 @@ data:
             "x": 16,
             "y": 38
           },
-          "description": "Attached proxmox-plugin LUNs per node. Rises with new guest disks and with live migrations onto the node.",
+          "description": "Attached LUNs per node and target. Rises with new guest disks and with live migrations onto the node.",
           "fieldConfig": {
             "defaults": {
               "unit": "none",
@@ -1739,8 +1861,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (pve_iscsi_luns{job=\"vm-node-exporter\", target=\"proxmox-plugin\"})",
-              "legendFormat": "{{instance}}",
+              "expr": "sum by (instance, target) (pve_iscsi_luns{job=\"vm-node-exporter\", target=~\"proxmox-(plugin|flash)\"})",
+              "legendFormat": "{{instance}} {{target}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -1836,8 +1958,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (pve_iscsi_scsi_io_errors{job=\"vm-node-exporter\", target=\"proxmox-plugin\"})",
-              "legendFormat": "{{instance}}",
+              "expr": "sum by (instance, target) (pve_iscsi_scsi_io_errors{job=\"vm-node-exporter\", target=~\"proxmox-(plugin|flash)\"})",
+              "legendFormat": "{{instance}} {{target}}",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -1864,7 +1986,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "VM disk writes on tank/proxmox_plugin, top 8",
+          "title": "VM disk writes on the plugin datasets, top 8",
           "id": 27,
           "datasource": {
             "type": "prometheus",
@@ -1876,7 +1998,7 @@ data:
             "x": 12,
             "y": 46
           },
-          "description": "Write rate per zvol on tank/proxmox_plugin, named by guest (NAS objset stats joined to pve_guest_info).",
+          "description": "Write rate per zvol on tank/proxmox_plugin and flash/proxmox_plugin, summed and named by guest (NAS objset stats joined to pve_guest_info).",
           "fieldConfig": {
             "defaults": {
               "unit": "Bps",
@@ -1901,7 +2023,7 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/proxmox_plugin/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"tank/proxmox_plugin/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})))",
+              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=~\"tank|flash\", dataset=~\"(tank|flash)/proxmox_plugin/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"(?:tank|flash)/proxmox_plugin/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})))",
               "legendFormat": "{{name}}",
               "refId": "A",
               "datasource": {
@@ -1929,7 +2051,7 @@ data:
         },
         {
           "type": "row",
-          "title": "How much runway is left",
+          "title": "How much runway is left (ceilings from the tank path test)",
           "id": 28,
           "collapsed": false,
           "gridPos": {
@@ -1954,7 +2076,7 @@ data:
             "x": 0,
             "y": 55
           },
-          "description": "The busiest minute of the last 24 hours on the plugin LUNs (2 minute rate, sampled each minute, the busier node), as a share of what the stress test reached. Throughput is compared with the sequential ceilings (1113 MiB/s read, 964 MiB/s write) and IOPS with the random 4k ceilings (55.9k read, 23.9k write); real traffic mixes block sizes, so the IOPS share is a rough guide. Read 1113 MiB/s is about 9.3 Gbit/s, close to the 10 Gbit/s storage link (vmbr1), so read throughput is effectively bounded by the network. Above 100% is possible: the 24h window can hold the stress test itself, and write throughput counts zero-fill from disk moves. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "description": "The busiest minute of the last 24 hours on the plugin LUNs (2 minute rate, sampled each minute, the busier node), as a share of what the stress test reached. Throughput is compared with the sequential ceilings (1113 MiB/s read, 964 MiB/s write) and IOPS with the random 4k ceilings (55.9k read, 23.9k write); real traffic mixes block sizes, so the IOPS share is a rough guide. Read 1113 MiB/s is about 9.3 Gbit/s, close to the 10 Gbit/s storage link (vmbr1), so read throughput is effectively bounded by the network. Above 100% is possible: the 24h window can hold the stress test itself, and write throughput counts zero-fill from disk moves. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did. The ceilings were measured on the tank path (truenas-plugin, 2026-12-15); the flash path has not been stress-tested and its ceiling is higher, so on flash this share overstates how close the path is to its limit.",
           "fieldConfig": {
             "defaults": {
               "unit": "percentunit",
@@ -1985,7 +2107,7 @@ data:
           },
           "targets": [
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / (1113 * 1024 * 1024)",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / (1113 * 1024 * 1024)",
               "legendFormat": "Read throughput (of 1113 MiB/s)",
               "refId": "A",
               "datasource": {
@@ -1996,7 +2118,7 @@ data:
               "range": false
             },
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / (964 * 1024 * 1024)",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / (964 * 1024 * 1024)",
               "legendFormat": "Write throughput (of 964 MiB/s)",
               "refId": "B",
               "datasource": {
@@ -2007,7 +2129,7 @@ data:
               "range": false
             },
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / 55900",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / 55900",
               "legendFormat": "Read IOPS (of 55.9k)",
               "refId": "C",
               "datasource": {
@@ -2018,7 +2140,7 @@ data:
               "range": false
             },
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})))[24h:1m])) / 23900",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / 23900",
               "legendFormat": "Write IOPS (of 23.9k)",
               "refId": "D",
               "datasource": {
@@ -2048,7 +2170,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Throughput on plugin LUNs per node",
+          "title": "Throughput on plugin LUNs (both targets) per node",
           "id": 30,
           "datasource": {
             "type": "prometheus",
@@ -2060,7 +2182,7 @@ data:
             "x": 0,
             "y": 60
           },
-          "description": "Bytes read (up) and written (down) per second through each host's iSCSI session to proxmox-plugin, summed over the plugin LUNs only (node_disk_* joined to node_disk_info whose by-path name ends in :proxmox-plugin-lun-N; the hosts' local SATA SSDs are left out). Dashed lines: the sequential fio ceilings, 1113 MiB/s read and 964 MiB/s write. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "description": "Bytes read (up) and written (down) per second through each host's iSCSI sessions to proxmox-flash and proxmox-plugin, summed over the plugin LUNs only (node_disk_* joined to node_disk_info whose by-path name ends in :proxmox-plugin-lun-N or :proxmox-flash-lun-N; the hosts' local SATA SSDs are left out). Dashed lines: the sequential fio ceilings, 1113 MiB/s read and 964 MiB/s write. Written bytes include zero-fill (SCSI WRITE SAME) from disk moves and fills, which the kernel counts as written but which crosses the network as a few bytes, so write throughput can read above what the 10 Gbit/s link carries (1782 MiB/s on one LUN on 2026-12-15 20:47). Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
           "fieldConfig": {
             "defaults": {
               "unit": "binBps",
@@ -2157,7 +2279,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} read",
               "refId": "A",
               "datasource": {
@@ -2167,7 +2289,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} write",
               "refId": "B",
               "datasource": {
@@ -2215,7 +2337,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "IOPS on plugin LUNs per node",
+          "title": "IOPS on plugin LUNs (both targets) per node",
           "id": 31,
           "datasource": {
             "type": "prometheus",
@@ -2324,7 +2446,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} read",
               "refId": "A",
               "datasource": {
@@ -2334,7 +2456,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} write",
               "refId": "B",
               "datasource": {
@@ -2382,7 +2504,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Average latency on plugin LUNs per node",
+          "title": "Average latency on plugin LUNs (both targets) per node",
           "id": 32,
           "datasource": {
             "type": "prometheus",
@@ -2394,7 +2516,7 @@ data:
             "x": 0,
             "y": 69
           },
-          "description": "Average time per completed read (up) and write (down) on each host's plugin LUNs: rate of node_disk_*_time_seconds_total over rate of completed requests. This is the host's view, including the network and the NAS. Dashed lines: the fio p99 at the random 4k ceilings, 5.93 ms read and 7.18 ms write (fsync p99 at queue depth 1 was 4.49 ms). The lines are p99 under full load and the series is an average, so an average near them means the path is saturated. Gaps mean no requests in that interval. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did.",
+          "description": "Average time per completed read (up) and write (down) on each host's plugin LUNs: rate of node_disk_*_time_seconds_total over rate of completed requests. This is the host's view, including the network and the NAS. Dashed lines: the fio p99 at the random 4k ceilings, 5.93 ms read and 7.18 ms write (fsync p99 at queue depth 1 was 4.49 ms). The lines are p99 under full load and the series is an average, so an average near them means the path is saturated. Gaps mean no requests in that interval. Ceilings: fio from one test VM on a plugin disk, on one host, 2026-12-15. They are a tested reference, not a hard limit: several VMs on both hosts can together reach more or less than one VM did. A node with no reads (or writes) on the plugin LUNs in an interval is drawn at 0 there (idle, not fast).",
           "fieldConfig": {
             "defaults": {
               "unit": "s",
@@ -2491,7 +2613,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})) / sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
               "legendFormat": "{{instance}} read",
               "refId": "A",
               "datasource": {
@@ -2501,7 +2623,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"})) / sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
               "legendFormat": "{{instance}} write",
               "refId": "B",
               "datasource": {
@@ -2549,7 +2671,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Busiest plugin LUNs, top 5 by throughput",
+          "title": "Busiest plugin LUNs (both targets), top 5 by throughput",
           "id": 33,
           "datasource": {
             "type": "prometheus",
@@ -2586,7 +2708,7 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(5, (label_replace((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"}), \"id\", \"qemu/$1\", \"vmid\", \"(.+)\") * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})) or on (instance, device) ((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"})) or on (instance, device) (sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-plugin-lun-[0-9]+\"}))))",
+              "expr": "topk(5, (label_replace((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"}), \"id\", \"qemu/$1\", \"vmid\", \"(.+)\") * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})) or on (instance, device) ((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"})) or on (instance, device) (sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))))",
               "legendFormat": "{{name}} {{volume}} {{device}} on {{instance}}",
               "refId": "A",
               "datasource": {
@@ -2648,6 +2770,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: TrueNAS plugin",
       "uid": "platform-storage-truenas-plugin",
-      "version": 3,
+      "version": 4,
       "weekStart": ""
     }
