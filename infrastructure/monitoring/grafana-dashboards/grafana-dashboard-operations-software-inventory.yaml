@@ -116,7 +116,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_os_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -182,7 +189,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28pretty_name%29%20%28node_os_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -248,7 +262,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28release%29%20%28node_uname_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -314,7 +335,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28version%29%20%28node_exporter_build_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -380,7 +408,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_reboot_required%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -446,7 +481,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22unattended_upgrades_pending_security%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -499,7 +541,14 @@ data:
             "defaults": {
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this pretty name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_os_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28pretty_name%29%20label_replace%28vector%281%29%2C%20%5C%22pretty_name%5C%22%2C%20%5C%22${__field.labels.pretty_name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -562,7 +611,14 @@ data:
             "defaults": {
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this release",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_uname_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28release%29%20label_replace%28vector%281%29%2C%20%5C%22release%5C%22%2C%20%5C%22${__field.labels.release}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -625,7 +681,14 @@ data:
             "defaults": {
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_exporter_build_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -758,7 +821,23 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_os_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__data.fields.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -1017,7 +1096,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28component%29%20%28label_replace%28count%20by%20%28version%29%20%28pve_version_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Proxmox%20VE%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kubernetes_build_info%7Bjob%3D%5C%22apiserver%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22git_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Kubernetes%20API%20server%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kubernetes_build_info%7Bjob%3D%5C%22kubelet%5C%22%2C%20metrics_path%3D%5C%22%2Fmetrics%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22git_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kubelet%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_node_info%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22container_runtime_version%5C%22%2C%20%5C%22containerd%3A%2F%2F%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22containerd%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-controller-manager%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-controller-manager%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-scheduler%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-scheduler%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-proxy%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-proxy%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fetcd%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22etcd%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28coredns_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22CoreDNS%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fcalico%2Fnode%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Calico%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fmetallb%2F%28controller%7Cspeaker%29%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22MetalLB%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28argocd_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Argo%20CD%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fexternal-secrets%2Fexternal-secrets%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22External%20Secrets%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Faquasec%2Ftrivy-operator%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22trivy-operator%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28falcosecurity_falco_version_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Falco%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1083,7 +1169,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28component%29%20%28label_replace%28count%20by%20%28version%29%20%28pve_version_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Proxmox%20VE%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kubernetes_build_info%7Bjob%3D%5C%22apiserver%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22git_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Kubernetes%20API%20server%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kubernetes_build_info%7Bjob%3D%5C%22kubelet%5C%22%2C%20metrics_path%3D%5C%22%2Fmetrics%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22git_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kubelet%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_node_info%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22container_runtime_version%5C%22%2C%20%5C%22containerd%3A%2F%2F%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22containerd%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-controller-manager%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-controller-manager%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-scheduler%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-scheduler%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-proxy%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-proxy%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fetcd%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22etcd%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28coredns_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22CoreDNS%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fcalico%2Fnode%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Calico%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fmetallb%2F%28controller%7Cspeaker%29%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22MetalLB%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28argocd_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Argo%20CD%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fexternal-secrets%2Fexternal-secrets%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22External%20Secrets%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Faquasec%2Ftrivy-operator%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22trivy-operator%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28falcosecurity_falco_version_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Falco%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%29%20%3E%201%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1149,7 +1242,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28git_version%29%20%28kubernetes_build_info%29%20or%20count%20by%20%28git_version%29%20%28label_replace%28kube_node_info%2C%20%5C%22git_version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22kubelet_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1211,7 +1311,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fetcd%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1273,7 +1380,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_version_info%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1335,7 +1449,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28argocd_info%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1386,7 +1507,15 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22label_replace%28count%20by%20%28version%29%20%28pve_version_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Proxmox%20VE%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kubernetes_build_info%7Bjob%3D%5C%22apiserver%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22git_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Kubernetes%20API%20server%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kubernetes_build_info%7Bjob%3D%5C%22kubelet%5C%22%2C%20metrics_path%3D%5C%22%2Fmetrics%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22git_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kubelet%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_node_info%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22container_runtime_version%5C%22%2C%20%5C%22containerd%3A%2F%2F%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22containerd%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-controller-manager%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-controller-manager%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-scheduler%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-scheduler%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-proxy%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-proxy%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fetcd%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22etcd%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28coredns_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22CoreDNS%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fcalico%2Fnode%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Calico%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fmetallb%2F%28controller%7Cspeaker%29%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22MetalLB%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28argocd_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Argo%20CD%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fexternal-secrets%2Fexternal-secrets%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22External%20Secrets%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Faquasec%2Ftrivy-operator%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22trivy-operator%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28falcosecurity_falco_version_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Falco%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": []
           },
           "options": {
@@ -1488,7 +1617,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28component%29%20%28label_replace%28count%20by%20%28version%29%20%28prometheus_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Prometheus%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28alertmanager_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Alertmanager%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28prometheus_operator_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Prometheus%20Operator%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28grafana_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Grafana%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28loki_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Loki%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Ftimberio%2Fvector%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Vector%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-state-metrics%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-state-metrics%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28postgres_exporter_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22postgres_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28pg_static%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22short_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22PostgreSQL%20%28Grafana%20DB%29%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28node_exporter_build_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%2C%20%5C%22component%5C%22%2C%20%5C%22node_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fsnmp-exporter%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22snmp_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1554,7 +1690,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28component%29%20%28label_replace%28count%20by%20%28version%29%20%28prometheus_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Prometheus%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28alertmanager_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Alertmanager%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28prometheus_operator_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Prometheus%20Operator%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28grafana_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Grafana%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28loki_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Loki%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Ftimberio%2Fvector%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Vector%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-state-metrics%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-state-metrics%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28postgres_exporter_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22postgres_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28pg_static%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22short_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22PostgreSQL%20%28Grafana%20DB%29%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28node_exporter_build_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%2C%20%5C%22component%5C%22%2C%20%5C%22node_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fsnmp-exporter%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22snmp_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%29%20%3E%201%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1616,7 +1759,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28plugin_id%29%20%28grafana_plugin_build_info%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1678,7 +1828,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28prometheus_build_info%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1740,7 +1897,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28grafana_build_info%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1802,7 +1966,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28loki_build_info%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1853,7 +2024,15 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22label_replace%28count%20by%20%28version%29%20%28prometheus_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Prometheus%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28alertmanager_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Alertmanager%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28prometheus_operator_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Prometheus%20Operator%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28grafana_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Grafana%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28loki_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22Loki%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Ftimberio%2Fvector%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22Vector%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fkube-state-metrics%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22kube-state-metrics%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28postgres_exporter_build_info%29%2C%20%5C%22component%5C%22%2C%20%5C%22postgres_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28pg_static%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22short_version%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22PostgreSQL%20%28Grafana%20DB%29%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28node_exporter_build_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%2C%20%5C%22component%5C%22%2C%20%5C%22node_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%20or%20label_replace%28count%20by%20%28version%29%20%28label_replace%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%2Fsnmp-exporter%3A.%2A%5C%22%7D%2C%20%5C%22version%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%5B%5E%40%5D%2A%3A%28%5B%5E%3A%2F%40%5D%2B%29%28%40.%2A%29%3F%5C%22%29%29%2C%20%5C%22component%5C%22%2C%20%5C%22snmp_exporter%5C%22%2C%20%5C%22__name__%5C%22%2C%20%5C%22.%2A%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": []
           },
           "options": {
@@ -1931,7 +2110,15 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "Every series behind this plugin id",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28grafana_plugin_build_info%29%20and%20on%20%28plugin_id%29%20label_replace%28vector%281%29%2C%20%5C%22plugin_id%5C%22%2C%20%5C%22${__data.fields.plugin_id}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": []
           },
           "options": {
@@ -2034,7 +2221,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_pod_container_info%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2096,7 +2290,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28repository%2C%20tag%29%20%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28kube_pod_container_info%2C%20%5C%22registry%5C%22%2C%20%5C%22docker.io%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22.%2B%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%2F%5D%2A%5B.%3A%5D%5B%5E%2F%5D%2A%29%2F.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3A%5B%5E%3A%2F%40%5D%2B%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22%242%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3F%3A%3A%28%5B%5E%3A%2F%40%5D%2B%29%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22sha256%3A%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A%28.%7B12%7D%29.%2A%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2162,7 +2363,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28repository%29%20%28count%20by%20%28repository%2C%20tag%29%20%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28kube_pod_container_info%2C%20%5C%22registry%5C%22%2C%20%5C%22docker.io%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22.%2B%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%2F%5D%2A%5B.%3A%5D%5B%5E%2F%5D%2A%29%2F.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3A%5B%5E%3A%2F%40%5D%2B%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22%242%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3F%3A%3A%28%5B%5E%3A%2F%40%5D%2B%29%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22sha256%3A%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A%28.%7B12%7D%29.%2A%5C%22%29%29%29%20%3E%201%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2228,7 +2436,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28image%29%20%28kube_pod_container_info%7Bimage%3D~%5C%22.%2A%3Alatest%28%40.%2A%29%3F%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2290,7 +2505,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28registry%29%20%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28kube_pod_container_info%2C%20%5C%22registry%5C%22%2C%20%5C%22docker.io%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22.%2B%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%2F%5D%2A%5B.%3A%5D%5B%5E%2F%5D%2A%29%2F.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3A%5B%5E%3A%2F%40%5D%2B%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22%242%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3F%3A%3A%28%5B%5E%3A%2F%40%5D%2B%29%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22sha256%3A%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A%28.%7B12%7D%29.%2A%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2352,7 +2574,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28namespace%29%20%28kube_pod_container_info%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2405,7 +2634,14 @@ data:
             "defaults": {
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every series behind this registry",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28kube_pod_container_info%2C%20%5C%22registry%5C%22%2C%20%5C%22docker.io%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22.%2B%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%2F%5D%2A%5B.%3A%5D%5B%5E%2F%5D%2A%29%2F.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3A%5B%5E%3A%2F%40%5D%2B%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22%242%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3F%3A%3A%28%5B%5E%3A%2F%40%5D%2B%29%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22sha256%3A%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A%28.%7B12%7D%29.%2A%5C%22%29%29%20and%20on%20%28registry%29%20label_replace%28vector%281%29%2C%20%5C%22registry%5C%22%2C%20%5C%22${__field.labels.registry}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2466,7 +2702,23 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "Pods in this namespace",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${__data.fields.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__data.fields.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28label_replace%28kube_pod_container_info%2C%20%5C%22registry%5C%22%2C%20%5C%22docker.io%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22.%2B%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%2F%5D%2A%5B.%3A%5D%5B%5E%2F%5D%2A%29%2F.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3A%5B%5E%3A%2F%40%5D%2B%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22%242%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22%28%5B%5E%40%5D%2A%3F%29%28%3F%3A%3A%28%5B%5E%3A%2F%40%5D%2B%29%29%3F%28%40.%2A%29%3F%5C%22%29%2C%20%5C%22registry%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22repository%5C%22%2C%20%5C%22%28digest%20only%29%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A.%2A%5C%22%29%2C%20%5C%22tag%5C%22%2C%20%5C%22sha256%3A%241%5C%22%2C%20%5C%22image%5C%22%2C%20%5C%22sha256%3A%28.%7B12%7D%29.%2A%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -2583,7 +2835,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28host%29%20%28%28label_replace%28lab_software_version%7Bhost%3D%5C%22%5C%22%2C%20software%21%3D%5C%22%5C%22%7D%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20or%20lab_software_version%7Bhost%21%3D%5C%22%5C%22%2C%20software%21%3D%5C%22%5C%22%7D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2645,7 +2904,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28software%29%20%28%28label_replace%28lab_software_version%7Bhost%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20or%20lab_software_version%7Bhost%21%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2711,7 +2977,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28software%29%20%28count%20by%20%28software%2C%20version%29%20%28%28label_replace%28lab_software_version%7Bhost%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20or%20lab_software_version%7Bhost%21%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%29%29%29%20%3E%201%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2773,7 +3046,14 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28image%29%20%28%28label_replace%28lab_software_version%7Bhost%3D%5C%22%5C%22%2C%20image%21%3D%5C%22%5C%22%7D%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20or%20lab_software_version%7Bhost%21%3D%5C%22%5C%22%2C%20image%21%3D%5C%22%5C%22%7D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2824,7 +3104,23 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.host}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.host}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this host",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28%28label_replace%28lab_software_version%7Bhost%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20or%20lab_software_version%7Bhost%21%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%29%29%20and%20on%20%28host%29%20label_replace%28vector%281%29%2C%20%5C%22host%5C%22%2C%20%5C%22${__data.fields.host}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": []
           },
           "options": {
@@ -2903,7 +3199,15 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28label_replace%28lab_software_version%7Bhost%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20or%20lab_software_version%7Bhost%21%3D%5C%22%5C%22%2C%20image%3D%5C%22%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": []
           },
           "options": {
@@ -2981,7 +3285,23 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.host}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.host}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this host",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28%28label_replace%28lab_software_version%7Bhost%3D%5C%22%5C%22%2C%20image%21%3D%5C%22%5C%22%7D%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20or%20lab_software_version%7Bhost%21%3D%5C%22%5C%22%2C%20image%21%3D%5C%22%5C%22%7D%29%29%20and%20on%20%28host%29%20label_replace%28vector%281%29%2C%20%5C%22host%5C%22%2C%20%5C%22${__data.fields.host}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": []
           },
           "options": {
@@ -3064,6 +3384,6 @@ data:
       "timezone": "browser",
       "title": "Operations / Software inventory",
       "uid": "operations-software-inventory",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

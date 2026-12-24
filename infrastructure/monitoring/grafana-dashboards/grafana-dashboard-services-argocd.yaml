@@ -31,7 +31,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 2,
+      "version": 3,
       "annotations": {
         "list": []
       },
@@ -147,7 +147,23 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22argocd_app_info%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -215,7 +231,23 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22argocd_app_info%7Bjob%3D%5C%22argocd-metrics%5C%22%2Csync_status%21%3D%5C%22Synced%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -283,7 +315,23 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22argocd_app_info%7Bjob%3D%5C%22argocd-metrics%5C%22%2Chealth_status%21%3D%5C%22Healthy%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -352,7 +400,23 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28argocd_app_sync_total%7Bjob%3D%5C%22argocd-metrics%5C%22%2Cphase%3D~%5C%22Error%7CFailed%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -434,6 +498,22 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22argocd_cluster_connection_status%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -503,7 +583,23 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28argocd_git_lsremote_fail_total%7Bjob%3D%5C%22argocd-repo-server%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -569,7 +665,28 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Open this application in ArgoCD",
+                  "url": "https://192.168.1.225/applications/argocd/${__data.fields.name}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28argocd_app_info%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%29%20and%20on%20%28name%29%20label_replace%28vector%281%29%2C%20%5C%22name%5C%22%2C%20%5C%22${__data.fields.name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -742,7 +859,28 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open this application in ArgoCD",
+                  "url": "https://192.168.1.225/applications/argocd/${__field.labels.name}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28increase%28argocd_app_sync_total%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28name%29%20label_replace%28vector%281%29%2C%20%5C%22name%5C%22%2C%20%5C%22${__field.labels.name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -807,7 +945,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28%28histogram_quantile%280.95%2C%20sum%20by%20%28le%29%20%28rate%28argocd_app_reconcile_bucket%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%3E%3D%200%29%20or%20%28sum%20without%20%28le%29%20%28sum%20by%20%28le%29%20%28rate%28argocd_app_reconcile_bucket%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%2A%200%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -873,7 +1027,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28workqueue_depth%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%29%20and%20on%20%28name%29%20label_replace%28vector%281%29%2C%20%5C%22name%5C%22%2C%20%5C%22${__field.labels.name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -938,7 +1108,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this request type",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28argocd_git_request_total%7Bjob%3D%5C%22argocd-repo-server%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28request_type%29%20label_replace%28vector%281%29%2C%20%5C%22request_type%5C%22%2C%20%5C%22${__field.labels.request_type}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1004,7 +1190,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "no git requests"
+              "noValue": "no git requests",
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28request_type%29%20%28rate%28argocd_git_request_duration_seconds_sum%7Bjob%3D%5C%22argocd-repo-server%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2F%20clamp_min%28sum%20by%20%28request_type%29%20%28rate%28argocd_git_request_duration_seconds_count%7Bjob%3D%5C%22argocd-repo-server%5C%22%7D%5B%24__rate_interval%5D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1069,7 +1271,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this response code",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28argocd_app_k8s_request_total%7Bjob%3D%5C%22argocd-metrics%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28response_code%29%20label_replace%28vector%281%29%2C%20%5C%22response_code%5C%22%2C%20%5C%22${__field.labels.response_code}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1148,7 +1366,27 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 3
+              "decimals": 3,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=argocd&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_cpu_usage_seconds_total%7Bnamespace%3D%5C%22argocd%5C%22%2Cpod%3D~%5C%22argocd-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1213,7 +1451,27 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=argocd&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28container_memory_working_set_bytes%7Bnamespace%3D%5C%22argocd%5C%22%2Cpod%3D~%5C%22argocd-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1289,7 +1547,27 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=argocd&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_network_receive_bytes_total%7Bnamespace%3D%5C%22argocd%5C%22%2Cpod%3D~%5C%22argocd-.%2A%5C%22%2Cinterface%3D%5C%22eth0%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1367,7 +1645,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "no error lines"
+              "noValue": "no error lines",
+              "links": [
+                {
+                  "title": "Open ArgoCD",
+                  "url": "https://192.168.1.225/applications",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs: argocd",
+                  "url": "/d/k8s-log-explorer?var-namespace=argocd&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22argocd%5C%22%7D%20%7C~%20%5C%22level%3D%28error%7Cfatal%29%7C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%22level%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%22%3A%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%22%28error%7Cfatal%29%5C%22%20%7C%20app%3D%5C%22${__field.labels.app}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1426,7 +1720,14 @@ data:
             "enableLogDetails": true,
             "dedupStrategy": "none",
             "sortOrder": "Descending"
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22argocd%5C%22%7D%20%7C~%20%5C%22level%3D%28error%7Cfatal%29%7C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%22level%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%22%3A%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%5C%22%28error%7Cfatal%29%5C%22%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B%20trunc%20600%20.message%20%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         }
       ]
     }

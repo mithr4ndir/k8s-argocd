@@ -31,7 +31,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 1,
+      "version": 2,
       "annotations": {
         "list": []
       },
@@ -165,6 +165,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_active_streams%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -238,7 +253,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%28node_textfile_mtime_seconds%7Binstance%3D%5C%22jellyfin%5C%22%2Cfile%3D~%5C%22.%2A%2Fjellyfin_metrics.prom%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -310,7 +340,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "noValue": "0"
+              "noValue": "0",
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22jellyfin%5C%22%2C%20app%3D%5C%22jellyfin%5C%22%7D%20%7C%3D%20%5C%22Startup%20complete%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -382,7 +427,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "noValue": "0"
+              "noValue": "0",
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22jellyfin%5C%22%2C%20app%3D%5C%22jellyfin%5C%22%7D%20%7C~%20%5C%22%5C%5C%5C%5C%5B%28ERR%7CFTL%29%5C%5C%5C%5C%5D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -454,7 +514,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "noValue": "0"
+              "noValue": "0",
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22jellyfin%5C%22%2C%20app%3D%5C%22jellyfin%5C%22%7D%20%7C%3D%20%5C%22Invalid%20username%20or%20password%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -536,6 +611,25 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%7Bjob%3D%5C%22vm-node-exporter%5C%22%2Cinstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -613,7 +707,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_active_streams%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -677,7 +790,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_direct_play_streams%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -741,7 +873,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_transcode_streams%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -805,7 +956,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_transcode_bitrate_bps%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -869,7 +1039,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max_over_time%28jellyfin_active_streams%7Binstance%3D%5C%22jellyfin%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -933,7 +1122,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "noValue": "0"
+              "noValue": "0",
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22jellyfin%5C%22%2C%20app%3D%5C%22jellyfin%5C%22%7D%20%7C%3D%20%5C%22Playback%20stopped%20reported%20by%20app%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1014,7 +1218,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_direct_play_streams%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1079,7 +1302,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_transcode_bitrate_bps%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1153,7 +1395,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_library_movies_total%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1217,7 +1478,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_library_series_total%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1281,7 +1561,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_library_episodes_total%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1373,7 +1672,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22jellyfin_library_movies_total%7Binstance%3D%5C%22jellyfin%5C%22%7D%20-%20jellyfin_library_movies_total%7Binstance%3D%5C%22jellyfin%5C%22%7D%20offset%201d%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1464,7 +1782,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%221%20-%20avg%28rate%28node_cpu_seconds_total%7Binstance%3D%5C%22jellyfin%5C%22%2Cmode%3D%5C%22idle%5C%22%7D%5B%24__rate_interval%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1541,7 +1874,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_memory_MemTotal_bytes%7Binstance%3D%5C%22jellyfin%5C%22%7D%20-%20node_memory_MemAvailable_bytes%7Binstance%3D%5C%22jellyfin%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1617,7 +1969,22 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_network_receive_bytes_total%7Binstance%3D%5C%22jellyfin%5C%22%2Cdevice%21~%5C%22lo%7Cveth.%2A%7Cdocker.%2A%7Cbr-.%2A%5C%22%7D%5B%24__rate_interval%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1683,7 +2050,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this mountpoint",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%281%20-%20node_filesystem_avail_bytes%7Binstance%3D%5C%22jellyfin%5C%22%2Cfstype%21~%5C%22tmpfs%7Coverlay%7Csquashfs%7Cramfs%7Cvfat%7Cdevtmpfs%5C%22%7D%20%2F%20node_filesystem_size_bytes%7Binstance%3D%5C%22jellyfin%5C%22%7D%29%20and%20on%20%28mountpoint%29%20label_replace%28vector%281%29%2C%20%5C%22mountpoint%5C%22%2C%20%5C%22${__field.labels.mountpoint}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1760,7 +2142,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Jellyfin log",
+                  "url": "/d/vm-log-explorer?var-host=jellyfin&var-app=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "Host: jellyfin",
+                  "url": "/d/node-exporter-full?var-instance=jellyfin&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22jellyfin%5C%22%2C%20app%3D%5C%22jellyfin%5C%22%7D%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22%5C%5C%5C%5C%5B%28%3FP%3Clevel%3EINF%7CWRN%7CERR%7CFTL%29%5C%5C%5C%5C%5D%5C%22%20%7C%20level%20%21%3D%20%5C%22%5C%22%20%7C%20level%3D%5C%22${__field.labels.level}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1880,7 +2277,14 @@ data:
             "enableLogDetails": true,
             "dedupStrategy": "none",
             "sortOrder": "Descending"
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22jellyfin%5C%22%2C%20app%3D%5C%22jellyfin%5C%22%7D%20%7C~%20%5C%22%5C%5C%5C%5C%5B%28WRN%7CERR%7CFTL%29%5C%5C%5C%5C%5D%5C%22%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B%20trunc%20600%20.message%20%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "id": 30,
@@ -1924,7 +2328,14 @@ data:
             "enableLogDetails": true,
             "dedupStrategy": "none",
             "sortOrder": "Descending"
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22jellyfin%5C%22%2C%20app%3D%5C%22jellyfin%5C%22%7D%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B%20trunc%20600%20.message%20%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         }
       ]
     }

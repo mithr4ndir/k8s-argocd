@@ -112,7 +112,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28id%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -174,7 +185,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28id%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%7D%29%20and%20on%20%28id%29%20%28max%20by%20%28id%29%20%28pve_up%7Bid%3D~%5C%22qemu%2F.%2A%7Clxc%2F.%2A%5C%22%7D%29%20%3D%3D%201%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -236,7 +258,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28id%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20template%3D%5C%221%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -302,7 +335,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28id%29%20%28pve_guest_config_pending%7Bnode%3D~%5C%22${node:pipe}%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -368,7 +412,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28cpu_type%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20type%3D%5C%22qemu%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -430,7 +485,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28id%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20type%3D%5C%22qemu%5C%22%2C%20cpu_type%3D%5C%22x86-64-v3%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -496,7 +562,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28id%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20type%3D%5C%22qemu%5C%22%2C%20cpu_type%21%3D%5C%22x86-64-v3%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -567,7 +644,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "unit": "s"
+              "unit": "s",
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%20by%20%28instance%29%20%28pve_guest_config_last_run_timestamp_seconds%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22${node:pipe}%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -632,7 +728,18 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this cpu type",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28max%20by%20%28id%2C%20cpu_type%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20type%3D%5C%22qemu%5C%22%7D%29%29%20and%20on%20%28cpu_type%29%20label_replace%28vector%281%29%2C%20%5C%22cpu_type%5C%22%2C%20%5C%22${__field.labels.cpu_type}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -714,7 +821,26 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this node",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28max%20by%20%28id%2C%20node%29%20%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20template%3D%5C%220%5C%22%7D%29%29%20and%20on%20%28node%29%20label_replace%28vector%281%29%2C%20%5C%22node%5C%22%2C%20%5C%22${__field.labels.node}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -780,7 +906,18 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this storage",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28max%20by%20%28id%2C%20disk%2C%20storage%29%20%28pve_guest_config_disks%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20storage%21%3D%5C%22%5C%22%7D%29%29%20and%20on%20%28storage%29%20label_replace%28vector%281%29%2C%20%5C%22storage%5C%22%2C%20%5C%22${__field.labels.storage}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -914,7 +1051,26 @@ data:
                 },
                 "filterable": true,
                 "inspect": false
-              }
+              },
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this vmid",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%7D%29%20and%20on%20%28vmid%29%20label_replace%28vector%281%29%2C%20%5C%22vmid%5C%22%2C%20%5C%22${__data.fields.vmid}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1482,7 +1638,26 @@ data:
                 },
                 "filterable": true,
                 "inspect": false
-              }
+              },
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this vmid",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_guest_config_disks%7Bnode%3D~%5C%22${node:pipe}%5C%22%7D%29%20and%20on%20%28vmid%29%20label_replace%28vector%281%29%2C%20%5C%22vmid%5C%22%2C%20%5C%22${__data.fields.vmid}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1699,7 +1874,18 @@ data:
                 },
                 "filterable": true,
                 "inspect": false
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this vmid",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_guest_config_info%7Bnode%3D~%5C%22${node:pipe}%5C%22%2C%20type%3D%5C%22qemu%5C%22%2C%20cpu_type%21%3D%5C%22x86-64-v3%5C%22%7D%29%20and%20on%20%28vmid%29%20label_replace%28vector%281%29%2C%20%5C%22vmid%5C%22%2C%20%5C%22${__data.fields.vmid}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1915,7 +2101,18 @@ data:
                 },
                 "filterable": true,
                 "inspect": false
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this vmid",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_guest_config_pending%7Bnode%3D~%5C%22${node:pipe}%5C%22%7D%29%20and%20on%20%28vmid%29%20label_replace%28vector%281%29%2C%20%5C%22vmid%5C%22%2C%20%5C%22${__data.fields.vmid}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -2079,6 +2276,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Proxmox guest configuration",
       "uid": "platform-proxmox-guest-config",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

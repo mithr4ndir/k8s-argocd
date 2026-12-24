@@ -34,7 +34,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 1,
+      "version": 2,
       "annotations": {
         "list": []
       },
@@ -168,6 +168,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Sonarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: sonarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sonarr_system_status%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -249,6 +264,21 @@ data:
                       "color": "green"
                     }
                   }
+                }
+              ],
+              "links": [
+                {
+                  "title": "Radarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=radarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: radarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=radarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22radarr_system_status%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
                 }
               ]
             },
@@ -332,6 +362,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Prowlarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: prowlarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22prowlarr_system_status%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -414,6 +459,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Bazarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=bazarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: bazarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=bazarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22bazarr_system_status%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -481,7 +541,18 @@ data:
                   }
                 ]
               },
-              "noValue": "no problems reported"
+              "noValue": "no problems reported",
+              "links": [
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28app%2Csource%2Ctype%2Cmessage%29%20%28%7B__name__%3D~%5C%22%28sonarr%7Cradarr%7Cprowlarr%29_system_health_issues%5C%22%7D%29%20or%20label_replace%28label_replace%28max%20by%20%28app%2Cobject%2Cissue%29%20%28bazarr_system_health_issues%29%2C%20%5C%22source%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22object%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%2C%20%5C%22message%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22issue%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -609,7 +680,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Sonarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: sonarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sonarr_series_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -673,7 +759,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Sonarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: sonarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sonarr_episode_downloaded_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -737,7 +838,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Sonarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: sonarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sonarr_series_filesize_bytes%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -801,7 +917,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Radarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=radarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: radarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=radarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22radarr_movie_downloaded_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -865,7 +996,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Radarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=radarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: radarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=radarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22radarr_movie_filesize_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -929,7 +1075,18 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%7B__name__%3D~%5C%22%28sonarr%7Cradarr%29_rootfolder_freespace_bytes%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1034,7 +1191,18 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sonarr_episode_missing_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1112,7 +1280,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Bazarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=bazarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: bazarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=bazarr&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28bazarr_episode_subtitles_missing_total%29%20or%20max%28bazarr_subtitles_missing_total%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1203,7 +1386,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Sonarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: sonarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=sonarr&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sonarr_queue_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1294,7 +1492,18 @@ data:
               },
               "min": 0,
               "decimals": 0,
-              "noValue": "needs one hour of history"
+              "noValue": "needs one hour of history",
+              "links": [
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22clamp_min%28max%28sonarr_history_total%29%20-%20max%28sonarr_history_total%20offset%201h%29%2C%200%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1372,7 +1581,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Prowlarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: prowlarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22prowlarr_indexer_enabled_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1440,7 +1664,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Prowlarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: prowlarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22prowlarr_indexer_unavailable%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1558,7 +1797,22 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Prowlarr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: prowlarr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=prowlarr&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this indexer",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28prowlarr_indexer_queries_total%29%20and%20on%20%28indexer%29%20label_replace%28vector%281%29%2C%20%5C%22indexer%5C%22%2C%20%5C%22${__data.fields.indexer}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1701,7 +1955,18 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "none"
+              "noValue": "none",
+              "links": [
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D~%5C%22sonarr%7Cradarr%7Cprowlarr%5C%22%7D%20%7C~%20%5C%22%5C%5C%5C%5C%5B%28Warn%7CError%7CFatal%29%5C%5C%5C%5C%5D%5C%22%20%7C%20app%3D%5C%22${__field.labels.app}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1760,7 +2025,14 @@ data:
             "enableLogDetails": true,
             "dedupStrategy": "none",
             "sortOrder": "Descending"
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D~%5C%22sonarr%7Cradarr%7Cprowlarr%5C%22%7D%20%7C~%20%5C%22%5C%5C%5C%5C%5B%28Warn%7CError%7CFatal%29%5C%5C%5C%5C%5D%5C%22%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B%20trunc%20600%20.message%20%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "id": 26,
@@ -1824,7 +2096,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 3
+              "decimals": 3,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=media&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_cpu_usage_seconds_total%7Bnamespace%3D%5C%22media%5C%22%2Cpod%3D~%5C%22%28sonarr%7Cradarr%7Cprowlarr%7Cbazarr%29-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1889,7 +2180,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=media&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28container_memory_working_set_bytes%7Bnamespace%3D%5C%22media%5C%22%2Cpod%3D~%5C%22%28sonarr%7Cradarr%7Cprowlarr%7Cbazarr%29-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1965,7 +2275,26 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=media&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs: media",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_network_receive_bytes_total%7Bnamespace%3D%5C%22media%5C%22%2Cpod%3D~%5C%22%28sonarr%7Cradarr%7Cprowlarr%7Cbazarr%29-.%2A%5C%22%2Cinterface%3D%5C%22eth0%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },

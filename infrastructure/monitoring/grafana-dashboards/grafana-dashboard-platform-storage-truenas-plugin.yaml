@@ -124,6 +124,25 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this node",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28max%20by%20%28id%29%20%28pve_up%7Bjob%3D%5C%22proxmox%5C%22%2C%20id%3D~%5C%22storage%2F.%2A%5C%22%7D%29%20%2A%20on%20%28id%29%20group_left%20%28node%2C%20storage%29%20max%20by%20%28id%2C%20node%2C%20storage%29%20%28pve_storage_info%7Bjob%3D%5C%22proxmox%5C%22%2C%20storage%3D~%5C%22truenas-plugin%7Ctruenas-flash%5C%22%7D%29%29%20and%20on%20%28node%29%20label_replace%28vector%281%29%2C%20%5C%22node%5C%22%2C%20%5C%22${__field.labels.node}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -201,6 +220,25 @@ data:
                       "index": 0
                     }
                   }
+                }
+              ],
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_iscsi_sessions%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D~%5C%22proxmox-%28plugin%7Cflash%29%5C%22%2C%20state%3D%5C%22LOGGED_IN%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
                 }
               ]
             },
@@ -285,6 +323,25 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_systemd_unit_state%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20name%3D~%5C%22truenas-plugin-broker.service%7Ciscsid.service%7Cmultipathd.service%5C%22%2C%20state%3D%5C%22active%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -353,7 +410,26 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "unit": "none"
+              "unit": "none",
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28host%29%20%28increase%28host_storage_kernel_errors_total%7Bjob%3D%5C%22pve-vector%5C%22%7D%5B24h%5D%29%29%20or%20on%20%28host%29%20label_replace%280%20%2A%20group%20by%20%28instance%29%20%28up%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%29%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -420,7 +496,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22pve_multipath_maps%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -488,7 +583,26 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "unit": "none"
+              "unit": "none",
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28clamp_min%28delta%28pve_iscsi_scsi_io_timeouts%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%5B24h%5D%29%2C%200%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -555,7 +669,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22count%20by%20%28instance%29%20%28pve_iscsi_node_startup_automatic%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%21~%5C%22proxmox-%28plugin%7Cflash%29%5C%22%7D%20%3D%3D%201%29%20or%20on%20%28instance%29%200%20%2A%20group%20by%20%28instance%29%20%28pve_storage_metrics_last_run_timestamp_seconds%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -618,7 +751,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_iscsi_luns%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D~%5C%22proxmox-%28plugin%7Cflash%29%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -686,7 +838,26 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "unit": "s"
+              "unit": "s",
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20pve_storage_metrics_last_run_timestamp_seconds%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -767,7 +938,26 @@ data:
                 "mode": "palette-classic"
               },
               "decimals": 0,
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Every series behind this storage",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_guest_disks%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20storage%3D~%5C%22truenas-plugin%7Ctruenas-flash%5C%22%2C%20kind%21%3D%5C%22unused%5C%22%7D%29%20and%20on%20%28storage%29%20label_replace%28vector%281%29%2C%20%5C%22storage%5C%22%2C%20%5C%22${__field.labels.storage}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -860,7 +1050,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this storage",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_guest_disks%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20storage%3D~%5C%22truenas-plugin%7Ctruenas-flash%5C%22%7D%29%20and%20on%20%28storage%29%20label_replace%28vector%281%29%2C%20%5C%22storage%5C%22%2C%20%5C%22${__field.labels.storage}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -952,7 +1153,26 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22pve_guests_on_storage%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20storage%3D~%5C%22truenas-plugin%7Ctruenas-flash%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1066,7 +1286,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_dataset_used_bytes%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2Fproxmox_plugin%5C%22%7D%20%2F%20%28zfs_dataset_quota_bytes%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2Fproxmox_plugin%5C%22%7D%20%3E%200%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1130,7 +1369,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_dataset_used_bytes%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1226,7 +1484,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_dataset_snapshot_used_bytes%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1323,7 +1600,26 @@ data:
                 "mode": "palette-classic"
               },
               "decimals": 0,
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_dataset_volumes%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1420,7 +1716,26 @@ data:
                 "mode": "palette-classic"
               },
               "decimals": 0,
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_dataset_snapshots%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1522,7 +1837,26 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this node",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28max%20by%20%28id%29%20%28pve_disk_usage_bytes%7Bjob%3D%5C%22proxmox%5C%22%2C%20id%3D~%5C%22storage%2F.%2A%5C%22%7D%29%20%2F%20max%20by%20%28id%29%20%28pve_disk_size_bytes%7Bjob%3D%5C%22proxmox%5C%22%2C%20id%3D~%5C%22storage%2F.%2A%5C%22%7D%29%20%2A%20on%20%28id%29%20group_left%20%28node%2C%20storage%29%20max%20by%20%28id%2C%20node%2C%20storage%29%20%28pve_storage_info%7Bjob%3D%5C%22proxmox%5C%22%2C%20storage%3D~%5C%22truenas-plugin%7Ctruenas-flash%5C%22%7D%29%29%20and%20on%20%28node%29%20label_replace%28vector%281%29%2C%20%5C%22node%5C%22%2C%20%5C%22${__field.labels.node}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1630,7 +1964,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.host}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.host}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.host}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Every series behind this host",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28increase%28host_storage_kernel_errors_total%7Bjob%3D%5C%22pve-vector%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28host%29%20label_replace%28vector%281%29%2C%20%5C%22host%5C%22%2C%20%5C%22${__field.labels.host}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1727,7 +2080,26 @@ data:
                 "mode": "palette-classic"
               },
               "decimals": 0,
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_iscsi_sessions%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D~%5C%22proxmox-%28plugin%7Cflash%29%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1824,7 +2196,26 @@ data:
                 "mode": "palette-classic"
               },
               "decimals": 0,
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_iscsi_luns%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D~%5C%22proxmox-%28plugin%7Cflash%29%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1921,7 +2312,26 @@ data:
                 "mode": "palette-classic"
               },
               "decimals": 0,
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_iscsi_scsi_io_errors%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D~%5C%22proxmox-%28plugin%7Cflash%29%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -2017,7 +2427,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.name}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28label_replace%28sum%20by%20%28dataset%29%20%28rate%28node_zfs_zpool_dataset_nwritten%7Bzpool%3D~%5C%22tank%7Cflash%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2Fproxmox_plugin%2Fvm-.%2A%5C%22%7D%5B5m%5D%29%29%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22dataset%5C%22%2C%20%5C%22%28%3F%3Atank%7Cflash%29%2Fproxmox_plugin%2Fvm-%28%5B0-9%5D%2B%29-.%2A%5C%22%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%20and%20on%20%28name%29%20label_replace%28vector%281%29%2C%20%5C%22name%5C%22%2C%20%5C%22${__field.labels.name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2121,7 +2550,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28max_over_time%28%28sum%20by%20%28instance%29%20%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B2m%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%5B24h%3A1m%5D%29%29%20%2F%20%281113%20%2A%201024%20%2A%201024%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2221,7 +2661,26 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -2388,7 +2847,26 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -2555,7 +3033,26 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28instance%29%20%28rate%28node_disk_read_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20%2F%20clamp_min%28sum%20by%20%28instance%29%20%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -2722,7 +3219,26 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22topk%285%2C%20%28label_replace%28%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28vmid%2C%20volume%29%20max%20by%20%28instance%2C%20device%2C%20vmid%2C%20volume%29%20%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20target%3D%5C%22proxmox-plugin%5C%22%7D%29%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2B%29%5C%22%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%20or%20on%20%28instance%2C%20device%29%20%28%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28vmid%2C%20volume%29%20max%20by%20%28instance%2C%20device%2C%20vmid%2C%20volume%29%20%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20target%3D%5C%22proxmox-plugin%5C%22%7D%29%29%20or%20on%20%28instance%2C%20device%29%20%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2790,6 +3306,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: TrueNAS plugin",
       "uid": "platform-storage-truenas-plugin",
-      "version": 6,
+      "version": 7,
       "weekStart": ""
     }

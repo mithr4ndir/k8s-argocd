@@ -138,7 +138,22 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20%28increase%28node_disk_write_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B24h%5D%20%40%201797476400%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2F%20clamp_min%28sum%20%28increase%28node_disk_writes_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B24h%5D%20%40%201797476400%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -245,7 +260,22 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20%28increase%28node_disk_read_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B24h%5D%20%40%201797476400%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2F%20clamp_min%28sum%20%28increase%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B24h%5D%20%40%201797476400%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -339,7 +369,26 @@ data:
           "fieldConfig": {
             "defaults": {
               "unit": "s",
-              "decimals": 2
+              "decimals": 2,
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28instance%29%20%28increase%28node_disk_write_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B24h%5D%20%40%201797476400%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2F%20clamp_min%28sum%20by%20%28instance%29%20%28increase%28node_disk_writes_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B24h%5D%20%40%201797476400%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -462,7 +511,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20%28rate%28node_disk_write_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2F%20clamp_min%28sum%20%28rate%28node_disk_writes_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -578,7 +642,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20%28rate%28node_disk_read_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2F%20clamp_min%28sum%20%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -694,7 +773,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2B%20sum%28rate%28node_disk_writes_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -810,7 +904,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2B%20sum%28rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20device%3D%5C%22sda%5C%22%7D%5B5m%5D%29%20and%20on%20%28instance%29%20label_replace%28max%20by%20%28name%29%20%28max%20by%20%28id%29%20%28label_replace%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20target%3D%5C%22proxmox-flash%5C%22%2C%20vmid%21%3D%5C%22%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%2C%20%5C%22instance%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -939,7 +1048,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28target%29%20%28rate%28node_disk_write_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B5m%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28target%29%20max%20by%20%28instance%2C%20device%2C%20target%29%20%28label_replace%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%2C%20%5C%22target%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22path%5C%22%2C%20%5C%22.%2A%3A%28proxmox-%28%3F%3Aplugin%7Cflash%29%29-lun-%5B0-9%5D%2B%5C%22%29%29%29%20%2F%20clamp_min%28sum%20by%20%28target%29%20%28rate%28node_disk_writes_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B5m%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28target%29%20max%20by%20%28instance%2C%20device%2C%20target%29%20%28label_replace%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%2C%20%5C%22target%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22path%5C%22%2C%20%5C%22.%2A%3A%28proxmox-%28%3F%3Aplugin%7Cflash%29%29-lun-%5B0-9%5D%2B%5C%22%29%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1095,7 +1219,26 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28instance%29%20%28rate%28node_disk_write_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B5m%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28target%29%20max%20by%20%28instance%2C%20device%2C%20target%29%20%28label_replace%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%2C%20%5C%22target%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22path%5C%22%2C%20%5C%22.%2A%3A%28proxmox-%28%3F%3Aplugin%7Cflash%29%29-lun-%5B0-9%5D%2B%5C%22%29%29%29%20%2F%20clamp_min%28sum%20by%20%28instance%29%20%28rate%28node_disk_writes_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B5m%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28target%29%20max%20by%20%28instance%2C%20device%2C%20target%29%20%28label_replace%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%2C%20%5C%22target%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22path%5C%22%2C%20%5C%22.%2A%3A%28proxmox-%28%3F%3Aplugin%7Cflash%29%29-lun-%5B0-9%5D%2B%5C%22%29%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1224,7 +1367,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28node_disk_write_time_seconds_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%29%20%2F%20clamp_min%28sum%28rate%28node_disk_writes_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1340,7 +1498,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28node_disk_read_time_seconds_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%29%20%2F%20clamp_min%28sum%28rate%28node_disk_reads_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1456,7 +1629,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28sum%20by%20%28pool%29%20%28rate%28zfs_vdev_total_wait_write_seconds_count%7Bpool%3D~%5C%22tank%7Cflash%5C%22%2C%20vdev%3D~%5C%22mirror-.%2A%5C%22%7D%5B15m%5D%29%29%20-%20sum%20by%20%28pool%29%20%28rate%28zfs_vdev_total_wait_write_seconds_bucket%7Bpool%3D~%5C%22tank%7Cflash%5C%22%2C%20vdev%3D~%5C%22mirror-.%2A%5C%22%2C%20le%3D%5C%220.01%5C%22%7D%5B15m%5D%29%29%29%20%2F%20clamp_min%28sum%20by%20%28pool%29%20%28rate%28zfs_vdev_total_wait_write_seconds_count%7Bpool%3D~%5C%22tank%7Cflash%5C%22%2C%20vdev%3D~%5C%22mirror-.%2A%5C%22%7D%5B15m%5D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1600,7 +1788,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this dataset",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_zfs_zpool_dataset_reads%7Binstance%3D%5C%22truenas%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2Fk8s%5C%22%7D%5B5m%5D%29%20%2B%20rate%28node_zfs_zpool_dataset_writes%7Binstance%3D%5C%22truenas%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2Fk8s%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28dataset%29%20label_replace%28vector%281%29%2C%20%5C%22dataset%5C%22%2C%20%5C%22${__field.labels.dataset}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1696,7 +1899,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this dataset",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_zfs_zpool_dataset_zil_commit_count%7Binstance%3D%5C%22truenas%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2Fk8s%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28dataset%29%20label_replace%28vector%281%29%2C%20%5C%22dataset%5C%22%2C%20%5C%22${__field.labels.dataset}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1792,7 +2010,22 @@ data:
                   "mode": "none",
                   "group": "A"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_nfs_rpc_retransmissions_total%7Binstance%3D~%5C%22k8cluster%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1946,6 +2179,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage: tank-split before and after",
       "uid": "platform-storage-tank-split",
-      "version": 3,
+      "version": 4,
       "weekStart": ""
     }

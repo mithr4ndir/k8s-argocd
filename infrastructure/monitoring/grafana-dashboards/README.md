@@ -52,6 +52,26 @@ The dashboards bundled with kube-prometheus-stack are off
 (`grafana.defaultDashboardsEnabled: false`). The chart has no switch per dashboard,
 so to bring one back, export it and add it here.
 
+## Every panel links to its details
+
+Click a number, a table cell, or a line in a graph to get the links: the exact
+Ansible run in ARA, the host or pod behind the value, its log around that moment,
+or the query with every series still in it. CI (`scripts/ci/test_dashboard_links.py`)
+fails on a panel without a link and on a link whose dashboard or variable does not
+exist.
+
+For a new panel, add data links in the panel editor (Data links for values, Panel
+links for a logs panel):
+
+| The series has | Link to |
+|---|---|
+| `playbook` | the run in ARA, from `ansible_playbook_last_run_info` |
+| `instance`, `host` or `name` of a machine | `/d/node-exporter-full?var-instance=`, `/d/vm-log-explorer?var-host=` |
+| `namespace`, `pod` | `/d/k8s-pod-metrics`, `/d/k8s-log-explorer` |
+| only a total | Explore, with the outer `sum` or `count` removed |
+
+Vector leaves `monitoring` and `kube-system` out of Loki, so do not link to logs there.
+
 ## UI edits persist until the file here changes
 
 This is the opposite of what you might assume from `persistence.enabled: false`.

@@ -13,7 +13,11 @@ data:
     {
       "uid": "falco-events",
       "title": "Security / Falco",
-      "tags": ["security", "falco", "runtime"],
+      "tags": [
+        "security",
+        "falco",
+        "runtime"
+      ],
       "timezone": "browser",
       "refresh": "1m",
       "time": {
@@ -21,7 +25,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 39,
-      "version": 2,
+      "version": 3,
       "id": null,
       "templating": {
         "list": [
@@ -65,14 +69,27 @@ data:
         {
           "type": "row",
           "title": "Overview",
-          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
           "collapsed": false
         },
         {
           "type": "stat",
           "title": "Falco Events (Total)",
-          "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 0,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
           "targets": [
             {
               "expr": "sum(increase(falcosecurity_falco_rules_matches_total{}[1h])) or vector(0)",
@@ -84,24 +101,58 @@ data:
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "yellow", "value": 10 },
-                  { "color": "red", "value": 100 }
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 10
+                  },
+                  {
+                    "color": "red",
+                    "value": 100
+                  }
                 ]
               },
-              "color": { "mode": "thresholds" }
+              "color": {
+                "mode": "thresholds"
+              },
+              "links": [
+                {
+                  "title": "Falco events in the log",
+                  "url": "/d/k8s-log-explorer?var-namespace=security&var-app=falco&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28falcosecurity_falco_rules_matches_total%7B%7D%5B1h%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             }
           },
           "options": {
-            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
             "colorMode": "background"
           }
         },
         {
           "type": "stat",
           "title": "Critical Priority",
-          "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 6,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
           "targets": [
             {
               "expr": "sum(increase(falcosecurity_falco_rules_matches_total{priority=~\"0|1|2\"}[1h])) or vector(0)",
@@ -113,23 +164,54 @@ data:
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "red", "value": 1 }
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  }
                 ]
               },
-              "color": { "mode": "thresholds" }
+              "color": {
+                "mode": "thresholds"
+              },
+              "links": [
+                {
+                  "title": "Falco events in the log",
+                  "url": "/d/k8s-log-explorer?var-namespace=security&var-app=falco&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28falcosecurity_falco_rules_matches_total%7Bpriority%3D~%5C%220%7C1%7C2%5C%22%7D%5B1h%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             }
           },
           "options": {
-            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
             "colorMode": "background"
           }
         },
         {
           "type": "stat",
           "title": "Warning Priority",
-          "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 12,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
           "targets": [
             {
               "expr": "sum(increase(falcosecurity_falco_rules_matches_total{priority=\"4\"}[1h])) or vector(0)",
@@ -141,23 +223,54 @@ data:
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "orange", "value": 1 }
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  }
                 ]
               },
-              "color": { "mode": "thresholds" }
+              "color": {
+                "mode": "thresholds"
+              },
+              "links": [
+                {
+                  "title": "Falco events in the log",
+                  "url": "/d/k8s-log-explorer?var-namespace=security&var-app=falco&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28falcosecurity_falco_rules_matches_total%7Bpriority%3D%5C%224%5C%22%7D%5B1h%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             }
           },
           "options": {
-            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
             "colorMode": "background"
           }
         },
         {
           "type": "stat",
           "title": "Notice/Info Priority",
-          "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 18,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
           "targets": [
             {
               "expr": "sum(increase(falcosecurity_falco_rules_matches_total{priority=~\"5|6\"}[1h])) or vector(0)",
@@ -169,29 +282,65 @@ data:
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "blue", "value": 1 }
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "blue",
+                    "value": 1
+                  }
                 ]
               },
-              "color": { "mode": "thresholds" }
+              "color": {
+                "mode": "thresholds"
+              },
+              "links": [
+                {
+                  "title": "Falco events in the log",
+                  "url": "/d/k8s-log-explorer?var-namespace=security&var-app=falco&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28falcosecurity_falco_rules_matches_total%7Bpriority%3D~%5C%225%7C6%5C%22%7D%5B1h%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             }
           },
           "options": {
-            "reduceOptions": { "calcs": ["lastNotNull"] },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
             "colorMode": "background"
           }
         },
         {
           "type": "row",
           "title": "Event Trends",
-          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
           "collapsed": false
         },
         {
           "type": "timeseries",
           "title": "Events by Priority",
-          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 6
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
           "targets": [
             {
               "expr": "sum by (priority) (rate(falcosecurity_falco_rules_matches_total{}[5m]))",
@@ -203,16 +352,37 @@ data:
               "custom": {
                 "drawStyle": "bars",
                 "fillOpacity": 80,
-                "stacking": { "mode": "normal" }
-              }
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "links": [
+                {
+                  "title": "Falco events in the log",
+                  "url": "/d/k8s-log-explorer?var-namespace=security&var-app=falco&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this priority",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28falcosecurity_falco_rules_matches_total%7B%7D%5B5m%5D%29%29%20and%20on%20%28priority%29%20label_replace%28vector%281%29%2C%20%5C%22priority%5C%22%2C%20%5C%22${__field.labels.priority}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             }
           }
         },
         {
           "type": "timeseries",
           "title": "Events by Rule",
-          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 6
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
           "targets": [
             {
               "expr": "topk(10, sum by (rule_name) (rate(falcosecurity_falco_rules_matches_total{}[5m])))",
@@ -224,22 +394,48 @@ data:
               "custom": {
                 "drawStyle": "bars",
                 "fillOpacity": 80,
-                "stacking": { "mode": "normal" }
-              }
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "links": [
+                {
+                  "title": "Falco events in the log",
+                  "url": "/d/k8s-log-explorer?var-namespace=security&var-app=falco&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this rule name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28falcosecurity_falco_rules_matches_total%7B%7D%5B5m%5D%29%29%20and%20on%20%28rule_name%29%20label_replace%28vector%281%29%2C%20%5C%22rule_name%5C%22%2C%20%5C%22${__field.labels.rule_name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             }
           }
         },
         {
           "type": "row",
           "title": "Top Rules",
-          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 },
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
           "collapsed": false
         },
         {
           "type": "table",
           "title": "Top 20 Rules (Last 24h)",
-          "gridPos": { "h": 10, "w": 24, "x": 0, "y": 15 },
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 15
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
           "targets": [
             {
               "expr": "topk(20, sum by (rule_name, priority, source) (increase(falcosecurity_falco_rules_matches_total{}[24h])))",
@@ -252,7 +448,10 @@ data:
             {
               "id": "organize",
               "options": {
-                "excludeByName": { "Time": true, "__name__": true },
+                "excludeByName": {
+                  "Time": true,
+                  "__name__": true
+                },
                 "renameByName": {
                   "rule_name": "Rule",
                   "priority": "Priority",
@@ -264,27 +463,111 @@ data:
             {
               "id": "sortBy",
               "options": {
-                "sort": [{ "field": "Count (24h)", "desc": true }]
+                "sort": [
+                  {
+                    "field": "Count (24h)",
+                    "desc": true
+                  }
+                ]
               }
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "Falco events in the log",
+                  "url": "/d/k8s-log-explorer?var-namespace=security&var-app=falco&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this rule name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28increase%28falcosecurity_falco_rules_matches_total%7B%7D%5B24h%5D%29%29%20and%20on%20%28rule_name%29%20label_replace%28vector%281%29%2C%20%5C%22rule_name%5C%22%2C%20%5C%22${__data.fields.rule_name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
-                "matcher": { "id": "byName", "options": "Priority" },
+                "matcher": {
+                  "id": "byName",
+                  "options": "Priority"
+                },
                 "properties": [
                   {
                     "id": "mappings",
                     "value": [
-                      { "type": "value", "options": { "0": { "text": "Emergency", "color": "dark-red" } } },
-                      { "type": "value", "options": { "1": { "text": "Alert", "color": "red" } } },
-                      { "type": "value", "options": { "2": { "text": "Critical", "color": "red" } } },
-                      { "type": "value", "options": { "3": { "text": "Error", "color": "orange" } } },
-                      { "type": "value", "options": { "4": { "text": "Warning", "color": "yellow" } } },
-                      { "type": "value", "options": { "5": { "text": "Notice", "color": "blue" } } },
-                      { "type": "value", "options": { "6": { "text": "Info", "color": "green" } } },
-                      { "type": "value", "options": { "7": { "text": "Debug", "color": "text" } } }
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "Emergency",
+                            "color": "dark-red"
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "1": {
+                            "text": "Alert",
+                            "color": "red"
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "2": {
+                            "text": "Critical",
+                            "color": "red"
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "3": {
+                            "text": "Error",
+                            "color": "orange"
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "4": {
+                            "text": "Warning",
+                            "color": "yellow"
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "5": {
+                            "text": "Notice",
+                            "color": "blue"
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "6": {
+                            "text": "Info",
+                            "color": "green"
+                          }
+                        }
+                      },
+                      {
+                        "type": "value",
+                        "options": {
+                          "7": {
+                            "text": "Debug",
+                            "color": "text"
+                          }
+                        }
+                      }
                     ]
                   }
                 ]

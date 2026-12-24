@@ -73,7 +73,18 @@ data:
                       }
                     ]
                   },
-                  "unit": "none"
+                  "unit": "none",
+                  "links": [
+                    {
+                      "title": "Trivy operator log",
+                      "url": "/d/k8s-log-explorer?var-namespace=security&var-app=trivy-operator&${__url_time_range}"
+                    },
+                    {
+                      "title": "What is behind this number",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22trivy_image_vulnerabilities%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": [
                   {
@@ -269,7 +280,18 @@ data:
                       }
                     ]
                   },
-                  "unit": "none"
+                  "unit": "none",
+                  "links": [
+                    {
+                      "title": "Trivy operator log",
+                      "url": "/d/k8s-log-explorer?var-namespace=security&var-app=trivy-operator&${__url_time_range}"
+                    },
+                    {
+                      "title": "What is behind this number",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22trivy_image_vulnerabilities%7Bseverity%3D%5C%22Critical%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": [
                   {
@@ -497,7 +519,26 @@ data:
                         "value": 1
                       }
                     ]
-                  }
+                  },
+                  "links": [
+                    {
+                      "title": "Pods in this namespace",
+                      "url": "/d/k8s-pod-metrics?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                    },
+                    {
+                      "title": "Logs of this namespace around this moment",
+                      "url": "/d/k8s-log-explorer?var-namespace=${__field.labels.namespace}&time=${__value.time}&time.window=1800000"
+                    },
+                    {
+                      "title": "Trivy operator log",
+                      "url": "/d/k8s-log-explorer?var-namespace=security&var-app=trivy-operator&${__url_time_range}"
+                    },
+                    {
+                      "title": "Every series behind this namespace",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28trivy_image_vulnerabilities%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__field.labels.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": []
               },
@@ -572,7 +613,18 @@ data:
                         "value": 500
                       }
                     ]
-                  }
+                  },
+                  "links": [
+                    {
+                      "title": "Trivy operator log",
+                      "url": "/d/k8s-log-explorer?var-namespace=security&var-app=trivy-operator&${__url_time_range}"
+                    },
+                    {
+                      "title": "Every series behind this image repository",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28trivy_image_vulnerabilities%7Bseverity%3D%5C%22Critical%5C%22%7D%29%20and%20on%20%28image_repository%29%20label_replace%28vector%281%29%2C%20%5C%22image_repository%5C%22%2C%20%5C%22${__data.fields.image_repository}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": [
                   {
@@ -793,7 +845,18 @@ data:
                       }
                     ]
                   },
-                  "unit": "none"
+                  "unit": "none",
+                  "links": [
+                    {
+                      "title": "Trivy operator log",
+                      "url": "/d/k8s-log-explorer?var-namespace=security&var-app=trivy-operator&${__url_time_range}"
+                    },
+                    {
+                      "title": "What is behind this number",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22trivy_resource_configaudits%7Bseverity%3D%5C%22Critical%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": [
                   {
@@ -989,7 +1052,18 @@ data:
                       }
                     ]
                   },
-                  "unit": "none"
+                  "unit": "none",
+                  "links": [
+                    {
+                      "title": "Trivy operator log",
+                      "url": "/d/k8s-log-explorer?var-namespace=security&var-app=trivy-operator&${__url_time_range}"
+                    },
+                    {
+                      "title": "What is behind this number",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22trivy_role_rbacassessments%7Bseverity%3D%5C%22Critical%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": [
                   {
@@ -1231,7 +1305,26 @@ data:
                         "value": 1
                       }
                     ]
-                  }
+                  },
+                  "links": [
+                    {
+                      "title": "Pods in this namespace",
+                      "url": "/d/k8s-pod-metrics?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                    },
+                    {
+                      "title": "Logs of this namespace around this moment",
+                      "url": "/d/k8s-log-explorer?var-namespace=${__field.labels.namespace}&time=${__value.time}&time.window=1800000"
+                    },
+                    {
+                      "title": "Trivy operator log",
+                      "url": "/d/k8s-log-explorer?var-namespace=security&var-app=trivy-operator&${__url_time_range}"
+                    },
+                    {
+                      "title": "Every series behind this namespace",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28trivy_image_exposedsecrets%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__field.labels.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": []
               },
@@ -1332,7 +1425,7 @@ data:
       "timezone": "",
       "title": "Security / Trivy vulnerabilities",
       "uid": "trivy-operator",
-      "version": 13,
+      "version": 14,
       "weekStart": "",
       "gnetId": 17813
     }
