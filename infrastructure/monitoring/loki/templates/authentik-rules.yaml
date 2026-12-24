@@ -1,0 +1,49 @@
+# Failed logins at auth.herro.me, which is reachable from the internet. Vector on
+# the authentik host ships login events only (ansible-quasarlab
+# roles/monitoring/vector, authentik_events).
+# See jellyseerr-rules.yaml for how the sidecar and the "fake" tenant work.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loki-rules-authentik
+  namespace: monitoring
+  labels:
+    loki_rule: "1"
+  annotations:
+    k8s-sidecar-target-directory: /rules/fake
+data:
+  authentik.yaml: |
+    groups:
+      - name: authentik
+        rules:
+          - alert: AuthentikLoginFailures
+            # authentik refuses an address after five failures, and may log no
+            # more events for it from then on. So the limit stays below five.
+            expr: |
+              sum by (client, country, network) (
+                count_over_time({host="authentik", app="authentik-events"} | json | action="login_failed" [15m])
+              ) >= 4
+            labels:
+              severity: warning
+            annotations:
+              summary: 'Failed SSO logins from {{ "{{ $labels.client }}" }} ({{ "{{ $labels.country }}" }})'
+              description: >-
+                {{ "{{ $value }}" }} failed logins at auth.herro.me in 15 minutes from
+                {{ "{{ $labels.client }}" }}, {{ "{{ $labels.network }}" }}. authentik blocks an
+                address after five. If it was you, ignore this or run
+                authentik-breakglass unblock on 192.168.1.50. If not, look at the
+                events in the authentik admin page for the account they tried.
+          - alert: AuthentikLoginFailuresManyAddresses
+            # Somebody who changes address never reaches the limit above.
+            expr: |
+              sum(
+                count_over_time({host="authentik", app="authentik-events"} | json | action="login_failed" [1h])
+              ) >= 15
+            labels:
+              severity: warning
+            annotations:
+              summary: Many failed SSO logins across addresses
+              description: >-
+                {{ "{{ $value }}" }} failed logins at auth.herro.me in an hour, over all
+                addresses together. Look at the events in the authentik admin page.
+                Accounts with a passkey are safe from guessed passwords.
