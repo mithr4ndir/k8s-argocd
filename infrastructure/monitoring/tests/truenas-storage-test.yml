@@ -39,6 +39,73 @@ tests:
               summary: "ZFS pool tank is not ONLINE"
               description: "Pool tank on truenas reports health code 1 (0=ONLINE 1=DEGRADED 2=FAULTED 3=OFFLINE 4=UNAVAIL 5=REMOVED 6=UNKNOWN). Check `zpool status -v tank`. Do NOT make pool topology changes mid-incident."
 
+  # --- free space on the pool itself -----------------------------------------
+  - interval: 1m
+    name: a pool at 79% is quiet, 80% warns after 15m, and flash stays quiet
+    input_series:
+      - series: 'zfs_pool_capacity_ratio{job="vm-node-exporter", instance="truenas", pool="tank"}'
+        values: '0.79x20 0.8x40'
+      - series: 'zfs_pool_capacity_ratio{job="vm-node-exporter", instance="truenas", pool="flash"}'
+        values: '0.13x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ZfsPoolCapacityHigh
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: ZfsPoolCapacityHigh
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: ZfsPoolCapacityHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: truenas
+              pool: tank
+            exp_annotations:
+              summary: "ZFS pool tank is 80% full"
+              description: "Pool tank on truenas is 80% full. Find what grew with `zfs list -o space -r tank`; snapshots count (the USEDSNAP column)."
+      - eval_time: 40m
+        alertname: ZfsPoolCapacityCritical
+        exp_alerts: []
+
+  - interval: 1m
+    name: a pool at 90% is critical and the warning steps aside
+    input_series:
+      - series: 'zfs_pool_capacity_ratio{job="vm-node-exporter", instance="truenas", pool="tank"}'
+        values: '0.89x20 0.9x40'
+      - series: 'zfs_pool_capacity_ratio{job="vm-node-exporter", instance="truenas", pool="flash"}'
+        values: '0.13x60'
+    alert_rule_test:
+      - eval_time: 19m
+        alertname: ZfsPoolCapacityHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: truenas
+              pool: tank
+            exp_annotations:
+              summary: "ZFS pool tank is 89% full"
+              description: "Pool tank on truenas is 89% full. Find what grew with `zfs list -o space -r tank`; snapshots count (the USEDSNAP column)."
+      - eval_time: 19m
+        alertname: ZfsPoolCapacityCritical
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: ZfsPoolCapacityCritical
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: vm-node-exporter
+              instance: truenas
+              pool: tank
+            exp_annotations:
+              summary: "ZFS pool tank is 90% full"
+              description: "Pool tank on truenas is 90% full. At 100% every zvol and share on it stops taking writes. Find what grew with `zfs list -o space -r tank`; snapshots count (the USEDSNAP column)."
+      - eval_time: 30m
+        alertname: ZfsPoolCapacityHigh
+        exp_alerts: []
+
   # --- the case the exporter bug made unreachable ----------------------------
   - interval: 1m
     name: a disk failing its SMART health check pages

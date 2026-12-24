@@ -2239,6 +2239,28 @@ kube-prometheus-stack:
               annotations:
                 summary: "ZFS pool {{ $labels.pool }} is not ONLINE"
                 description: "Pool {{ $labels.pool }} on {{ $labels.instance }} reports health code {{ $value }} (0=ONLINE 1=DEGRADED 2=FAULTED 3=OFFLINE 4=UNAVAIL 5=REMOVED 6=UNKNOWN). Check `zpool status -v {{ $labels.pool }}`. Do NOT make pool topology changes mid-incident."
+            # Free space, for every pool the exporter sees. A dataset quota
+            # (ZfsDatasetQuotaHigh) does not cover this: tank/media and the VM
+            # datasets share a pool, so the pool can fill while each is under
+            # its own quota. ZFS slows down as free space fragments, and a full
+            # pool stops every zvol on it. The warning stops at 90% so only one
+            # of the two fires at a time.
+            - alert: ZfsPoolCapacityHigh
+              expr: zfs_pool_capacity_ratio{job="vm-node-exporter"} >= 0.8 < 0.9
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "ZFS pool {{ $labels.pool }} is {{ $value | humanizePercentage }} full"
+                description: "Pool {{ $labels.pool }} on {{ $labels.instance }} is {{ $value | humanizePercentage }} full. Find what grew with `zfs list -o space -r {{ $labels.pool }}`; snapshots count (the USEDSNAP column)."
+            - alert: ZfsPoolCapacityCritical
+              expr: zfs_pool_capacity_ratio{job="vm-node-exporter"} >= 0.9
+              for: 5m
+              labels:
+                severity: critical
+              annotations:
+                summary: "ZFS pool {{ $labels.pool }} is {{ $value | humanizePercentage }} full"
+                description: "Pool {{ $labels.pool }} on {{ $labels.instance }} is {{ $value | humanizePercentage }} full. At 100% every zvol and share on it stops taking writes. Find what grew with `zfs list -o space -r {{ $labels.pool }}`; snapshots count (the USEDSNAP column)."
             - alert: ZfsVdevNotOnline
               # Per-disk state from `zpool status -j`, labelled with the tray
               # to pull (bay N = Nth tray from the left = kernel ataN) and the
