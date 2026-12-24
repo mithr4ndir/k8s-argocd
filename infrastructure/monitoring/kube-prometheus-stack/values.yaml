@@ -113,12 +113,43 @@ kube-prometheus-stack:
         name: grafana
         user: grafana
         ssl_mode: disable
+      # Login through authentik with a second factor. The client is defined in
+      # ansible-quasarlab roles/authentik, its secret comes from grafana-secrets.
+      # The login form stays: the local admin on http://192.168.1.229 is the way in
+      # when authentik is down (ansible-quasarlab docs/sso-breakglass.md).
+      auth:
+        # SECURITY: links an SSO login to the existing Grafana account with the
+        # same email. Unsafe when people choose their own address at the identity
+        # provider. Here only authentik admins create accounts and set emails.
+        oauth_allow_insecure_email_lookup: true
+      auth.generic_oauth:
+        enabled: true
+        name: Authentik
+        client_id: grafana
+        scopes: openid profile email
+        use_pkce: true
+        auth_url: https://auth.herro.me/application/o/authorize/
+        token_url: https://auth.herro.me/application/o/token/
+        api_url: https://auth.herro.me/application/o/userinfo/
+        signout_redirect_url: https://auth.herro.me/application/o/grafana/end-session/
+        login_attribute_path: preferred_username
+        # Only a login that used a second factor gets a role, and strict refuses
+        # anyone without one.
+        role_attribute_path: contains(amr[*], 'mfa') && (contains(groups[*], 'grafana-admins') && 'GrafanaAdmin' || contains(groups[*], 'grafana-viewers') && 'Viewer')
+        role_attribute_strict: true
+        allow_assign_grafana_admin: true
       # Overview / QuasarLab, from ../grafana-dashboards. The dashboard sidecar
       # writes the file to this path.
       dashboards:
         default_home_dashboard_path: /tmp/dashboards/Overview/quasarlab.json
 
-    # PostgreSQL password from ExternalSecret
+    # Pods would otherwise get the public address, and the router does not send
+    # LAN traffic for that address back inside.
+    hostAliases:
+      - ip: 192.168.1.150
+        hostnames: [auth.herro.me]
+
+    # PostgreSQL password and OIDC client secret from ExternalSecret
     envFromSecret: grafana-secrets
 
     # Auto-restart Grafana when the grafana-secrets Secret changes
