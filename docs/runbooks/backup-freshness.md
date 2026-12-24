@@ -8,6 +8,7 @@ a day, or would not be possible.
 | `BackupFailed`, `SnapshotFailed` | The last run ended and reported a failure | What does its log say? |
 | `BackupStale`, `SnapshotStale` | No successful run for 26 hours, so a whole daily run was missed | Did it run at all? |
 | `MetricsMissing` | node_exporter is up but exports no backup metrics | Is the job deployed there? |
+| `PostgresqlBackupIncomplete` | A database that has existed for a day has no archive from the last run | Did the run skip it, or can it not be dumped? |
 
 Both jobs prune old copies only after a fully successful run, so a failing job
 does not delete the last good copy.
@@ -30,6 +31,22 @@ root-owned metrics file cannot be replaced by the cron job:
 ```bash
 sudo -u postgres /usr/local/bin/pg_backup.sh
 ```
+
+### PostgresqlBackupIncomplete
+
+The alert names the database in `datname`. Compare what exists with what the
+last run wrote:
+
+```bash
+sudo -u postgres psql -XAt -c "SELECT datname, datistemplate, datallowconn FROM pg_database"
+grep postgresql_backup_dump_size_bytes /var/lib/node_exporter/textfiles/postgresql_backup.prom
+grep -i error /var/log/pg_backup.log | tail
+```
+
+The script dumps every database that allows connections and is not a
+template. A database outside that set is not backed up by design: drop it if
+it is unused, or change its flags if it holds data worth keeping. The script
+also refuses names outside `[A-Za-z0-9_-]`, which shows as an error in the log.
 
 ## etcd
 

@@ -1760,10 +1760,11 @@ kube-prometheus-stack:
         # script and nothing watched the result (found 2026-12-12). The script
         # writes these metrics at the end of every run, failed ones included.
         #
-        # Three alerts because each covers what the others cannot see:
+        # Four alerts because each covers what the others cannot see:
         #   Failed          the last run said so, within minutes
         #   Stale           no run at all, so last_run_success stays 1 forever
         #   MetricsMissing  no series at all, so both rules above return nothing
+        #   Incomplete      a run that succeeded but left a database out
         # MetricsMissing needs the exporter to be up, so a host that is down is
         # only NodeDown.
         - name: postgresql-backup
@@ -1799,6 +1800,31 @@ kube-prometheus-stack:
               annotations:
                 summary: "{{ $labels.instance }} reports no PostgreSQL backup metrics"
                 description: "node_exporter on {{ $labels.instance }} is up but has exported no postgresql_backup metrics for 2 hours, so nothing would notice the dump stopping. Check postgresql_backup.prom in the textfile directory and that the backup script is still deployed."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+            # Every database on the server needs an archive from the last run.
+            # The rules above trust the script's own success flag, so a run
+            # that dumps only `postgres` and exits 0 would pass all of them.
+            # postgres_exporter lists what exists (datname), the script writes
+            # one dump_size_bytes series per archive (database).
+            #
+            # The offset 1d term waits until a database has existed for a day,
+            # so at least one 02:00 run has had the chance to dump it, and a
+            # database created at noon does not page until the next run misses
+            # it. If postgres_exporter is down this returns nothing; the
+            # postgresql scrape target's own up series shows that.
+            - alert: PostgresqlBackupIncomplete
+              expr: |
+                pg_database_size_bytes{job="postgresql", datname!~"template[01]"}
+                unless on (instance, datname)
+                label_replace(postgresql_backup_dump_size_bytes{job="vm-node-exporter"}, "datname", "$1", "database", "(.+)")
+                and on (instance, datname)
+                (pg_database_size_bytes{job="postgresql"} offset 1d)
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Database {{ $labels.datname }} on {{ $labels.instance }} is missing from the nightly dump"
+                description: "{{ $labels.datname }} has existed on {{ $labels.instance }} for over a day, but the last dump run wrote no archive for it, so it has no logical backup (PBS of the VM is crash-consistent only). Check /var/log/pg_backup.log and the database list query in pg_backup.sh. A database marked as a template or closed to connections is skipped by the script and also lands here."
                 runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
 
         # Daily encrypted etcd snapshot on each control-plane node
