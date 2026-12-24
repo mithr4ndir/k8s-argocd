@@ -61,17 +61,25 @@ may still be writing.
 
 ### 4. Check that every database is closed
 
-Ask the NAS which files its NFS clients still hold open:
+Linux refuses to unmount a volume while a file on it is open, and the unmount
+writes out everything still in memory. So the databases are closed once no node
+has these volumes mounted:
 
 ```bash
-open=$(ssh -n truenas_admin@192.168.1.15 "sudo -n sh -c 'cat /proc/fs/nfsd/clients/*/states && echo READ_OK'")
-if ! grep -q READ_OK <<<"$open"; then echo "UNKNOWN: could not read the NAS"
-elif grep -oE 'filename: "[^"]*\.(db|sqlite3?)(-wal|-shm)?"' <<<"$open" | sort -u | grep .; then echo "STILL OPEN"
-else echo "ALL CLOSED"; fi
+for ip in 192.168.1.89 192.168.1.90 192.168.1.91; do
+  m=$(ssh -n "$ip" 'cat /proc/mounts && echo READ_OK')
+  if ! grep -q READ_OK <<<"$m"; then echo "$ip UNKNOWN: could not read the node"
+  elif grep -oE '/mnt/flash/k8s/(media/(sonarr|radarr|prowlarr|bazarr|jellyseerr|qbittorrent)-config|dashboard/goatcounter-data) ' <<<"$m" | sort -u | grep .; then echo "$ip STILL OPEN"
+  else echo "$ip CLOSED"; fi
+done
 ```
 
-Go on only at `ALL CLOSED`. For `STILL OPEN`, wait a minute and repeat steps 3
-and 4. If it stays open, find the pod that is still running; do not reboot.
+Go on only when all three nodes say `CLOSED`. For `STILL OPEN`, wait a minute
+and repeat steps 3 and 4. If it stays open, find the pod that is still running;
+do not reboot. A node that is already off shows `UNKNOWN`.
+
+Do not use the NAS's own list (`/proc/fs/nfsd/clients/*/states`) for this. It
+keeps showing a file as a delegation after a clean close (measured 2026-12-24).
 
 A `-wal` file left on disk is fine once nothing has it open. Jellyseerr leaves
 one, and SQLite replays it at the next start. Never delete a `-wal` file, and
