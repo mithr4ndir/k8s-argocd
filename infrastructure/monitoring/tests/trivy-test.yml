@@ -1,0 +1,50 @@
+# promtool unit tests for the trivy-alerts group.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 30m
+
+tests:
+  - interval: 30m
+    name: only an increase or a new image alerts, and it clears after a day
+    input_series:
+      # Seven days (336 samples) of history, then the change.
+      - series: 'trivy_image_vulnerabilities{severity="Critical", namespace="science", image_registry="ghcr.io", image_repository="backlog", image_digest="a"}'
+        values: '193x450'
+      - series: 'trivy_image_vulnerabilities{severity="Critical", namespace="monitoring", image_registry="docker.io", image_repository="grew", image_digest="a"}'
+        values: '2x335 5x114'
+      # Upgraded: the new digest has fewer findings and overlaps the old one.
+      - series: 'trivy_image_vulnerabilities{severity="Critical", namespace="media", image_registry="docker.io", image_repository="upgraded", image_digest="a"}'
+        values: '9x340 stale'
+      - series: 'trivy_image_vulnerabilities{severity="Critical", namespace="media", image_registry="docker.io", image_repository="upgraded", image_digest="b"}'
+        values: '_x336 3x113'
+      - series: 'trivy_image_vulnerabilities{severity="Critical", namespace="media", image_registry="docker.io", image_repository="new-bad", image_digest="a"}'
+        values: '_x336 4x113'
+      - series: 'trivy_image_vulnerabilities{severity="Critical", namespace="media", image_registry="docker.io", image_repository="new-clean", image_digest="a"}'
+        values: '_x336 0x113'
+      - series: 'trivy_image_vulnerabilities{severity="High", namespace="media", image_registry="docker.io", image_repository="high-only", image_digest="a"}'
+        values: '1x335 50x114'
+    promql_expr_test:
+      - expr: count by (alertname, image_repository) (ALERTS{alertstate="firing"})
+        eval_time: 7d
+        exp_samples: []
+      - expr: count by (alertname, image_repository) (ALERTS{alertstate="firing"})
+        eval_time: 7d6h
+        exp_samples:
+          - labels: '{alertname="TrivyNewCriticalVulnerabilities", image_repository="grew"}'
+            value: 1
+          - labels: '{alertname="TrivyNewImageWithCriticals", image_repository="new-bad"}'
+            value: 1
+      - expr: count by (alertname, image_repository) (ALERTS{alertstate="firing"})
+        eval_time: 8d6h
+        exp_samples: []
+
+  - interval: 30m
+    name: a fresh Trivy with no history does not report every image as new
+    input_series:
+      - series: 'trivy_image_vulnerabilities{severity="Critical", namespace="media", image_registry="docker.io", image_repository="any", image_digest="a"}'
+        values: '7x40'
+    promql_expr_test:
+      - expr: count(ALERTS{alertstate="firing"})
+        eval_time: 12h
+        exp_samples: []

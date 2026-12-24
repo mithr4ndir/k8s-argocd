@@ -2912,6 +2912,42 @@ kube-prometheus-stack:
     #
     # No CrowdSecLapiErrors rule: in v1.7.6 the LAPI request metrics carry only
     # route and method, no status code, so there is no error count to alert on.
+    # Trivy scans every running image but nothing alerted on the result. The
+    # backlog is hundreds of findings, so these report only what is new compared
+    # with the six days before yesterday, and go quiet by themselves after a day.
+    trivy-alerts:
+      groups:
+        - name: trivy-new-findings
+          rules:
+            - alert: TrivyNewCriticalVulnerabilities
+              # max, not sum: a rollout briefly runs two ReplicaSets of one image.
+              expr: |
+                max by (namespace, image_registry, image_repository) (trivy_image_vulnerabilities{severity="Critical"})
+                > max by (namespace, image_registry, image_repository) (max_over_time(trivy_image_vulnerabilities{severity="Critical"}[6d] offset 1d))
+              for: 30m
+              labels:
+                severity: warning
+                source: trivy
+              annotations:
+                summary: "New critical CVEs in {{ $labels.image_repository }}"
+                description: "{{ $labels.image_registry }}/{{ $labels.image_repository }} in namespace {{ $labels.namespace }} now has {{ $value }} fixable critical CVEs, more than at any time in the previous six days. List them with `kubectl get vulnerabilityreports -n {{ $labels.namespace }}`, then upgrade the image."
+            - alert: TrivyNewImageWithCriticals
+              # The last condition keeps this quiet when Trivy itself has no
+              # history, otherwise every image would look new.
+              expr: |
+                (
+                  max by (namespace, image_registry, image_repository) (trivy_image_vulnerabilities{severity="Critical"}) > 0
+                  unless max by (namespace, image_registry, image_repository) (max_over_time(trivy_image_vulnerabilities{severity="Critical"}[6d] offset 1d))
+                )
+                and on() count(max_over_time(trivy_image_vulnerabilities{severity="Critical"}[6d] offset 1d)) > 0
+              for: 30m
+              labels:
+                severity: warning
+                source: trivy
+              annotations:
+                summary: "New image {{ $labels.image_repository }} has critical CVEs"
+                description: "{{ $labels.image_registry }}/{{ $labels.image_repository }} started running in namespace {{ $labels.namespace }} within the last day with {{ $value }} fixable critical CVEs. Check whether a newer tag fixes them."
+
     crowdsec-alerts:
       groups:
         - name: crowdsec-health
