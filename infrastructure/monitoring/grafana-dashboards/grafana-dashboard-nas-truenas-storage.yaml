@@ -106,7 +106,26 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_pool_health%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -172,7 +191,26 @@ data:
                     "value": 0.9
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_pool_capacity_ratio%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -231,7 +269,26 @@ data:
                     "value": 1099511627776
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_pool_free_bytes%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -291,7 +348,26 @@ data:
                     "value": 0.6
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_pool_fragmentation_ratio%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -340,7 +416,26 @@ data:
                 "fillOpacity": 8,
                 "showPoints": "never"
               },
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_pool_capacity_ratio%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -391,7 +486,26 @@ data:
                 "lineWidth": 2,
                 "fillOpacity": 8,
                 "showPoints": "never"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_pool_free_bytes%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -479,7 +593,26 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22smart_enabled%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -551,7 +684,26 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22smart_device_health%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -611,7 +763,26 @@ data:
                     "value": 900
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20zfs_smart_textfile_last_run_timestamp_seconds%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -660,7 +831,26 @@ data:
                 "cellOptions": {
                   "type": "auto"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Host: truenas",
+                  "url": "/d/node-exporter-full?var-instance=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22smart_power_on_hours%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -739,7 +929,26 @@ data:
                 "lineWidth": 2,
                 "fillOpacity": 8,
                 "showPoints": "never"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22smart_temperature_celsius%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -790,7 +999,26 @@ data:
                 "lineWidth": 2,
                 "fillOpacity": 8,
                 "showPoints": "never"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22smart_crc_error_count%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -962,7 +1190,27 @@ data:
             ]
           },
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28smart_nvme_percentage_used%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__data.fields.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -1143,7 +1391,27 @@ data:
             ]
           },
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28smart_ata_host_written_bytes%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__data.fields.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -1238,7 +1506,26 @@ data:
               "custom": {
                 "lineWidth": 2,
                 "fillOpacity": 0
-              }
+              },
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28smart_nvme_data_written_bytes%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%5B1d%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1310,7 +1597,26 @@ data:
                     "value": 90
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22smart_nvme_percentage_used%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1388,7 +1694,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_disk_reads_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22${device:pipe}%5C%22%7D%5B5m%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1455,7 +1780,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_disk_read_bytes_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22${device:pipe}%5C%22%7D%5B5m%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1514,7 +1858,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_disk_io_time_seconds_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22${device:pipe}%5C%22%7D%5B5m%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1581,7 +1944,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_disk_read_time_seconds_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22${device:pipe}%5C%22%7D%5B5m%5D%29%20%2F%20clamp_min%28rate%28node_disk_reads_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22${device:pipe}%5C%22%7D%5B5m%5D%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1647,7 +2029,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_disk_io_now%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22${device:pipe}%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1745,7 +2146,27 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "Storage overview",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Host: truenas",
+                  "url": "/d/node-exporter-full?var-instance=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this device",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_disk_info%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22sd%5Ba-z%5D%2B%7Cnvme%5B0-9%5D%2Bn%5B0-9%5D%2B%5C%22%7D%29%20and%20on%20%28device%29%20label_replace%28vector%281%29%2C%20%5C%22device%5C%22%2C%20%5C%22${__data.fields.device}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -1928,7 +2349,26 @@ data:
                     "showPoints": "never",
                     "spanNulls": false,
                     "gradientMode": "none"
-                  }
+                  },
+                  "links": [
+                    {
+                      "title": "Storage overview",
+                      "url": "/d/platform-storage?${__url_time_range}"
+                    },
+                    {
+                      "title": "Logs: truenas",
+                      "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                    },
+                    {
+                      "title": "Host: truenas",
+                      "url": "/d/node-exporter-full?var-instance=truenas&${__url_time_range}"
+                    },
+                    {
+                      "title": "Open this query in Explore",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28device%29%20%28rate%28node_disk_read_bytes_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28device%29%20topk%2810%2C%20sum%20by%20%28device%29%20%28increase%28node_disk_read_bytes_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B%24__range%5D%20%40%20end%28%29%29%20%2B%20increase%28node_disk_written_bytes_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B%24__range%5D%20%40%20end%28%29%29%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": []
               },
@@ -1985,7 +2425,26 @@ data:
                     "showPoints": "never",
                     "spanNulls": false,
                     "gradientMode": "none"
-                  }
+                  },
+                  "links": [
+                    {
+                      "title": "Storage overview",
+                      "url": "/d/platform-storage?${__url_time_range}"
+                    },
+                    {
+                      "title": "Logs: truenas",
+                      "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                    },
+                    {
+                      "title": "Host: truenas",
+                      "url": "/d/node-exporter-full?var-instance=truenas&${__url_time_range}"
+                    },
+                    {
+                      "title": "Open this query in Explore",
+                      "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28device%29%20%28rate%28node_disk_reads_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%20%2B%20rate%28node_disk_writes_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28device%29%20topk%2810%2C%20sum%20by%20%28device%29%20%28increase%28node_disk_reads_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B%24__range%5D%20%40%20end%28%29%29%20%2B%20increase%28node_disk_writes_completed_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D~%5C%22zd%5B0-9%5D%2B%5C%22%7D%5B%24__range%5D%20%40%20end%28%29%29%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                      "targetBlank": true
+                    }
+                  ]
                 },
                 "overrides": []
               },
@@ -2076,6 +2535,6 @@ data:
       "timezone": "",
       "title": "Platform / TrueNAS storage and drive health",
       "uid": "nas-truenas-storage",
-      "version": 6,
+      "version": 7,
       "weekStart": ""
     }

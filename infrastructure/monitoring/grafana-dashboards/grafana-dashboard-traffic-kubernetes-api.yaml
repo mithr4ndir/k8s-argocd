@@ -109,7 +109,18 @@ data:
                   }
                 ]
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%7Bjob%3D%5C%22apiserver%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -193,6 +204,25 @@ data:
                       "index": 1
                     }
                   }
+                }
+              ],
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_systemd_unit_state%7Bname%3D%5C%22haproxy.service%5C%22%2Cstate%3D%5C%22active%5C%22%2Cinstance%3D~%5C%22${lb:pipe}%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
                 }
               ]
             },
@@ -279,6 +309,25 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_systemd_unit_state%7Bname%3D%5C%22keepalived.service%5C%22%2Cstate%3D%5C%22active%5C%22%2Cinstance%3D~%5C%22${lb:pipe}%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -351,7 +400,18 @@ data:
                   }
                 ]
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22Server%20k8s-api-backend%2F%5C%22%20%21%3D%20%5C%22%5BWARNING%5D%5C%22%20%7C%3D%20%5C%22is%20DOWN%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -425,7 +485,18 @@ data:
                 ]
               },
               "mappings": [],
-              "decimals": 2
+              "decimals": 2,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28sum%28rate%28apiserver_request_total%7Bjob%3D%5C%22apiserver%5C%22%2Ccode%3D~%5C%225..%5C%22%7D%5B5m%5D%29%29%20or%20vector%280%29%29%20%2F%20sum%28rate%28apiserver_request_total%7Bjob%3D%5C%22apiserver%5C%22%7D%5B5m%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -498,7 +569,18 @@ data:
                   }
                 ]
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22histogram_quantile%280.99%2C%20sum%20by%20%28le%29%20%28rate%28apiserver_request_duration_seconds_bucket%7Bjob%3D%5C%22apiserver%5C%22%2Cverb%21~%5C%22WATCH%7CCONNECT%5C%22%7D%5B5m%5D%29%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -589,7 +671,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22k8s-api-backend%2F%5C%22%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22haproxy%5C%5C%5C%5C%5B%5C%5C%5C%5Cd%2B%5C%5C%5C%5C%5D%3A%20%28%3FP%3Cclient%3E%5B0-9.%5D%2B%29%3A%5C%5C%5C%5Cd%2B%20%5C%5C%5C%5C%5B%5B%5E%5C%5C%5C%5C%5D%5D%2B%5C%5C%5C%5C%5D%20%5C%5C%5C%5CS%2B%20%5B%5E%2F%20%5D%2B%2F%28%3FP%3Cserver%3E%5C%5C%5C%5CS%2B%29%20-%3F%5C%5C%5C%5Cd%2B%2F-%3F%5C%5C%5C%5Cd%2B%2F%28%3FP%3Cduration%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cbytes%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cended%3E%5C%5C%5C%5CS%2B%29%20%5C%22%20%7C%20client%20%21%3D%20%5C%22%5C%22%20%7C%20server%20%3D~%20%5C%22${backend:pipe}%5C%22%20%7C%20server%3D%5C%22${__field.labels.server}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -664,7 +757,26 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.host}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.host}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22k8s-api-backend%2F%5C%22%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22haproxy%5C%5C%5C%5C%5B%5C%5C%5C%5Cd%2B%5C%5C%5C%5C%5D%3A%20%28%3FP%3Cclient%3E%5B0-9.%5D%2B%29%3A%5C%5C%5C%5Cd%2B%20%5C%5C%5C%5C%5B%5B%5E%5C%5C%5C%5C%5D%5D%2B%5C%5C%5C%5C%5D%20%5C%5C%5C%5CS%2B%20%5B%5E%2F%20%5D%2B%2F%28%3FP%3Cserver%3E%5C%5C%5C%5CS%2B%29%20-%3F%5C%5C%5C%5Cd%2B%2F-%3F%5C%5C%5C%5Cd%2B%2F%28%3FP%3Cduration%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cbytes%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cended%3E%5C%5C%5C%5CS%2B%29%20%5C%22%20%7C%20client%20%21%3D%20%5C%22%5C%22%20%7C%20server%20%3D~%20%5C%22${backend:pipe}%5C%22%20%7C%20host%3D%5C%22${__field.labels.host}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -739,7 +851,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22k8s-api-backend%2F%5C%22%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22haproxy%5C%5C%5C%5C%5B%5C%5C%5C%5Cd%2B%5C%5C%5C%5C%5D%3A%20%28%3FP%3Cclient%3E%5B0-9.%5D%2B%29%3A%5C%5C%5C%5Cd%2B%20%5C%5C%5C%5C%5B%5B%5E%5C%5C%5C%5C%5D%5D%2B%5C%5C%5C%5C%5D%20%5C%5C%5C%5CS%2B%20%5B%5E%2F%20%5D%2B%2F%28%3FP%3Cserver%3E%5C%5C%5C%5CS%2B%29%20-%3F%5C%5C%5C%5Cd%2B%2F-%3F%5C%5C%5C%5Cd%2B%2F%28%3FP%3Cduration%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cbytes%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cended%3E%5C%5C%5C%5CS%2B%29%20%5C%22%20%7C%20client%20%21%3D%20%5C%22%5C%22%20%7C%20server%20%3D~%20%5C%22${backend:pipe}%5C%22%20%7C%20ended%3D%5C%22${__field.labels.ended}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -814,7 +937,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22k8s-api-backend%2F%5C%22%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22haproxy%5C%5C%5C%5C%5B%5C%5C%5C%5Cd%2B%5C%5C%5C%5C%5D%3A%20%28%3FP%3Cclient%3E%5B0-9.%5D%2B%29%3A%5C%5C%5C%5Cd%2B%20%5C%5C%5C%5C%5B%5B%5E%5C%5C%5C%5C%5D%5D%2B%5C%5C%5C%5C%5D%20%5C%5C%5C%5CS%2B%20%5B%5E%2F%20%5D%2B%2F%28%3FP%3Cserver%3E%5C%5C%5C%5CS%2B%29%20-%3F%5C%5C%5C%5Cd%2B%2F-%3F%5C%5C%5C%5Cd%2B%2F%28%3FP%3Cduration%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cbytes%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cended%3E%5C%5C%5C%5CS%2B%29%20%5C%22%20%7C%20client%20%21%3D%20%5C%22%5C%22%20%7C%20server%20%3D~%20%5C%22${backend:pipe}%5C%22%20%7C%20client%3D%5C%22${__field.labels.client}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -892,7 +1026,18 @@ data:
                   }
                 ]
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22k8s-api-backend%2F%5C%22%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22haproxy%5C%5C%5C%5C%5B%5C%5C%5C%5Cd%2B%5C%5C%5C%5C%5D%3A%20%28%3FP%3Cclient%3E%5B0-9.%5D%2B%29%3A%5C%5C%5C%5Cd%2B%20%5C%5C%5C%5C%5B%5B%5E%5C%5C%5C%5C%5D%5D%2B%5C%5C%5C%5C%5D%20%5C%5C%5C%5CS%2B%20%5B%5E%2F%20%5D%2B%2F%28%3FP%3Cserver%3E%5C%5C%5C%5CS%2B%29%20-%3F%5C%5C%5C%5Cd%2B%2F-%3F%5C%5C%5C%5Cd%2B%2F%28%3FP%3Cduration%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cbytes%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cended%3E%5C%5C%5C%5CS%2B%29%20%5C%22%20%7C%20client%20%21%3D%20%5C%22%5C%22%20%7C%20server%20%3D~%20%5C%22${backend:pipe}%5C%22%20%7C%20server%3D%5C%22${__field.labels.server}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1003,7 +1148,18 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22k8s-api-backend%2F%5C%22%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22haproxy%5C%5C%5C%5C%5B%5C%5C%5C%5Cd%2B%5C%5C%5C%5C%5D%3A%20%28%3FP%3Cclient%3E%5B0-9.%5D%2B%29%3A%5C%5C%5C%5Cd%2B%20%5C%5C%5C%5C%5B%5B%5E%5C%5C%5C%5C%5D%5D%2B%5C%5C%5C%5C%5D%20%5C%5C%5C%5CS%2B%20%5B%5E%2F%20%5D%2B%2F%28%3FP%3Cserver%3E%5C%5C%5C%5CS%2B%29%20-%3F%5C%5C%5C%5Cd%2B%2F-%3F%5C%5C%5C%5Cd%2B%2F%28%3FP%3Cduration%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cbytes%3E%5C%5C%5C%5C%2B%3F%5C%5C%5C%5Cd%2B%29%20%28%3FP%3Cended%3E%5C%5C%5C%5CS%2B%29%20%5C%22%20%7C%20client%20%21%3D%20%5C%22%5C%22%20%7C%20server%20%3D~%20%5C%22${backend:pipe}%5C%22%20%7C%20client%3D%5C%22${__data.fields.client}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1089,7 +1245,14 @@ data:
             "y": 22,
             "w": 24,
             "h": 7
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22haproxy.log%5C%22%2C%20host%3D~%5C%22${lb:pipe}%5C%22%7D%20%7C%3D%20%5C%22Server%20k8s-api-backend%2F%5C%22%20%21%3D%20%5C%22%5BWARNING%5D%5C%22%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "type": "row",
@@ -1155,7 +1318,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this verb",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28apiserver_request_total%7Bjob%3D%5C%22apiserver%5C%22%2Cverb%3D~%5C%22${verb:pipe}%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28verb%29%20label_replace%28vector%281%29%2C%20%5C%22verb%5C%22%2C%20%5C%22${__field.labels.verb}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1231,7 +1405,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28%28histogram_quantile%280.99%2C%20sum%20by%20%28le%2C%20verb%29%20%28rate%28apiserver_request_duration_seconds_bucket%7Bjob%3D%5C%22apiserver%5C%22%2Cverb%3D~%5C%22${verb:pipe}%5C%22%2Cverb%21~%5C%22WATCH%7CCONNECT%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%3E%3D%200%29%20or%20%28sum%20without%20%28le%29%20%28sum%20by%20%28le%2C%20verb%29%20%28rate%28apiserver_request_duration_seconds_bucket%7Bjob%3D%5C%22apiserver%5C%22%2Cverb%3D~%5C%22${verb:pipe}%5C%22%2Cverb%21~%5C%22WATCH%7CCONNECT%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%2A%200%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1307,7 +1492,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this code",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28apiserver_request_total%7Bjob%3D%5C%22apiserver%5C%22%2Ccode%3D~%5C%225..%7C429%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28code%29%20label_replace%28vector%281%29%2C%20%5C%22code%5C%22%2C%20%5C%22${__field.labels.code}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1383,7 +1579,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28apiserver_request_total%7Bjob%3D%5C%22apiserver%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1459,7 +1666,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28apiserver_longrunning_requests%7Bjob%3D%5C%22apiserver%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1535,7 +1753,18 @@ data:
                 ]
               },
               "mappings": [],
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "HAProxy log",
+                  "url": "/d/vm-log-explorer?var-host=nginx1&var-app=haproxy.log&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this resource",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28apiserver_request_total%7Bjob%3D%5C%22apiserver%5C%22%2Cresource%21%3D%5C%22%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28resource%29%20label_replace%28vector%281%29%2C%20%5C%22resource%5C%22%2C%20%5C%22${__field.labels.resource}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1702,6 +1931,6 @@ data:
       "timezone": "browser",
       "title": "Traffic / Kubernetes API and HAProxy",
       "uid": "traffic-kubernetes-api",
-      "version": 2,
+      "version": 3,
       "weekStart": ""
     }

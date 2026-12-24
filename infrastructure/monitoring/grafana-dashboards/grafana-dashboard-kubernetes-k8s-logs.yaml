@@ -22,16 +22,26 @@ data:
       "panels": [
         {
           "collapsed": false,
-          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
           "id": 1,
           "title": "Overview",
           "type": "row"
         },
         {
-          "datasource": { "type": "loki", "uid": "${datasource}" },
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "palette-classic" },
+              "color": {
+                "mode": "palette-classic"
+              },
               "custom": {
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
@@ -43,21 +53,54 @@ data:
                 "lineWidth": 1,
                 "pointSize": 5,
                 "showPoints": "never",
-                "stacking": { "group": "A", "mode": "normal" }
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                }
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods in this namespace",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__field.labels.namespace}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bjob%3D%5C%22kubernetes%5C%22%2C%20namespace%3D~%5C%22${namespace:pipe}%5C%22%2C%20app%3D~%5C%22${app:pipe}%5C%22%7D%20%7C%20namespace%3D%5C%22${__field.labels.namespace}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
-          "gridPos": { "h": 6, "w": 24, "x": 0, "y": 1 },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 1
+          },
           "id": 2,
           "options": {
-            "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" },
-            "tooltip": { "mode": "multi", "sort": "desc" }
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${datasource}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${datasource}"
+              },
               "expr": "sum by (namespace) (count_over_time({job=\"kubernetes\", namespace=~\"$namespace\", app=~\"$app\"} [$__interval]))",
               "legendFormat": "{{namespace}}",
               "refId": "A"
@@ -67,10 +110,15 @@ data:
           "type": "timeseries"
         },
         {
-          "datasource": { "type": "loki", "uid": "${datasource}" },
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "palette-classic" },
+              "color": {
+                "mode": "palette-classic"
+              },
               "custom": {
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
@@ -82,21 +130,46 @@ data:
                 "lineWidth": 1,
                 "pointSize": 5,
                 "showPoints": "never",
-                "stacking": { "group": "A", "mode": "normal" }
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                }
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bjob%3D%5C%22kubernetes%5C%22%2C%20namespace%3D~%5C%22${namespace:pipe}%5C%22%2C%20app%3D~%5C%22${app:pipe}%5C%22%7D%20%7C%20app%3D%5C%22${__field.labels.app}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
-          "gridPos": { "h": 6, "w": 24, "x": 0, "y": 7 },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 7
+          },
           "id": 5,
           "options": {
-            "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" },
-            "tooltip": { "mode": "multi", "sort": "desc" }
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${datasource}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${datasource}"
+              },
               "expr": "sum by (app) (count_over_time({job=\"kubernetes\", namespace=~\"$namespace\", app=~\"$app\"} [$__interval]))",
               "legendFormat": "{{app}}",
               "refId": "A"
@@ -107,14 +180,27 @@ data:
         },
         {
           "collapsed": false,
-          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 13 },
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 13
+          },
           "id": 3,
           "title": "Logs",
           "type": "row"
         },
         {
-          "datasource": { "type": "loki", "uid": "${datasource}" },
-          "gridPos": { "h": 20, "w": 24, "x": 0, "y": 14 },
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 20,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
           "id": 4,
           "options": {
             "dedupStrategy": "none",
@@ -128,21 +214,38 @@ data:
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${datasource}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${datasource}"
+              },
               "expr": "{job=\"kubernetes\", namespace=~\"$namespace\", app=~\"$app\", pod=~\"$pod\"} |= `$search` | json | line_format `{{.message}}`",
               "refId": "A"
             }
           ],
           "title": "Kubernetes Logs",
-          "type": "logs"
+          "type": "logs",
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bjob%3D%5C%22kubernetes%5C%22%2C%20namespace%3D~%5C%22${namespace:pipe}%5C%22%2C%20app%3D~%5C%22${app:pipe}%5C%22%2C%20pod%3D~%5C%22${pod:pipe}%5C%22%7D%20%7C%3D%20%60${search}%60%20%7C%20json%20%7C%20line_format%20%60%7B%7B.message%7D%7D%60%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         }
       ],
       "schemaVersion": 39,
-      "tags": ["logs", "kubernetes", "loki"],
+      "tags": [
+        "logs",
+        "kubernetes",
+        "loki"
+      ],
       "templating": {
         "list": [
           {
-            "current": { "text": "Loki", "value": "Loki" },
+            "current": {
+              "text": "Loki",
+              "value": "Loki"
+            },
             "hide": 0,
             "includeAll": false,
             "label": "Datasource",
@@ -155,8 +258,14 @@ data:
           },
           {
             "allValue": ".*",
-            "current": { "text": "All", "value": "$__all" },
-            "datasource": { "type": "loki", "uid": "${datasource}" },
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "loki",
+              "uid": "${datasource}"
+            },
             "definition": "label_values({job=\"kubernetes\"}, namespace)",
             "hide": 0,
             "includeAll": true,
@@ -170,8 +279,14 @@ data:
           },
           {
             "allValue": ".*",
-            "current": { "text": "All", "value": "$__all" },
-            "datasource": { "type": "loki", "uid": "${datasource}" },
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "loki",
+              "uid": "${datasource}"
+            },
             "definition": "label_values({job=\"kubernetes\", namespace=~\"$namespace\"}, app)",
             "hide": 0,
             "includeAll": true,
@@ -185,8 +300,14 @@ data:
           },
           {
             "allValue": ".*",
-            "current": { "text": "All", "value": "$__all" },
-            "datasource": { "type": "loki", "uid": "${datasource}" },
+            "current": {
+              "text": "All",
+              "value": "$__all"
+            },
+            "datasource": {
+              "type": "loki",
+              "uid": "${datasource}"
+            },
             "definition": "label_values({job=\"kubernetes\", namespace=~\"$namespace\", app=~\"$app\"}, pod)",
             "hide": 0,
             "includeAll": true,
@@ -199,20 +320,32 @@ data:
             "type": "query"
           },
           {
-            "current": { "text": "", "value": "" },
+            "current": {
+              "text": "",
+              "value": ""
+            },
             "hide": 0,
             "label": "Search",
             "name": "search",
-            "options": [{ "selected": true, "text": "", "value": "" }],
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              }
+            ],
             "query": "",
             "type": "textbox"
           }
         ]
       },
-      "time": { "from": "now-1h", "to": "now" },
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
       "timepicker": {},
       "timezone": "browser",
       "title": "Kubernetes / Logs",
       "uid": "k8s-log-explorer",
-      "version": 2
+      "version": 3
     }

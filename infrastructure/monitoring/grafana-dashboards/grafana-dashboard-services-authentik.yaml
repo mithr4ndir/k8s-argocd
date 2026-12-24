@@ -31,7 +31,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 2,
+      "version": 3,
       "annotations": {
         "list": []
       },
@@ -148,6 +148,25 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%7Bjob%3D%5C%22authentik%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -216,7 +235,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22authentik_tasks_workers%7Bjob%3D%5C%22authentik%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -284,7 +318,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28outpost_name%29%20%28authentik_outpost_connection%7Bjob%3D%5C%22authentik%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -357,7 +406,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28django_http_responses_total_by_status_total%7Bjob%3D%5C%22authentik%5C%22%2Cstatus%3D~%5C%225..%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -421,7 +485,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this version",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28authentik_tasks_workers%7Bjob%3D%5C%22authentik%5C%22%7D%29%20and%20on%20%28version%29%20label_replace%28vector%281%29%2C%20%5C%22version%5C%22%2C%20%5C%22${__field.labels.version}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -502,6 +581,25 @@ data:
                       "color": "green"
                     }
                   }
+                }
+              ],
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%7Bjob%3D%5C%22vm-node-exporter%5C%22%2Cinstance%3D%5C%22authentik%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
                 }
               ]
             },
@@ -584,7 +682,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this dest",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28authentik_main_request_duration_seconds_count%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28dest%29%20label_replace%28vector%281%29%2C%20%5C%22dest%5C%22%2C%20%5C%22${__field.labels.dest}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -649,7 +762,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this status",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28django_http_responses_total_by_status_total%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28status%29%20label_replace%28vector%281%29%2C%20%5C%22status%5C%22%2C%20%5C%22${__field.labels.status}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -726,7 +854,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28%28histogram_quantile%280.5%2C%20sum%20by%20%28le%29%20%28rate%28authentik_main_request_duration_seconds_bucket%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%3E%3D%200%29%20or%20%28sum%20without%20%28le%29%20%28sum%20by%20%28le%29%20%28rate%28authentik_main_request_duration_seconds_bucket%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%2A%200%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -791,7 +934,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this view",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28django_http_requests_total_by_view_transport_method_total%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28view%29%20label_replace%28vector%281%29%2C%20%5C%22view%5C%22%2C%20%5C%22${__field.labels.view}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -856,7 +1014,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22topk%2810%2C%20sum%20by%20%28view%29%20%28rate%28django_http_requests_latency_seconds_by_view_method_sum%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2F%20clamp_min%28sum%20by%20%28view%29%20%28rate%28django_http_requests_latency_seconds_by_view_method_count%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%2C%201e-9%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -946,7 +1119,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28django_db_execute_total%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1011,7 +1199,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28%28histogram_quantile%280.95%2C%20sum%20by%20%28le%29%20%28rate%28django_db_query_duration_seconds_bucket%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%3E%3D%200%29%20or%20%28sum%20without%20%28le%29%20%28sum%20by%20%28le%29%20%28rate%28django_db_query_duration_seconds_bucket%7Bjob%3D%5C%22authentik%5C%22%7D%5B%24__rate_interval%5D%29%29%29%20%2A%200%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1076,7 +1279,22 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22process_resident_memory_bytes%7Bjob%3D%5C%22authentik%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1167,7 +1385,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%221%20-%20avg%28rate%28node_cpu_seconds_total%7Binstance%3D%5C%22authentik%5C%22%2Cmode%3D%5C%22idle%5C%22%7D%5B%24__rate_interval%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1244,7 +1477,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_memory_MemTotal_bytes%7Binstance%3D%5C%22authentik%5C%22%7D%20-%20node_memory_MemAvailable_bytes%7Binstance%3D%5C%22authentik%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1320,7 +1572,22 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_network_receive_bytes_total%7Binstance%3D%5C%22authentik%5C%22%2Cdevice%21~%5C%22lo%7Cveth.%2A%7Cdocker.%2A%7Cbr-.%2A%5C%22%7D%5B%24__rate_interval%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1386,7 +1653,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Host: authentik",
+                  "url": "/d/node-exporter-full?var-instance=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Logs: authentik",
+                  "url": "/d/vm-log-explorer?var-host=authentik&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this mountpoint",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%281%20-%20node_filesystem_avail_bytes%7Binstance%3D%5C%22authentik%5C%22%2Cfstype%21~%5C%22tmpfs%7Coverlay%7Csquashfs%7Cramfs%7Cvfat%7Cdevtmpfs%5C%22%7D%20%2F%20node_filesystem_size_bytes%7Binstance%3D%5C%22authentik%5C%22%7D%29%20and%20on%20%28mountpoint%29%20label_replace%28vector%281%29%2C%20%5C%22mountpoint%5C%22%2C%20%5C%22${__field.labels.mountpoint}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },

@@ -33,7 +33,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 2,
+      "version": 3,
       "annotations": {
         "list": []
       },
@@ -136,7 +136,23 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%20%3D%3D%200%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -205,7 +221,23 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28prometheus_rule_evaluation_failures_total%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -274,7 +306,23 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28alertmanager_notifications_failed_total%7Bjob%3D%5C%22kube-prometheus-stack-alertmanager%5C%22%2Ccontainer%3D%5C%22alertmanager%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -342,7 +390,23 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22alertmanager_cluster_members%7Bjob%3D%5C%22kube-prometheus-stack-alertmanager%5C%22%2Ccontainer%3D%5C%22alertmanager%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -424,6 +488,22 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22min%28prometheus_config_last_reload_successful%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%29%20%2A%20min%28alertmanager_config_last_reload_successful%7Bjob%3D%5C%22kube-prometheus-stack-alertmanager%5C%22%2Ccontainer%3D%5C%22alertmanager%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -497,7 +577,23 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28container_memory_working_set_bytes%7Bnamespace%3D%5C%22monitoring%5C%22%2Cpod%3D~%5C%22prometheus-.%2A%5C%22%2Ccontainer%3D%5C%22prometheus%5C%22%7D%29%20%2F%20max%28kube_pod_container_resource_limits%7Bnamespace%3D%5C%22monitoring%5C%22%2Cpod%3D~%5C%22prometheus-.%2A%5C%22%2Ccontainer%3D%5C%22prometheus%5C%22%2Cresource%3D%5C%22memory%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -562,7 +658,23 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20min%28prometheus_tsdb_lowest_timestamp_seconds%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -630,7 +742,23 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22ALERTS%7Balertstate%3D%5C%22firing%5C%22%2Calertname%21~%5C%22Watchdog%7CInfoInhibitor%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -712,7 +840,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this job",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28up%29%20and%20on%20%28job%29%20label_replace%28vector%281%29%2C%20%5C%22job%5C%22%2C%20%5C%22${__field.labels.job}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -777,7 +921,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this job",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28scrape_duration_seconds%29%20and%20on%20%28job%29%20label_replace%28vector%281%29%2C%20%5C%22job%5C%22%2C%20%5C%22${__field.labels.job}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -842,7 +1002,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this job",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28scrape_samples_post_metric_relabeling%29%20and%20on%20%28job%29%20label_replace%28vector%281%29%2C%20%5C%22job%5C%22%2C%20%5C%22${__field.labels.job}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -920,7 +1096,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22prometheus_tsdb_head_series%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -985,7 +1177,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28prometheus_tsdb_head_samples_appended_total%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%5B%24__rate_interval%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1062,7 +1270,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22prometheus_tsdb_storage_blocks_bytes%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1127,7 +1351,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this slice",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28prometheus_engine_query_duration_seconds%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%2Cquantile%3D%5C%220.9%5C%22%7D%29%20and%20on%20%28slice%29%20label_replace%28vector%281%29%2C%20%5C%22slice%5C%22%2C%20%5C%22${__field.labels.slice}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1192,7 +1432,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this rule group",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28label_replace%28prometheus_rule_group_last_duration_seconds%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%2C%20%5C%22rule_group%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22rule_group%5C%22%2C%20%5C%22.%2A%3B%28.%2B%29%5C%22%29%29%20and%20on%20%28rule_group%29%20label_replace%28vector%281%29%2C%20%5C%22rule_group%5C%22%2C%20%5C%22${__field.labels.rule_group}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1270,7 +1526,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28prometheus_rule_group_iterations_missed_total%7Bjob%3D%5C%22kube-prometheus-stack-prometheus%5C%22%7D%5B%24__rate_interval%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1349,7 +1621,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this state",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28alertmanager_alerts%7Bjob%3D%5C%22kube-prometheus-stack-alertmanager%5C%22%2Ccontainer%3D%5C%22alertmanager%5C%22%7D%29%20and%20on%20%28state%29%20label_replace%28vector%281%29%2C%20%5C%22state%5C%22%2C%20%5C%22${__field.labels.state}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1416,7 +1704,23 @@ data:
               },
               "min": 0,
               "decimals": 0,
-              "noValue": "none sent"
+              "noValue": "none sent",
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this integration",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28increase%28alertmanager_notifications_total%7Bjob%3D%5C%22kube-prometheus-stack-alertmanager%5C%22%2Ccontainer%3D%5C%22alertmanager%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28integration%29%20label_replace%28vector%281%29%2C%20%5C%22integration%5C%22%2C%20%5C%22${__field.labels.integration}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1482,7 +1786,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this integration",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28increase%28alertmanager_notifications_failed_total%7Bjob%3D%5C%22kube-prometheus-stack-alertmanager%5C%22%2Ccontainer%3D%5C%22alertmanager%5C%22%2Cintegration%3D~%5C%22discord%7Cwebhook%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28integration%29%20label_replace%28vector%281%29%2C%20%5C%22integration%5C%22%2C%20%5C%22${__field.labels.integration}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1560,7 +1880,23 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this status code",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28grafana_http_request_duration_seconds_count%7Bjob%3D%5C%22kube-prometheus-stack-grafana%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28status_code%29%20label_replace%28vector%281%29%2C%20%5C%22status_code%5C%22%2C%20%5C%22${__field.labels.status_code}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1626,7 +1962,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "no queries in this range"
+              "noValue": "no queries in this range",
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28datasource%29%20%28rate%28grafana_datasource_request_duration_seconds_sum%7Bjob%3D%5C%22kube-prometheus-stack-grafana%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2F%20clamp_min%28sum%20by%20%28datasource%29%20%28rate%28grafana_datasource_request_duration_seconds_count%7Bjob%3D%5C%22kube-prometheus-stack-grafana%5C%22%7D%5B%24__rate_interval%5D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1704,7 +2056,23 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22grafana_database_conn_in_use%7Bjob%3D%5C%22kube-prometheus-stack-grafana%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1783,7 +2151,27 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 3
+              "decimals": 3,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_cpu_usage_seconds_total%7Bnamespace%3D%5C%22monitoring%5C%22%2Cpod%3D~%5C%22prometheus-.%2A%7Calertmanager-.%2A%7Ckube-prometheus-stack-grafana-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1848,7 +2236,27 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28container_memory_working_set_bytes%7Bnamespace%3D%5C%22monitoring%5C%22%2Cpod%3D~%5C%22prometheus-.%2A%7Calertmanager-.%2A%7Ckube-prometheus-stack-grafana-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1924,7 +2332,27 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Monitoring pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=monitoring&${__url_time_range}"
+                },
+                {
+                  "title": "Targets in Prometheus",
+                  "url": "http://192.168.1.230:9090/targets",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_network_receive_bytes_total%7Bnamespace%3D%5C%22monitoring%5C%22%2Cpod%3D~%5C%22prometheus-.%2A%7Calertmanager-.%2A%7Ckube-prometheus-stack-grafana-.%2A%5C%22%2Cinterface%3D%5C%22eth0%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },

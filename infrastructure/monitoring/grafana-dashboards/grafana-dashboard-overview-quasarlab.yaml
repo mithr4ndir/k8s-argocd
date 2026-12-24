@@ -81,7 +81,19 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "These alerts in Alertmanager",
+                  "url": "http://192.168.1.233:9093/#/alerts?filter=%7Bseverity%3D%22critical%22%7D",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28ALERTS%7Balertstate%3D%5C%22firing%5C%22%2Cseverity%3D%5C%22critical%5C%22%7D%29%20or%200%20%2A%20sum%28ALERTS%7Balertname%3D%5C%22Watchdog%5C%22%2Calertstate%3D%5C%22firing%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -144,7 +156,19 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "These alerts in Alertmanager",
+                  "url": "http://192.168.1.233:9093/#/alerts?filter=%7Bseverity%3D%22warning%22%7D",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28ALERTS%7Balertstate%3D%5C%22firing%5C%22%2Cseverity%3D%5C%22warning%5C%22%7D%29%20or%200%20%2A%20sum%28ALERTS%7Balertname%3D%5C%22Watchdog%5C%22%2Calertstate%3D%5C%22firing%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -203,7 +227,19 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Open Alertmanager",
+                  "url": "http://192.168.1.233:9093/#/alerts",
+                  "targetBlank": true
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22alertmanager_alerts%7Bstate%3D%5C%22active%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -266,7 +302,18 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Proxmox hosts",
+                  "url": "/d/platform-proxmox-hosts?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%221%20-%20max%20by%20%28id%29%20%28pve_up%7Bid%3D~%5C%22node%2F.%2A%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -329,7 +376,18 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Kubernetes nodes",
+                  "url": "/d/k8s-node-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_node_status_condition%7Bcondition%3D%5C%22Ready%5C%22%2Cstatus%3D~%5C%22false%7Cunknown%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -392,7 +450,18 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Workloads that are not running",
+                  "url": "/d/k8s-workloads?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_pod_status_ready%7Bcondition%3D%5C%22false%5C%22%7D%20unless%20on%20%28namespace%2C%20pod%29%20%28kube_pod_status_phase%7Bphase%3D%5C%22Succeeded%5C%22%7D%20%3D%3D%201%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -455,7 +524,22 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "VM fleet",
+                  "url": "/d/quasarlab-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Proxmox VMs",
+                  "url": "/d/proxmox-vms-overview?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%221%20-%20up%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -518,7 +602,22 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Pools and vdevs",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_zfs_zpool_state%7Bstate%21%3D%5C%22online%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -571,7 +670,27 @@ data:
                 "cellOptions": {
                   "type": "auto"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "This alert in Alertmanager",
+                  "url": "http://192.168.1.233:9093/#/alerts?filter=%7Balertname%3D%22${__data.fields.alertname}%22%7D",
+                  "targetBlank": true
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28alertname%2C%20severity%2C%20instance%2C%20namespace%29%20%28ALERTS%7Balertstate%3D%5C%22firing%5C%22%2Cseverity%3D~%5C%22critical%7Cwarning%5C%22%7D%29%20or%20%28label_replace%28label_replace%280%20%2A%20sum%28ALERTS%7Balertname%3D%5C%22Watchdog%5C%22%2Calertstate%3D%5C%22firing%5C%22%7D%29%2C%20%5C%22alertname%5C%22%2C%20%5C%22None%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%2C%20%5C%22severity%5C%22%2C%20%5C%22ok%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20unless%20on%20%28%29%20ALERTS%7Balertstate%3D%5C%22firing%5C%22%2Cseverity%3D~%5C%22critical%7Cwarning%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -729,7 +848,26 @@ data:
                   }
                 ]
               },
-              "max": 108000
+              "max": 108000,
+              "links": [
+                {
+                  "title": "Backups",
+                  "url": "/d/operations-backups?${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%20by%20%28instance%29%20%28pbs_snapshot_last_complete_timestamp_seconds%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -799,7 +937,23 @@ data:
                 "fillOpacity": 10,
                 "showPoints": "never"
               },
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Proxmox hosts",
+                  "url": "/d/platform-proxmox-hosts?${__url_time_range}"
+                },
+                {
+                  "title": "Open in Proxmox",
+                  "url": "https://192.168.1.10:8006/#v1:0:=${__field.labels.id}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this id",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pve_cpu_usage_ratio%7Bid%3D~%5C%22node%2F.%2A%5C%22%7D%29%20and%20on%20%28id%29%20label_replace%28vector%281%29%2C%20%5C%22id%5C%22%2C%20%5C%22${__field.labels.id}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -853,7 +1007,23 @@ data:
                 "fillOpacity": 10,
                 "showPoints": "never"
               },
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Proxmox hosts",
+                  "url": "/d/platform-proxmox-hosts?${__url_time_range}"
+                },
+                {
+                  "title": "Open in Proxmox",
+                  "url": "https://192.168.1.10:8006/#v1:0:=${__field.labels.id}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28id%29%20%28pve_memory_usage_bytes%7Bid%3D~%5C%22node%2F.%2A%5C%22%7D%29%20%2F%20max%20by%20%28id%29%20%28pve_memory_size_bytes%7Bid%3D~%5C%22node%2F.%2A%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -932,7 +1102,18 @@ data:
                   }
                 ]
               },
-              "max": 1
+              "max": 1,
+              "links": [
+                {
+                  "title": "Storage",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22label_replace%28%28pve_disk_usage_bytes%7Bid%3D~%5C%22storage%2F.%2A%5C%22%7D%20%2F%20pve_disk_size_bytes%29%20and%20on%20%28id%2C%20instance%29%20%28pve_storage_shared%20%3D%3D%201%29%2C%20%5C%22storage%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22id%5C%22%2C%20%5C%22storage%2F%5B%5E%2F%5D%2B%2F%28.%2A%29%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1000,7 +1181,30 @@ data:
                     "value": 2000000000000.0
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Storage",
+                  "url": "/d/platform-storage?${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_filesystem_avail_bytes%7Binstance%3D%5C%22truenas%5C%22%2Cmountpoint%3D%5C%22%2Fmnt%2Ftank%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1067,7 +1271,18 @@ data:
                     "value": 0.9
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Capacity per node",
+                  "url": "/d/k8s-cluster-overview?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28container_memory_working_set_bytes%7Bcontainer%21%3D%5C%22%5C%22%2Ccontainer%21%3D%5C%22POD%5C%22%7D%29%20%2F%20sum%28kube_node_status_allocatable%7Bresource%3D%5C%22memory%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1172,6 +1387,26 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Failed runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/?status=failed",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Last run of every playbook",
+                  "url": "/d/operations-automation?${__url_time_range}"
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22ansible_run_success%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -1247,7 +1482,27 @@ data:
                     "value": 4200
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Last run of every playbook",
+                  "url": "/d/operations-automation?${__url_time_range}"
+                },
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%28ansible_run_timestamp_seconds%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1310,7 +1565,27 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Failed runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/?status=failed",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Last run of every playbook",
+                  "url": "/d/operations-automation?${__url_time_range}"
+                },
+                {
+                  "title": "Failed task output in the log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&var-search=fatal%3A&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22ansible_playbook_success%20%3D%3D%200%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1377,7 +1652,30 @@ data:
                     "value": 200
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "1Password quota",
+                  "url": "/d/onepassword-quota?${__url_time_range}"
+                },
+                {
+                  "title": "Secrets and 1Password callers",
+                  "url": "/d/operations-secrets?${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22onepassword_ratelimit_remaining%7Btype%3D%5C%22account%5C%22%2Caction%3D%5C%22read_write%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1456,6 +1754,29 @@ data:
                       "index": 1
                     }
                   }
+                }
+              ],
+              "links": [
+                {
+                  "title": "Secrets and 1Password callers",
+                  "url": "/d/operations-secrets?${__url_time_range}"
+                },
+                {
+                  "title": "Kill switch in the log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-search=killswitch&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22onepassword_killswitch_active%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
                 }
               ]
             },
@@ -1703,5 +2024,5 @@ data:
       "timezone": "browser",
       "title": "Overview / QuasarLab",
       "uid": "overview-quasarlab",
-      "version": 2
+      "version": 3
     }

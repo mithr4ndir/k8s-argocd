@@ -56,7 +56,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -118,7 +125,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%5C%22filterlog%5C%22%20%7C%3D%20%5C%22%2Cblock%2C%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -180,7 +194,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%5C%22rc.gateway_alarm%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -242,7 +263,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%60%5C%22appname%5C%22%3A%5C%22sshguard%5C%22%60%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -311,7 +339,14 @@ data:
                   "mode": "normal"
                 }
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D~%5C%22${appname:pipe}%5C%22%20%7C%20appname%3D%5C%22${__field.labels.appname}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -378,7 +413,14 @@ data:
                   "mode": "normal"
                 }
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20iface%3D%5C%22${__field.labels.iface}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -449,7 +491,14 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Csport%3E%2C%3Cdport%3E%2C%3C_%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20proto%3D~%5C%22tcp%7Cudp%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20dport%3D~%5C%22${dport}%5C%22%20%7C%20dport%3D%5C%22${__field.labels.dport}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -514,7 +563,14 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20src%3D%5C%22${__field.labels.src}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -579,7 +635,14 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20proto%3D%5C%22${__field.labels.proto}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -660,7 +723,14 @@ data:
             }
           ],
           "title": "Firewall log (parsed, IPv4 TCP/UDP)",
-          "type": "logs"
+          "type": "logs",
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Csport%3E%2C%3Cdport%3E%2C%3C_%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20proto%3D~%5C%22tcp%7Cudp%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20dport%3D~%5C%22${dport}%5C%22%20%7C%20line_format%20%5C%22%7B%7B.action%7D%7D%20%7B%7B.dir%7D%7D%20%7B%7B.iface%7D%7D%20%7B%7B.proto%7D%7D%20%7B%7B.src%7D%7D%3A%7B%7B.sport%7D%7D%20to%20%7B%7B.dst%7D%7D%3A%7B%7B.dport%7D%7D%20rule%20%7B%7B.rule%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "collapsed": false,
@@ -710,7 +780,14 @@ data:
             }
           ],
           "title": "Everything except filterlog",
-          "type": "logs"
+          "type": "logs",
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%20%21%3D%20%5C%22filterlog%5C%22%20%7C%20appname%3D~%5C%22${appname:pipe}%5C%22%20%7C%3D%20%60${search}%60%20%7C%20line_format%20%5C%22%7B%7B.appname%7D%7D%5B%7B%7B.procid%7D%7D%5D%20%7B%7B.message%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -748,7 +825,14 @@ data:
             }
           ],
           "title": "Raw pfSense log (all lines)",
-          "type": "logs"
+          "type": "logs",
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%60${search}%60%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.appname%7D%7D%5B%7B%7B.procid%7D%7D%5D%20%7B%7B.message%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         }
       ],
       "schemaVersion": 39,
@@ -890,5 +974,5 @@ data:
       "timezone": "browser",
       "title": "Platform / pfSense firewall logs",
       "uid": "pfsense-firewall-logs",
-      "version": 2
+      "version": 3
     }

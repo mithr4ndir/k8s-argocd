@@ -68,7 +68,22 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Kubernetes logs",
+                  "url": "/d/k8s-log-explorer?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_deployment_created%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -131,7 +146,22 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Kubernetes logs",
+                  "url": "/d/k8s-log-explorer?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_deployment_status_replicas_unavailable%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -190,7 +220,22 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Kubernetes logs",
+                  "url": "/d/k8s-log-explorer?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_statefulset_created%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -249,7 +294,22 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Kubernetes logs",
+                  "url": "/d/k8s-log-explorer?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_daemonset_created%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -312,7 +372,22 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Kubernetes logs",
+                  "url": "/d/k8s-log-explorer?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28kube_pod_container_status_restarts_total%5B1h%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -375,7 +450,22 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Kubernetes logs",
+                  "url": "/d/k8s-log-explorer?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kube_pod_status_phase%7Bphase%3D%5C%22Failed%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -452,7 +542,26 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "This workload",
+                  "url": "/d/services-workload?var-namespace=${__data.fields.namespace}&var-workload=${__data.fields.deployment}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__data.fields.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this namespace",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28kube_deployment_status_replicas%7Bnamespace%21~%5C%22kube-system%7Cargocd%7Cexternal-secrets%7Cmetallb-system%7Creloader%5C%22%7D%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__data.fields.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -656,7 +765,26 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods in this namespace",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__field.labels.namespace}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this namespace",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28kube_pod_status_phase%7Bphase%3D~%5C%22Running%7CPending%7CFailed%7CSucceeded%5C%22%7D%20%3D%3D%201%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__field.labels.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -747,7 +875,22 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Kubernetes logs",
+                  "url": "/d/k8s-log-explorer?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sort_desc%28sum%20by%28namespace%2C%20pod%29%20%28increase%28kube_pod_container_status_restarts_total%5B1h%5D%29%29%29%20and%20on%20%28namespace%2C%20pod%29%20%28sum%20by%20%28namespace%2C%20pod%29%20%28increase%28kube_pod_container_status_restarts_total%5B%24__range%5D%29%29%20%3E%200%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -851,7 +994,26 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Pods in this namespace",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__field.labels.namespace}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this namespace",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_cpu_usage_seconds_total%7Bcontainer%21%3D%5C%22%5C%22%2C%20container%21%3D%5C%22POD%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__field.labels.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -942,7 +1104,26 @@ data:
                   }
                 ]
               },
-              "unit": "bytes"
+              "unit": "bytes",
+              "links": [
+                {
+                  "title": "Pods in this namespace",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__field.labels.namespace}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Pods",
+                  "url": "/d/k8s-pod-metrics?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this namespace",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28container_memory_working_set_bytes%7Bcontainer%21%3D%5C%22%5C%22%2C%20container%21%3D%5C%22POD%5C%22%7D%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__field.labels.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1020,5 +1201,5 @@ data:
       "timezone": "browser",
       "title": "Kubernetes / Workloads",
       "uid": "k8s-workloads",
-      "version": 3
+      "version": 4
     }
