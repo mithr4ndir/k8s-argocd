@@ -66,6 +66,7 @@ changed child Application separately as well.
 - The homepage `siteMonitor` runs inside the pod and rejects self-signed certs, so that dot
   stays red permanently. Do not "fix" it with `NODE_TLS_REJECT_UNAUTHORIZED=0`.
 - Never `rollout restart` an *arr app. SQLite on NFS corrupts. Scale 0 to 1 via git.
+  Shutdown sequence: `docs/runbooks/sqlite-app-shutdown.md`.
 - `apps/automation/claude-bridge` still exists on disk with its ExternalSecret,
   NetworkPolicy, PDB and PrometheusRules, but is commented out of
   `apps/automation/kustomization.yaml` and the project was retired on 2026-09-14. Do not
