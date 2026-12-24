@@ -6,6 +6,10 @@
 
 Use when: VM restart, driver update, GPU recovery, host maintenance.
 
+**Stop the SQLite apps first.** A plain drain evicts them and two pods can open one
+database. For a reboot use `playbooks/k8s_rolling_reboot.yml` in ansible-quasarlab;
+to drain by hand, follow [SQLite app shutdown](runbooks/sqlite-app-shutdown.md).
+
 ```bash
 # 1. Prevent new pods from scheduling
 kubectl cordon <node>
@@ -14,6 +18,7 @@ kubectl cordon <node>
 kubectl drain <node> --ignore-daemonsets --delete-emptydir-data --timeout=60s
 
 # 3. If a pod hangs during drain (e.g. StatefulSet with PDB)
+#    Never do this to a SQLite app.
 kubectl delete pod -n <namespace> <pod> --grace-period=10
 
 # 4. Perform maintenance...
