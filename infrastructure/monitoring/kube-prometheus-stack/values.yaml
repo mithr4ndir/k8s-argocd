@@ -874,10 +874,12 @@ kube-prometheus-stack:
             # and client timeouts, which that never catches. A restarted member
             # sees elections of its own, and a rolling restart of all three
             # counted up to 4 on 2026-12-13, so any day with a restart is left
-            # to the stock rule. > 1.5 because increase() extrapolates.
+            # to the stock rule. The owner wants this only for more than 5 a day
+            # (2026-12-24): the nightly backup alone causes one most nights
+            # (#356). > 5.5 because increase() extrapolates.
             - alert: EtcdFrequentLeaderChanges
               expr: |
-                max(increase(etcd_server_leader_changes_seen_total{job="kube-etcd"}[24h])) > 1.5
+                max(increase(etcd_server_leader_changes_seen_total{job="kube-etcd"}[24h])) > 5.5
                 unless on ()
                 max(changes(process_start_time_seconds{job="kube-etcd"}[24h])) > 0
               labels:
@@ -1201,14 +1203,40 @@ kube-prometheus-stack:
       groups:
         - name: unattended-upgrades
           rules:
+            # A pending reboot is normal: hosts reboot only in their maintenance
+            # window (ansible-quasarlab group_vars/all/maintenance_windows.yml),
+            # so alert only when one has waited longer than a whole cycle.
+            # The start time is recorded because retention is 15 days, shorter
+            # than the monthly cycle. The rule carries its own last value
+            # forward while the flag stays 1, and starts again after a 0. A gap
+            # of over an hour also restarts it, which only delays the alert.
+            - record: instance:node_reboot_pending_since:timestamp_seconds
+              expr: |
+                (
+                  last_over_time(instance:node_reboot_pending_since:timestamp_seconds[1h])
+                  and min_over_time(node_reboot_required{job="vm-node-exporter"}[1h]) == 1
+                )
+                or time() * (node_reboot_required{job="vm-node-exporter"} == 1)
+            # Weekly windows, the longest 150 minutes: 7d3h. Hosts in no window
+            # (command-center1) get the same limit. A failed window run alerts
+            # at once through AnsiblePlaybookFailed.
             - alert: RebootRequired
-              expr: node_reboot_required{job="vm-node-exporter"} == 1
+              expr: time() - instance:node_reboot_pending_since:timestamp_seconds{instance!~"pve|pve2"} > (7 * 24 + 3) * 3600
               for: 30m
               labels:
                 severity: warning
               annotations:
-                summary: "{{ $labels.instance }} requires a reboot"
-                description: "{{ $labels.instance }} has pending updates that require a reboot."
+                summary: "{{ $labels.instance }} was not rebooted in its maintenance window"
+                description: "{{ $labels.instance }} has needed a reboot for {{ $value | humanizeDuration }}, longer than its weekly maintenance cycle, so a window passed without rebooting it. Check /var/log/ansible-quasarlab/maintenance-* on command-center1. command-center1 itself is in no window: reboot it by hand."
+            # Monthly windows (first and third Sunday), at most 35 days apart.
+            - alert: RebootRequired
+              expr: time() - instance:node_reboot_pending_since:timestamp_seconds{instance=~"pve|pve2"} > (35 * 24 + 3) * 3600
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} was not rebooted in its maintenance window"
+                description: "{{ $labels.instance }} has needed a reboot for {{ $value | humanizeDuration }}, longer than its monthly maintenance cycle, so a window passed without rebooting it. Check /var/log/ansible-quasarlab/maintenance-* on command-center1. command-center1 itself is in no window: reboot it by hand."
             - alert: UnattendedUpgradesFailed
               expr: unattended_upgrades_success{job="vm-node-exporter"} == 0
               for: 5m

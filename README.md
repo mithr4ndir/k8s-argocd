@@ -66,7 +66,7 @@ Deployed as Helm releases via separate ArgoCD Applications (not pre-rendered).
 | PveHighCpu / PveHighMemory | warning | Node resource > 90% |
 | NodeDown | critical | Proxmox node unreachable |
 | ServiceDown / ServiceInactive | warning | Monitored systemd unit offline |
-| RebootRequired | warning | Pending reboot after updates |
+| RebootRequired | warning | Reboot still pending after a full maintenance cycle |
 | AnsiblePlaybookFailed | warning | Playbook returned failure |
 
 ## Repository Structure
