@@ -67,12 +67,12 @@ tests:
 
   # 5 minute steps, 300 samples: 25 hours.
   - interval: 5m
-    name: three elections in a day with no restart warn
+    name: six elections in a day with no restart warn
     input_series:
       - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.90:2381"}'
-        values: '0x100 1x100 2x50 3x49'
+        values: '0x40 1x40 2x40 3x40 4x40 5x40 6x53'
       - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.89:2381"}'
-        values: '0x100 1x100 2x50 3x49'
+        values: '0x40 1x40 2x40 3x40 4x40 5x40 6x53'
       - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.90:2381"}'
         values: '1765652055x299'
       - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.89:2381"}'
@@ -84,14 +84,14 @@ tests:
           - exp_labels:
               severity: warning
             exp_annotations:
-              summary: "etcd changed leader 3 times in 24h with no member restart"
-              description: "etcd elected a new leader about 3 times in the last 24 hours, and no member restarted in that time. In #244 this came with applies taking 300 to 730 ms and the API answering 'etcdserver: request timed out'. Check etcd_disk_wal_fsync_duration_seconds p99 per instance against the vzdump window and NAS load: the etcd disks are iSCSI on TrueNAS and two of three members run on pve2."
+              summary: "etcd changed leader 6 times in 24h with no member restart"
+              description: "etcd elected a new leader about 6 times in the last 24 hours, and no member restarted in that time. In #244 this came with applies taking 300 to 730 ms and the API answering 'etcdserver: request timed out'. Check etcd_disk_wal_fsync_duration_seconds p99 per instance against the vzdump window and NAS load: the etcd disks are iSCSI on TrueNAS and two of three members run on pve2."
 
   - interval: 5m
     name: the same elections on a day a member restarted stay quiet
     input_series:
       - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.90:2381"}'
-        values: '0x100 1x100 2x50 3x49'
+        values: '0x40 1x40 2x40 3x40 4x40 5x40 6x53'
       - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.90:2381"}'
         values: '1765652055x150 1765697055x149'
     alert_rule_test:
@@ -100,10 +100,10 @@ tests:
         exp_alerts: []
 
   - interval: 5m
-    name: one election in a day stays quiet
+    name: five elections in a day stay quiet
     input_series:
       - series: 'etcd_server_leader_changes_seen_total{job="kube-etcd", instance="192.168.1.90:2381"}'
-        values: '0x150 1x149'
+        values: '0x40 1x40 2x40 3x40 4x40 5x94'
       - series: 'process_start_time_seconds{job="kube-etcd", instance="192.168.1.90:2381"}'
         values: '1765652055x299'
     alert_rule_test:

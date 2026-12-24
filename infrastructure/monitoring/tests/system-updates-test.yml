@@ -10,7 +10,9 @@
 rule_files:
   - rules.yml
 
-evaluation_interval: 1h
+# RebootRequired's recorded start time carries over at most 1h between
+# evaluations (30s live), so evaluate more often than that here.
+evaluation_interval: 10m
 
 tests:
   - interval: 1h
@@ -72,3 +74,62 @@ tests:
       - eval_time: 190h
         alertname: SecurityUpdatesPending
         exp_alerts: []
+
+  - interval: 10m
+    name: a reboot pending for less than a week waits quietly, then a missed window fires
+    input_series:
+      - series: 'node_reboot_required{job="vm-node-exporter", instance="npm"}'
+        values: '1x1300'
+    alert_rule_test:
+      - eval_time: 24h
+        alertname: RebootRequired
+        exp_alerts: []
+      - eval_time: 170h
+        alertname: RebootRequired
+        exp_alerts: []
+      - eval_time: 173h
+        alertname: RebootRequired
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: npm
+            exp_annotations:
+              summary: "npm was not rebooted in its maintenance window"
+              description: "npm has needed a reboot for 7d 5h 0m 0s, longer than its weekly maintenance cycle, so a window passed without rebooting it. Check /var/log/ansible-quasarlab/maintenance-* on command-center1. command-center1 itself is in no window: reboot it by hand."
+
+  - interval: 10m
+    name: a host rebooted in its window starts a new clock
+    input_series:
+      - series: 'node_reboot_required{job="vm-node-exporter", instance="npm"}'
+        values: '1x900 0x5 1x700'
+    alert_rule_test:
+      - eval_time: 173h
+        alertname: RebootRequired
+        exp_alerts: []
+      - eval_time: 260h
+        alertname: RebootRequired
+        exp_alerts: []
+
+  - interval: 10m
+    name: a Proxmox host waits for its monthly window, past the 15 day retention
+    input_series:
+      - series: 'node_reboot_required{job="vm-node-exporter", instance="pve"}'
+        values: '1x5200'
+    alert_rule_test:
+      - eval_time: 200h
+        alertname: RebootRequired
+        exp_alerts: []
+      - eval_time: 840h
+        alertname: RebootRequired
+        exp_alerts: []
+      - eval_time: 845h
+        alertname: RebootRequired
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: pve
+            exp_annotations:
+              summary: "pve was not rebooted in its maintenance window"
+              description: "pve has needed a reboot for 35d 5h 0m 0s, longer than its monthly maintenance cycle, so a window passed without rebooting it. Check /var/log/ansible-quasarlab/maintenance-* on command-center1. command-center1 itself is in no window: reboot it by hand."
