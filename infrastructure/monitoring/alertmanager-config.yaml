@@ -120,6 +120,12 @@ stringData:
           receiver: discord
           group_by: [alertname, pool, vdev]
           repeat_interval: 24h
+        # Open for as long as the problem is, which can be days. A reminder a day.
+        - matchers:
+            - alertname =~ "ScannerOpenFinding|ScannerUnknownOnNetwork"
+          receiver: discord
+          group_by: [alertname, scan, kind]
+          repeat_interval: 24h
         - matchers:
             - severity = critical
           receiver: discord

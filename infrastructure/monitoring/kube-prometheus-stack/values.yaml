@@ -415,20 +415,29 @@ kube-prometheus-stack:
       groups:
         - name: scanner
           rules:
-            # Stays up until the next scan, which counts the finding as known.
-            - alert: ScannerNewFinding
+            # These stay up until a scan no longer sees the problem, or until
+            # somebody accepted it with scan-review. last_over_time keeps them up
+            # when scanner1 reboots: no metrics does not mean fixed.
+            - alert: ScannerOpenFinding
               expr: |
-                sum by (finding_severity) (
-                  label_replace(
-                    scanner_nuclei_new_findings{severity=~"medium|high|critical"},
-                    "finding_severity", "$1", "severity", "(.*)"
-                  )
+                sum by (scan, kind) (
+                  last_over_time(scanner_open_findings{kind=~"medium|high|critical"}[1d])
                 ) > 0
               labels:
                 severity: warning
               annotations:
-                summary: "The daily scan found {{ $value }} new {{ $labels.finding_severity }} finding(s)"
-                description: "Nuclei found something on the sites behind the reverse proxy that earlier scans did not. Details are only on the scanner: sudo jq . /var/lib/scanner/nuclei/latest.jsonl"
+                summary: "{{ $value }} open {{ $labels.kind }} finding(s) from the {{ $labels.scan }} scan"
+                description: "This ends by itself once a scan no longer finds the problem. To see the findings, or to accept them, run on scanner1: sudo scan-review. To check a fix right away: sudo systemctl start {{ $labels.scan }}-scan"
+            - alert: ScannerUnknownOnNetwork
+              expr: |
+                sum by (scan, kind) (
+                  last_over_time(scanner_open_findings{kind=~"device|port"}[1d])
+                ) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $value }} unknown {{ $labels.kind }}(s) on the network"
+                description: "Nmap sees something on the LAN that nobody accepted yet: a new device, or a new open port on a known one. This ends by itself once it is gone. To see what it is, or to accept it, run on scanner1: sudo scan-review"
             - alert: ScannerScanFailed
               expr: scanner_nuclei_success == 0
               for: 5m
@@ -448,6 +457,45 @@ kube-prometheus-stack:
               annotations:
                 summary: "The daily vulnerability scan has not run"
                 description: "No Nuclei scan has ended in the last 28 hours, or scanner1 reports no scan metrics at all. Check nuclei-scan.timer on scanner1."
+            # Zero runs means it was never started: ScannerNmapMissed covers that.
+            - alert: ScannerNmapFailed
+              expr: scanner_nmap_success == 0 and on (instance) scanner_nmap_last_run_timestamp_seconds > 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last weekly network scan did not finish"
+                description: "The Nmap scan on {{ $labels.instance }} failed or did not see the hosts that are always on, so its results were not used. See: journalctl -u nmap-scan"
+            # Weekly, plus up to 10 minutes random delay and 3 hours of runtime.
+            - alert: ScannerNmapMissed
+              expr: |
+                time() - max(scanner_nmap_last_run_timestamp_seconds) > 7.5 * 86400
+                or absent(scanner_nmap_last_run_timestamp_seconds)
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "The weekly network scan has not run"
+                description: "No Nmap scan has ended in the last week, or scanner1 reports no metrics for it at all. Check nmap-scan.timer on scanner1."
+            - alert: ScannerOpenvasFailed
+              expr: scanner_openvas_success == 0 and on (instance) scanner_openvas_last_run_timestamp_seconds > 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last weekly vulnerability scan did not finish"
+                description: "The OpenVAS scan on {{ $labels.instance }} failed, so its results were not used. The reason is in: journalctl -u openvas-scan"
+            # Weekly, plus an hour to start and 12 hours of runtime.
+            - alert: ScannerOpenvasMissed
+              expr: |
+                time() - max(scanner_openvas_last_run_timestamp_seconds) > 8 * 86400
+                or absent(scanner_openvas_last_run_timestamp_seconds)
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "The weekly vulnerability scan has not run"
+                description: "No OpenVAS scan has ended in the last 8 days, or scanner1 reports no metrics for it at all. Check openvas-scan.timer on scanner1."
     vm-node-alerts:
       groups:
         - name: node-availability
