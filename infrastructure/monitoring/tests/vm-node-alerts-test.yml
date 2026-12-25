@@ -74,9 +74,9 @@ tests:
     name: NodeDown still fires for a target that is down
     input_series:
       - series: 'up{job="vm-node-exporter", instance="uptime-kuma"}'
-        values: '0x10'
+        values: '1x5 0x10'
     alert_rule_test:
-      - eval_time: 5m
+      - eval_time: 12m
         alertname: NodeDown
         exp_alerts:
           - exp_labels:
@@ -86,3 +86,48 @@ tests:
             exp_annotations:
               summary: "uptime-kuma is down"
               description: "Node exporter on uptime-kuma has been unreachable for 3 minutes."
+
+  # scanner1 (2026-12-25) got its target before node_exporter was installed, and
+  # a critical NodeDown went out for a healthy VM that was being set up.
+  - interval: 1m
+    name: a new VM whose exporter never answered is not NodeDown, but does not stay quiet
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="scanner1"}'
+        values: '0x90'
+    alert_rule_test:
+      - eval_time: 80m
+        alertname: NodeDown
+        exp_alerts: []
+      - eval_time: 45m
+        alertname: NodeExporterNeverAnswered
+        exp_alerts: []
+      - eval_time: 80m
+        alertname: NodeExporterNeverAnswered
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: scanner1
+            exp_annotations:
+              summary: "scanner1 has not answered Prometheus in two weeks, or ever"
+              description: "Prometheus has a target for scanner1, but its node exporter has not answered once in the last 14 days, so NodeDown does not cover it. On a new VM the exporter was probably never installed: check the last monitoring.yml run for it."
+
+  - interval: 1m
+    name: a host that answered before is NodeDown only
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="uptime-kuma"}'
+        values: '1 0x240'
+    alert_rule_test:
+      - eval_time: 4h
+        alertname: NodeDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: vm-node-exporter
+              instance: uptime-kuma
+            exp_annotations:
+              summary: "uptime-kuma is down"
+              description: "Node exporter on uptime-kuma has been unreachable for 3 minutes."
+      - eval_time: 3h
+        alertname: NodeExporterNeverAnswered
+        exp_alerts: []

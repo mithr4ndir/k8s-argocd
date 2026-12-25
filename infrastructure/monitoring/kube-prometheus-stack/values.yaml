@@ -412,20 +412,36 @@ kube-prometheus-stack:
       groups:
         - name: node-availability
           rules:
+            # A new VM gets its target before Ansible has installed the exporter,
+            # so only a host that has answered before can be down. The window is
+            # just short of the 15 days Prometheus keeps.
             - alert: NodeDown
-              expr: up{job="vm-node-exporter"} == 0
+              expr: |
+                up{job="vm-node-exporter"} == 0
+                and on (instance) max_over_time(up{job="vm-node-exporter"}[14d]) == 1
               for: 3m
               labels:
                 severity: critical
               annotations:
                 summary: "{{ $labels.instance }} is down"
                 description: "Node exporter on {{ $labels.instance }} has been unreachable for 3 minutes."
+            # The rest of what NodeDown leaves out, so no silent target goes unnoticed.
+            - alert: NodeExporterNeverAnswered
+              expr: |
+                up{job="vm-node-exporter"} == 0
+                unless on (instance) max_over_time(up{job="vm-node-exporter"}[14d]) == 1
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} has not answered Prometheus in two weeks, or ever"
+                description: "Prometheus has a target for {{ $labels.instance }}, but its node exporter has not answered once in the last 14 days, so NodeDown does not cover it. On a new VM the exporter was probably never installed: check the last monitoring.yml run for it."
             # NodeDown needs an `up` series. A VM missing from the target list
             # has none, so it can hang silently: pbs1 had no target from
             # 2026-11-30 while its backups were failing, and llm1 ran on pve2
             # unscraped for 5.5 days. This fires on a running, non-template
             # guest with no vm-node-exporter target at all. A target that exists
-            # but is down is NodeDown's job, so the two never overlap. The
+            # but does not answer is left to the two alerts above. The
             # exporter is scraped from both PVE nodes, hence max by.
             - alert: PveGuestNotScraped
               expr: |

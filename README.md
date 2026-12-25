@@ -64,7 +64,8 @@ Deployed as Helm releases via separate ArgoCD Applications (not pre-rendered).
 | PveQuorumLost | critical | Cluster lost quorum |
 | PveGuestDown | warning | VM with autostart is down |
 | PveHighCpu / PveHighMemory | warning | Node resource > 90% |
-| NodeDown | critical | Proxmox node unreachable |
+| NodeDown | critical | Host unreachable that answered before |
+| NodeExporterNeverAnswered | warning | Host has a target, but no answer in 14 days |
 | ServiceDown / ServiceInactive | warning | Monitored systemd unit offline |
 | RebootRequired | warning | Reboot still pending after a full maintenance cycle |
 | AnsiblePlaybookFailed | warning | Playbook returned failure |
