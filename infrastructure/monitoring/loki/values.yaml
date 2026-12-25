@@ -200,6 +200,7 @@ logSources:
   - {name: postgresql, label: host, value: postgresql}
   - {name: pve, label: host, value: pve}
   - {name: pve2, label: host, value: pve2}
+  - {name: scanner1, label: host, value: scanner1}
   - {name: uptime-kuma, label: host, value: uptime-kuma}
   - {name: wazuh, label: host, value: wazuh}
   # The in-cluster Vector DaemonSet. Pod logs carry no node label, so this only
