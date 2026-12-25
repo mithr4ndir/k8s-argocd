@@ -30,10 +30,28 @@ data:
               summary: 'Failed SSO logins from {{ "{{ $labels.client }}" }} ({{ "{{ $labels.country }}" }})'
               description: >-
                 {{ "{{ $value }}" }} failed logins at auth.herro.me in 15 minutes from
-                {{ "{{ $labels.client }}" }}, {{ "{{ $labels.network }}" }}. authentik blocks an
+                {{ "{{ $labels.client }}" }} ({{ "{{ $labels.country }}" }}, {{ "{{ $labels.network }}" }}). authentik blocks an
                 address after three to five. If it was you, ignore this or run
                 authentik-breakglass unblock on 192.168.1.50. If not, look at the
                 events in the authentik admin page for the account they tried.
+          - alert: AuthentikLoginFailureOutside
+            # One failure is enough from outside the lab. From three on,
+            # AuthentikLoginFailures reports the same address instead. The client
+            # is the real address: NPM (192.168.1.150) forwards it and authentik
+            # trusts only NPM for that. An address it could not read also counts.
+            expr: |
+              sum by (client, country, network) (
+                count_over_time({host="authentik", app="authentik-events"} | json | action="login_failed" | client!~"(10|127|192\\.168|172\\.(1[6-9]|2[0-9]|3[01]))\\..*" [15m])
+              ) < 3
+            labels:
+              severity: warning
+            annotations:
+              summary: 'Failed SSO login from outside: {{ "{{ $labels.client }}" }} ({{ "{{ $labels.country }}" }})'
+              description: >-
+                {{ "{{ $value }}" }} failed login(s) at auth.herro.me in 15 minutes from public address
+                {{ "{{ $labels.client }}" }} ({{ "{{ $labels.country }}" }}, {{ "{{ $labels.network }}" }}). If it was not you,
+                look at the events in the authentik admin page for the account
+                they tried, and for a login from the same address after it.
           - alert: AuthentikLoginFailuresManyAddresses
             # Somebody who changes address never reaches the limit above.
             expr: |
