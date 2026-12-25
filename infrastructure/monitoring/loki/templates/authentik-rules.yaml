@@ -17,12 +17,13 @@ data:
       - name: authentik
         rules:
           - alert: AuthentikLoginFailures
-            # authentik refuses an address after five failures, and may log no
-            # more events for it from then on. So the limit stays below five.
+            # authentik counts failures per address and per account together, so
+            # it refuses after three on one account (tested 2026-12-25), and logs
+            # no more events from then on. A higher limit would never be reached.
             expr: |
               sum by (client, country, network) (
                 count_over_time({host="authentik", app="authentik-events"} | json | action="login_failed" [15m])
-              ) >= 4
+              ) >= 3
             labels:
               severity: warning
             annotations:
@@ -30,7 +31,7 @@ data:
               description: >-
                 {{ "{{ $value }}" }} failed logins at auth.herro.me in 15 minutes from
                 {{ "{{ $labels.client }}" }}, {{ "{{ $labels.network }}" }}. authentik blocks an
-                address after five. If it was you, ignore this or run
+                address after three to five. If it was you, ignore this or run
                 authentik-breakglass unblock on 192.168.1.50. If not, look at the
                 events in the authentik admin page for the account they tried.
           - alert: AuthentikLoginFailuresManyAddresses
