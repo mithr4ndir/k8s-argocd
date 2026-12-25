@@ -408,6 +408,46 @@ kube-prometheus-stack:
 
   # Custom alerting rules for hypervisors and VMs
   additionalPrometheusRulesMap:
+    # The daily Nuclei scan of the sites behind the reverse proxy
+    # (ansible-quasarlab roles/scanner). What was found stays on scanner1: the
+    # metrics and these alerts only carry counts.
+    scanner-alerts:
+      groups:
+        - name: scanner
+          rules:
+            # Stays up until the next scan, which counts the finding as known.
+            - alert: ScannerNewFinding
+              expr: |
+                sum by (finding_severity) (
+                  label_replace(
+                    scanner_nuclei_new_findings{severity=~"medium|high|critical"},
+                    "finding_severity", "$1", "severity", "(.*)"
+                  )
+                ) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "The daily scan found {{ $value }} new {{ $labels.finding_severity }} finding(s)"
+                description: "Nuclei found something on the sites behind the reverse proxy that earlier scans did not. Details are only on the scanner: sudo jq . /var/lib/scanner/nuclei/latest.jsonl"
+            - alert: ScannerScanFailed
+              expr: scanner_nuclei_success == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last vulnerability scan did not finish"
+                description: "The Nuclei scan on {{ $labels.instance }} failed, or a site did not answer, so its results were not used. See: journalctl -u nuclei-scan, and scanner_nuclei_site_up."
+            # Daily, plus up to 10 minutes random delay and 3 hours of runtime.
+            - alert: ScannerScanMissed
+              expr: |
+                time() - max(scanner_nuclei_last_run_timestamp_seconds) > 28 * 3600
+                or absent(scanner_nuclei_last_run_timestamp_seconds)
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "The daily vulnerability scan has not run"
+                description: "No Nuclei scan has ended in the last 28 hours, or scanner1 reports no scan metrics at all. Check nuclei-scan.timer on scanner1."
     vm-node-alerts:
       groups:
         - name: node-availability

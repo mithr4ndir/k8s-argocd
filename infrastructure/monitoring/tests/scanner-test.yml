@@ -1,0 +1,87 @@
+# promtool unit tests for the daily vulnerability scan alerts.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 5m
+
+tests:
+  - interval: 5m
+    name: new findings alert from medium up, once per severity
+    input_series:
+      - series: 'scanner_nuclei_new_findings{instance="scanner1", severity="high"}'
+        values: '0x3 2x20'
+      - series: 'scanner_nuclei_new_findings{instance="scanner1", severity="medium"}'
+        values: '0x30'
+      - series: 'scanner_nuclei_new_findings{instance="scanner1", severity="low"}'
+        values: '5x30'
+      - series: 'scanner_nuclei_last_run_timestamp_seconds{instance="scanner1"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ScannerNewFinding
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: ScannerNewFinding
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              finding_severity: high
+            exp_annotations:
+              summary: "The daily scan found 2 new high finding(s)"
+              description: "Nuclei found something on the sites behind the reverse proxy that earlier scans did not. Details are only on the scanner: sudo jq . /var/lib/scanner/nuclei/latest.jsonl"
+
+  - interval: 5m
+    name: a failed scan alerts and a good one clears it
+    input_series:
+      - series: 'scanner_nuclei_success{instance="scanner1"}'
+        values: '1x3 0x6 1x10'
+      - series: 'scanner_nuclei_last_run_timestamp_seconds{instance="scanner1"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ScannerScanFailed
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: ScannerScanFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: scanner1
+            exp_annotations:
+              summary: "The last vulnerability scan did not finish"
+              description: "The Nuclei scan on scanner1 failed, or a site did not answer, so its results were not used. See: journalctl -u nuclei-scan, and scanner_nuclei_site_up."
+      - eval_time: 65m
+        alertname: ScannerScanFailed
+        exp_alerts: []
+
+  - interval: 5m
+    name: a missed day alerts, a normal day does not
+    input_series:
+      # Last run ended at 0; the next one never comes.
+      - series: 'scanner_nuclei_last_run_timestamp_seconds{instance="scanner1"}'
+        values: '0x400'
+    alert_rule_test:
+      - eval_time: 27h
+        alertname: ScannerScanMissed
+        exp_alerts: []
+      - eval_time: 30h
+        alertname: ScannerScanMissed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations: &missed
+              summary: "The daily vulnerability scan has not run"
+              description: "No Nuclei scan has ended in the last 28 hours, or scanner1 reports no scan metrics at all. Check nuclei-scan.timer on scanner1."
+
+  - interval: 5m
+    name: no scan metrics at all alerts
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="scanner1"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: ScannerScanMissed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations: *missed
