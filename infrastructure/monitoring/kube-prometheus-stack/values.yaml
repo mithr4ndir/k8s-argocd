@@ -415,20 +415,29 @@ kube-prometheus-stack:
       groups:
         - name: scanner
           rules:
-            # Stays up until the next scan, which counts the finding as known.
-            - alert: ScannerNewFinding
+            # These stay up until a scan no longer sees the problem, or until
+            # somebody accepted it with scan-review. last_over_time keeps them up
+            # when scanner1 reboots: no metrics does not mean fixed.
+            - alert: ScannerOpenFinding
               expr: |
-                sum by (finding_severity) (
-                  label_replace(
-                    scanner_nuclei_new_findings{severity=~"medium|high|critical"},
-                    "finding_severity", "$1", "severity", "(.*)"
-                  )
+                sum by (scan, kind) (
+                  last_over_time(scanner_open_findings{kind=~"medium|high|critical"}[1d])
                 ) > 0
               labels:
                 severity: warning
               annotations:
-                summary: "The daily scan found {{ $value }} new {{ $labels.finding_severity }} finding(s)"
-                description: "Nuclei found something on the sites behind the reverse proxy that earlier scans did not. Details are only on the scanner: sudo jq . /var/lib/scanner/nuclei/latest.jsonl"
+                summary: "{{ $value }} open {{ $labels.kind }} finding(s) from the {{ $labels.scan }} scan"
+                description: "This ends by itself once a scan no longer finds the problem. To see the findings, or to accept them, run on scanner1: sudo scan-review. To check a fix right away: sudo systemctl start {{ $labels.scan }}-scan"
+            - alert: ScannerUnknownOnNetwork
+              expr: |
+                sum by (scan, kind) (
+                  last_over_time(scanner_open_findings{kind=~"device|port"}[1d])
+                ) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $value }} unknown {{ $labels.kind }}(s) on the network"
+                description: "Nmap sees something on the LAN that nobody accepted yet: a new device, or a new open port on a known one. This ends by itself once it is gone. To see what it is, or to accept it, run on scanner1: sudo scan-review"
             - alert: ScannerScanFailed
               expr: scanner_nuclei_success == 0
               for: 5m
@@ -448,25 +457,6 @@ kube-prometheus-stack:
               annotations:
                 summary: "The daily vulnerability scan has not run"
                 description: "No Nuclei scan has ended in the last 28 hours, or scanner1 reports no scan metrics at all. Check nuclei-scan.timer on scanner1."
-            # The next scan is a week away, so these clear by themselves after a day.
-            - alert: ScannerNewDevice
-              expr: |
-                scanner_nmap_new_devices > 0
-                and on (instance) time() - scanner_nmap_last_success_timestamp_seconds < 86400
-              labels:
-                severity: warning
-              annotations:
-                summary: "The weekly network scan found {{ $value }} new device(s)"
-                description: "Nmap saw something on the LAN that no scan in the last 90 days did. Phones that change their MAC address count as new. Details are only on the scanner: sudo cat /var/lib/scanner/nmap/new.txt"
-            - alert: ScannerNewOpenPort
-              expr: |
-                scanner_nmap_new_ports > 0
-                and on (instance) time() - scanner_nmap_last_success_timestamp_seconds < 86400
-              labels:
-                severity: warning
-              annotations:
-                summary: "The weekly network scan found {{ $value }} new open port(s) on known devices"
-                description: "A device on the LAN listens on a port it did not have open in the last 90 days. Expected after installing something, worth a look otherwise. Details are only on the scanner: sudo cat /var/lib/scanner/nmap/new.txt"
             # Zero runs means it was never started: ScannerNmapMissed covers that.
             - alert: ScannerNmapFailed
               expr: scanner_nmap_success == 0 and on (instance) scanner_nmap_last_run_timestamp_seconds > 0
@@ -487,20 +477,6 @@ kube-prometheus-stack:
               annotations:
                 summary: "The weekly network scan has not run"
                 description: "No Nmap scan has ended in the last week, or scanner1 reports no metrics for it at all. Check nmap-scan.timer on scanner1."
-            - alert: ScannerNewVulnerability
-              expr: |
-                sum by (finding_severity) (
-                  label_replace(
-                    scanner_openvas_new_findings{severity=~"medium|high|critical"}
-                    and on (instance) time() - scanner_openvas_last_success_timestamp_seconds < 86400,
-                    "finding_severity", "$1", "severity", "(.*)"
-                  )
-                ) > 0
-              labels:
-                severity: warning
-              annotations:
-                summary: "The weekly vulnerability scan found {{ $value }} new {{ $labels.finding_severity }} finding(s)"
-                description: "OpenVAS found a weakness on the LAN that no scan in the last 90 days did. Details are only on the scanner: sudo cat /var/lib/scanner/openvas/new.txt"
             - alert: ScannerOpenvasFailed
               expr: scanner_openvas_success == 0 and on (instance) scanner_openvas_last_run_timestamp_seconds > 0
               for: 5m

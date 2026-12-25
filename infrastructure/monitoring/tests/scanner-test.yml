@@ -6,31 +6,6 @@ evaluation_interval: 5m
 
 tests:
   - interval: 5m
-    name: new findings alert from medium up, once per severity
-    input_series:
-      - series: 'scanner_nuclei_new_findings{instance="scanner1", severity="high"}'
-        values: '0x3 2x20'
-      - series: 'scanner_nuclei_new_findings{instance="scanner1", severity="medium"}'
-        values: '0x30'
-      - series: 'scanner_nuclei_new_findings{instance="scanner1", severity="low"}'
-        values: '5x30'
-      - series: 'scanner_nuclei_last_run_timestamp_seconds{instance="scanner1"}'
-        values: '0x30'
-    alert_rule_test:
-      - eval_time: 10m
-        alertname: ScannerNewFinding
-        exp_alerts: []
-      - eval_time: 30m
-        alertname: ScannerNewFinding
-        exp_alerts:
-          - exp_labels:
-              severity: warning
-              finding_severity: high
-            exp_annotations:
-              summary: "The daily scan found 2 new high finding(s)"
-              description: "Nuclei found something on the sites behind the reverse proxy that earlier scans did not. Details are only on the scanner: sudo jq . /var/lib/scanner/nuclei/latest.jsonl"
-
-  - interval: 5m
     name: a failed scan alerts and a good one clears it
     input_series:
       - series: 'scanner_nuclei_success{instance="scanner1"}'
@@ -87,41 +62,6 @@ tests:
             exp_annotations: *missed
 
   - interval: 1h
-    name: a new device and a new port alert for a day, not for the week
-    input_series:
-      - series: 'scanner_nmap_new_devices{instance="scanner1"}'
-        values: '2x60'
-      - series: 'scanner_nmap_new_ports{instance="scanner1"}'
-        values: '1x60'
-      - series: 'scanner_nmap_last_success_timestamp_seconds{instance="scanner1"}'
-        values: '3600x60'
-    alert_rule_test:
-      - eval_time: 5h
-        alertname: ScannerNewDevice
-        exp_alerts:
-          - exp_labels:
-              severity: warning
-              instance: scanner1
-            exp_annotations:
-              summary: "The weekly network scan found 2 new device(s)"
-              description: "Nmap saw something on the LAN that no scan in the last 90 days did. Phones that change their MAC address count as new. Details are only on the scanner: sudo cat /var/lib/scanner/nmap/new.txt"
-      - eval_time: 5h
-        alertname: ScannerNewOpenPort
-        exp_alerts:
-          - exp_labels:
-              severity: warning
-              instance: scanner1
-            exp_annotations:
-              summary: "The weekly network scan found 1 new open port(s) on known devices"
-              description: "A device on the LAN listens on a port it did not have open in the last 90 days. Expected after installing something, worth a look otherwise. Details are only on the scanner: sudo cat /var/lib/scanner/nmap/new.txt"
-      - eval_time: 26h
-        alertname: ScannerNewDevice
-        exp_alerts: []
-      - eval_time: 26h
-        alertname: ScannerNewOpenPort
-        exp_alerts: []
-
-  - interval: 1h
     name: a scan with nothing new is quiet
     input_series:
       - series: 'scanner_nmap_new_devices{instance="scanner1"}'
@@ -135,8 +75,6 @@ tests:
       - series: 'scanner_nmap_last_run_timestamp_seconds{instance="scanner1"}'
         values: '3600x10'
     alert_rule_test:
-      - {eval_time: 5h, alertname: ScannerNewDevice, exp_alerts: []}
-      - {eval_time: 5h, alertname: ScannerNewOpenPort, exp_alerts: []}
       - {eval_time: 5h, alertname: ScannerNmapFailed, exp_alerts: []}
       - {eval_time: 5h, alertname: ScannerNmapMissed, exp_alerts: []}
 
@@ -191,31 +129,6 @@ tests:
               summary: "The weekly network scan has not run"
               description: "No Nmap scan has ended in the last week, or scanner1 reports no metrics for it at all. Check nmap-scan.timer on scanner1."
 
-  - interval: 1h
-    name: new vulnerabilities alert from medium up, for a day
-    input_series:
-      - series: 'scanner_openvas_new_findings{instance="scanner1", severity="critical"}'
-        values: '2x60'
-      - series: 'scanner_openvas_new_findings{instance="scanner1", severity="medium"}'
-        values: '0x60'
-      - series: 'scanner_openvas_new_findings{instance="scanner1", severity="low"}'
-        values: '5x60'
-      - series: 'scanner_openvas_last_success_timestamp_seconds{instance="scanner1"}'
-        values: '3600x60'
-    alert_rule_test:
-      - eval_time: 5h
-        alertname: ScannerNewVulnerability
-        exp_alerts:
-          - exp_labels:
-              severity: warning
-              finding_severity: critical
-            exp_annotations:
-              summary: "The weekly vulnerability scan found 2 new critical finding(s)"
-              description: "OpenVAS found a weakness on the LAN that no scan in the last 90 days did. Details are only on the scanner: sudo cat /var/lib/scanner/openvas/new.txt"
-      - eval_time: 26h
-        alertname: ScannerNewVulnerability
-        exp_alerts: []
-
   - interval: 5m
     name: a failed vulnerability scan alerts and a good one clears it
     input_series:
@@ -269,3 +182,47 @@ tests:
             exp_annotations:
               summary: "The weekly vulnerability scan has not run"
               description: "No OpenVAS scan has ended in the last 8 days, or scanner1 reports no metrics for it at all. Check openvas-scan.timer on scanner1."
+
+  - interval: 5m
+    name: an open finding alerts from medium up and until it is fixed, not for a day
+    input_series:
+      - series: 'scanner_open_findings{instance="scanner1", scan="openvas", kind="high"}'
+        values: '0x3 2x600 0x20'
+      - series: 'scanner_open_findings{instance="scanner1", scan="nuclei", kind="low"}'
+        values: '5x630'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ScannerOpenFinding
+        exp_alerts: []
+      - eval_time: 49h
+        alertname: ScannerOpenFinding
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scan: openvas
+              kind: high
+            exp_annotations:
+              summary: "2 open high finding(s) from the openvas scan"
+              description: "This ends by itself once a scan no longer finds the problem. To see the findings, or to accept them, run on scanner1: sudo scan-review. To check a fix right away: sudo systemctl start openvas-scan"
+      - eval_time: 51h
+        alertname: ScannerOpenFinding
+        exp_alerts: []
+
+  - interval: 5m
+    name: a scanner that is down for a while has not fixed anything
+    input_series:
+      - series: 'scanner_open_findings{instance="scanner1", scan="nmap", kind="device"}'
+        values: '1x10 _x60'
+      - series: 'scanner_open_findings{instance="scanner1", scan="nmap", kind="port"}'
+        values: '0x10 _x60'
+    alert_rule_test:
+      - eval_time: 5h
+        alertname: ScannerUnknownOnNetwork
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scan: nmap
+              kind: device
+            exp_annotations:
+              summary: "1 unknown device(s) on the network"
+              description: "Nmap sees something on the LAN that nobody accepted yet: a new device, or a new open port on a known one. This ends by itself once it is gone. To see what it is, or to accept it, run on scanner1: sudo scan-review"
