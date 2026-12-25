@@ -36,6 +36,34 @@ tests:
               description: "Proxmox reports pbs1 (qemu/103 on pve) running, but there is no vm-node-exporter target for it, so NodeDown cannot fire if it hangs. Usually the VM is missing from the Ansible inventory or prometheus-file-sd-targets is stale: check `kubectl -n monitoring get cm prometheus-file-sd-targets -o yaml` and the last monitoring.yml run."
 
   - interval: 1m
+    name: the two game2 workers are left out, a third one is not
+    input_series:
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/130", name="game2-worker1", node="pve2", type="qemu", template="0"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/130"}'
+        values: '1x60'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/131", name="game2-worker2", node="pve", type="qemu", template="0"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/131"}'
+        values: '1x60'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/132", name="game2-worker3", node="pve", type="qemu", template="0"}'
+        values: '1x60'
+      - series: 'pve_up{job="proxmox", instance="192.168.1.10:9221", id="qemu/132"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: PveGuestNotScraped
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              name: game2-worker3
+              id: qemu/132
+              node: pve
+            exp_annotations:
+              summary: "game2-worker3 is running but Prometheus has no target for it"
+              description: "Proxmox reports game2-worker3 (qemu/132 on pve) running, but there is no vm-node-exporter target for it, so NodeDown cannot fire if it hangs. Usually the VM is missing from the Ansible inventory or prometheus-file-sd-targets is stale: check `kubectl -n monitoring get cm prometheus-file-sd-targets -o yaml` and the last monitoring.yml run."
+
+  - interval: 1m
     name: a guest whose target exists but is down is left to NodeDown
     input_series:
       - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/117", name="uptime-kuma", node="pve", type="qemu", template="0"}'
