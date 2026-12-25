@@ -1,0 +1,16 @@
+# Gitleaks, run by .github/workflows/security.yml. Single known findings are in
+# .gitleaksignore.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+# SECURITY: only this shape, in this file name. An ExternalSecret names a
+# 1Password item (26 characters) and a field. That is an address, not a secret.
+[[rules.allowlists]]
+description = "1Password item references in ExternalSecrets"
+condition = "AND"
+paths = ['''(^|/)externalsecret\.yaml$''']
+regexTarget = "line"
+regexes = ['''^\s*key:\s*"?[a-z0-9]{26}(/[^"\n]*)?"?\s*$''']

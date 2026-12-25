@@ -1,0 +1,177 @@
+{
+    "failed_checks": [
+        {
+            "file": "/apps/dashboard/homepage/common.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.dashboard.homepage",
+                    "check_ids": [
+                        "CKV_K8S_20"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/bazarr/common.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.bazarr",
+                    "check_ids": [
+                        "CKV_K8S_20",
+                        "CKV_K8S_25"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/jellyfin/deployment.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.jellyfin",
+                    "check_ids": [
+                        "CKV_K8S_20"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/jellyfin/patch-encoding-init.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.jellyfin",
+                    "check_ids": [
+                        "CKV_K8S_20"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/jellyfin/patch-graceful-shutdown.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.jellyfin",
+                    "check_ids": [
+                        "CKV_K8S_14",
+                        "CKV_K8S_20"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/nzbget/common.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.release-name-nzbget",
+                    "check_ids": [
+                        "CKV_K8S_20",
+                        "CKV_K8S_25"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/prowlarr/common.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.prowlarr",
+                    "check_ids": [
+                        "CKV_K8S_20",
+                        "CKV_K8S_25"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/qbittorrent/common.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.qbittorrent",
+                    "check_ids": [
+                        "CKV_K8S_20",
+                        "CKV_K8S_25"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/radarr/common.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.radarr",
+                    "check_ids": [
+                        "CKV_K8S_20",
+                        "CKV_K8S_25"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/apps/media/sonarr/common.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.sonarr",
+                    "check_ids": [
+                        "CKV_K8S_20",
+                        "CKV_K8S_25"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/infrastructure/metallb/rbac.yaml",
+            "findings": [
+                {
+                    "resource": "ClusterRole.default.release-name-metallb-system:controller",
+                    "check_ids": [
+                        "CKV_K8S_155"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/infrastructure/metallb/speaker.yaml",
+            "findings": [
+                {
+                    "resource": "DaemonSet.metallb-system.release-name-metallb-system-speaker",
+                    "check_ids": [
+                        "CKV_K8S_19",
+                        "CKV_K8S_25"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/infrastructure/monitoring/discord-alert-proxy/deployment.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.monitoring.discord-alert-proxy",
+                    "check_ids": [
+                        "CKV_K8S_20"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/infrastructure/nfs/deployment.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.default.release-name-nfs-subdir-external-provisioner",
+                    "check_ids": [
+                        "CKV_K8S_20"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "/infrastructure/reloader/deployment.yaml",
+            "findings": [
+                {
+                    "resource": "Deployment.reloader.reloader-reloader",
+                    "check_ids": [
+                        "CKV_K8S_20"
+                    ]
+                }
+            ]
+        }
+    ]
+}
