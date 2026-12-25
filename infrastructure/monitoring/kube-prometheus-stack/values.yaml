@@ -483,10 +483,12 @@ kube-prometheus-stack:
             # guest with no vm-node-exporter target at all. A target that exists
             # but does not answer is left to the two alerts above. The
             # exporter is scraped from both PVE nodes, hence max by.
+            # The two game2 workers are deliberately unmonitored. They are
+            # matched by full name, so any other new guest still alerts.
             - alert: PveGuestNotScraped
               expr: |
                 max by (name, id, node) (
-                  pve_guest_info{job="proxmox", type="qemu", template="0"}
+                  pve_guest_info{job="proxmox", type="qemu", template="0", name!~"game2-worker[12]"}
                   * on (id, instance) group_left () (pve_up{job="proxmox"} == 1)
                 )
                 unless on (name)
