@@ -73,6 +73,8 @@ changed child Application separately as well.
   re-enable it without reading that comment.
 - Monitoring is Loki plus Vector, not Elastic. Any reference to filebeat is a leftover.
 - After changing a 1Password item, kick the ESO sync manually. The refresh interval is 24h.
+- The media apps hold each other's API keys. Replace them with `scripts/rotate-media-keys.py`,
+  not by hand: `docs/runbooks/media-api-keys.md`.
 - Two control-plane VMs (k8cluster2, k8cluster3) sit on the same Proxmox host, pve2, so
   rebooting it loses etcd quorum. Verify placement against live Proxmox before maintenance
   rather than trusting an old inventory. etcd disks are node-local, so these are not clean
