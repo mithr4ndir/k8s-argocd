@@ -6,12 +6,15 @@ keys, and hand the new keys to everything that uses them.
   rotate-media-keys.py           do it (asks for a login and a confirmation)
   rotate-media-keys.py --sync    no new keys and no login change: only hand the
                                  current keys out again, after a run that stopped
+  rotate-media-keys.py --save-login
+                                 change nothing in the apps: check the login you
+                                 type against all four, then save it in 1Password
 
 Order: 1Password and every app are proven writable first, by saving what they
 already hold, because a key that cannot be handed on must not be changed. Then
-login, new keys, 1Password, the apps that hold each other's keys, Kubernetes, and
-a final check. No key or password is printed, written to disk, or passed as a
-command argument. Runbook: docs/runbooks/media-api-keys.md
+login (saved in 1Password once all four accept it), new keys, 1Password, the apps
+that hold each other's keys, Kubernetes, and a final check. No key or password is
+printed, written to disk, or passed as a command argument. Runbook: docs/runbooks/media-api-keys.md
 """
 import argparse
 import base64
@@ -33,6 +36,7 @@ HOST = os.environ.get("MEDIA_HOST", "192.168.1.226")
 ARRS = {"sonarr": (8989, "v3"), "radarr": (7878, "v3"), "prowlarr": (9696, "v1")}
 APPS = [*ARRS, "bazarr"]
 OP_ITEM, OP_VAULT = "okv4rf5mwte6shyrzxbc3ohacy", "Infrastructure"
+OP_LOGIN_ITEM = "w3czrynuymszefwsswuonhrfri"  # "Media apps login (Sonarr, Radarr, Prowlarr, Bazarr)"
 OP_FIELD = {a: f"{a.capitalize()} API Key" for a in APPS}
 OP_TOKEN = pathlib.Path.home() / ".op_service_account_token"
 
@@ -134,26 +138,37 @@ def op(args, stdin=None):
     return run(["op", *args], env=env, **kw)
 
 
-def op_store(new):
-    """Write `new` ({app: key}) into the shared item. {} writes it back as it is."""
-    got = op(["item", "get", OP_ITEM, "--vault", OP_VAULT, "--format", "json"])
+def op_write(item_id, labels, new):
+    """Write `new` ({label: value}) into one item. {} writes it back as it is.
+    Every one of `labels` has to be there exactly once, also when it is not written."""
+    got = op(["item", "get", item_id, "--vault", OP_VAULT, "--format", "json"])
     if got.returncode:
         die("could not read the 1Password item. " + got.stderr.strip()[:200])
     item = json.loads(got.stdout)
     before = {f["id"]: f.get("value", "") for f in item["fields"]}
     want = dict(before)
-    for app in APPS:
-        hits = [f for f in item["fields"] if f.get("label") == OP_FIELD[app]]
+    for label in labels:
+        hits = [f for f in item["fields"] if f.get("label") == label]
         if len(hits) != 1:
-            die(f"the 1Password item has {len(hits)} fields named '{OP_FIELD[app]}', expected 1")
-        if app in new:
-            hits[0]["value"] = want[hits[0]["id"]] = new[app]
-    put = op(["item", "edit", OP_ITEM, "--vault", OP_VAULT, "--format", "json"], stdin=json.dumps(item))
+            die(f"the 1Password item has {len(hits)} fields named '{label}', expected 1")
+        if label in new:
+            hits[0]["value"] = want[hits[0]["id"]] = new[label]
+    put = op(["item", "edit", item_id, "--vault", OP_VAULT, "--format", "json"], stdin=json.dumps(item))
     if put.returncode:
         die("1Password refused the change. " + put.stderr.strip()[:200])
-    back = json.loads(op(["item", "get", OP_ITEM, "--vault", OP_VAULT, "--format", "json"]).stdout or "{}")
+    back = json.loads(op(["item", "get", item_id, "--vault", OP_VAULT, "--format", "json"]).stdout or "{}")
     if {f["id"]: f.get("value", "") for f in back.get("fields", [])} != want:
         die("1Password does not hold what was written. Compare the item's version history in 1Password.")
+
+
+def op_store(new):
+    """Store API keys ({app: key}) in the shared item."""
+    op_write(OP_ITEM, OP_FIELD.values(), {OP_FIELD[app]: key for app, key in new.items()})
+
+
+def op_store_login(login):
+    """Store the login ({"username": ..., "password": ...})."""
+    op_write(OP_LOGIN_ITEM, ("username", "password"), login)
 
 
 # --- the steps ---------------------------------------------------------------
@@ -321,12 +336,30 @@ def verify(keys, old):
     return not bad
 
 
+def save_login():
+    """Save the login the apps already have. Only one that all four accept is saved."""
+    user = input("Username: ").strip()
+    password = getpass.getpass("Password the apps have now (not shown): ")
+    if not user or not password:
+        die("a username and a password are needed. Nothing was saved.")
+    refused = [app for app in APPS if not can_log_in(app, user, password)]
+    if refused:
+        die(f"{', '.join(refused)} did not accept that login. Nothing was saved.")
+    op_store_login({"username": user, "password": password})
+    print("All four apps accept this login, and it is saved in 1Password.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--sync", action="store_true")
+    mode.add_argument("--save-login", action="store_true")
     args = ap.parse_args()
+
+    if args.save_login:
+        save_login()
+        return
 
     print("Now:")
     old = {}
@@ -365,6 +398,7 @@ def main():
     op_store({})
     keys = dict(old)
     if not args.sync:
+        op_store_login({})
         print("Rehearsal: saving the CURRENT keys everywhere, to find a refusal before anything changes")
         hand_out(old)
         print("Login")
@@ -372,6 +406,8 @@ def main():
             require_login(app, old[app], user, password)
             prove_login(app, old[app], user, password)
             print(f"  {app} asks for a login, and the new one works")
+        op_store_login({"username": user, "password": password})
+        print("  the login is saved in 1Password")
         print("New keys")
         for app in APPS:
             keys[app] = replace_key(app, old[app])

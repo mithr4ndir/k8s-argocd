@@ -11,6 +11,7 @@ On command-center1, in a terminal, because it asks for a username and password:
 ```bash
 scripts/rotate-media-keys.py --check   # read only
 scripts/rotate-media-keys.py
+scripts/rotate-media-keys.py --save-login   # only save the login the apps have now
 ```
 
 - Avoid running it during imports: Sonarr, Radarr, Prowlarr and Bazarr can restart.
@@ -18,6 +19,9 @@ scripts/rotate-media-keys.py
 - It saves the current keys everywhere first. If 1Password or an app refuses that,
   it stops before changing a login or key.
 - If it stops after replacing keys, fix what it names and run it with `--sync`.
+- The login is saved in 1Password (Infrastructure, "Media apps login") once all four
+  apps accept it. `--save-login` does only that, for a login that is already set. It
+  changes nothing in the apps and does not save a login that one of them refuses.
 - Phone apps need the new keys by hand, from 1Password.
 
 ## Who holds which key

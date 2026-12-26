@@ -76,6 +76,47 @@ class OnePassword(Quiet):
             self.store(NEW, done(json.dumps(item())), done(), done(json.dumps(item())))
 
 
+    def test_login_goes_on_stdin_into_its_own_item(self):
+        def login(user="", password=""):
+            return {"fields": [{"id": "username", "label": "username", "value": user},
+                               {"id": "password", "label": "password", "value": password}]}
+        answers = done(json.dumps(login())), done(), done(json.dumps(login("me", "a long password")))
+        with mock.patch.object(rotate, "op", side_effect=answers) as op:
+            rotate.op_store_login({"username": "me", "password": "a long password"})
+        self.assertEqual(json.loads(op.call_args_list[1].kwargs["stdin"]), login("me", "a long password"))
+        for call in op.call_args_list:
+            self.assertIn(rotate.OP_LOGIN_ITEM, call.args[0])
+            self.assertNotIn("a long password", " ".join(call.args[0]))
+
+
+class SaveLogin(Quiet):
+    def save(self, refuses=(), password="a long password"):
+        with mock.patch.object(rotate, "can_log_in", side_effect=lambda app, u, p: app not in refuses), \
+                mock.patch.object(rotate, "op_store_login") as self.stored, \
+                mock.patch.object(rotate, "current_key") as self.read, \
+                mock.patch("builtins.input", return_value="me"), \
+                mock.patch.object(rotate.getpass, "getpass", return_value=password), \
+                mock.patch.object(rotate.sys, "argv", ["rotate", "--save-login"]):
+            rotate.main()
+
+    def test_a_working_login_is_saved_and_not_shown(self):
+        self.save()
+        self.stored.assert_called_once_with({"username": "me", "password": "a long password"})
+        self.read.assert_not_called()
+        self.assertNotIn("a long password", self.out.getvalue())
+
+    def test_a_login_one_app_refuses_is_not_saved(self):
+        with self.assertRaises(SystemExit) as stop:
+            self.save(refuses=("bazarr",))
+        self.assertIn("bazarr", stop.exception.code)
+        self.stored.assert_not_called()
+
+    def test_an_empty_password_is_not_saved(self):
+        with self.assertRaises(SystemExit):
+            self.save(password="")
+        self.stored.assert_not_called()
+
+
 class RestartBazarr(Quiet):
     def restart(self, starts, answer):
         with mock.patch.object(rotate, "bazarr_started", side_effect=starts), \
@@ -127,7 +168,7 @@ class Order(Quiet):
         steps.verify.return_value = True
         for name, error in fail.items():
             getattr(steps, name).side_effect = error
-        names = ("current_key", "works", "leaks", "op_store", "hand_out", "require_login", "prove_login",
+        names = ("current_key", "works", "leaks", "op_store", "op_store_login", "hand_out", "require_login", "prove_login",
                  "replace_key", "restart_bazarr", "refresh_kubernetes", "verify")
         with mock.patch.multiple(rotate, **{n: getattr(steps, n) for n in names}), \
                 mock.patch("builtins.input", side_effect=["me", confirm]), \
@@ -142,7 +183,11 @@ class Order(Quiet):
     def test_everything_is_rehearsed_before_a_change(self):
         self.go()
         self.assertEqual(self.code, 0)
-        self.assertEqual(self.steps[:2], [mock.call.op_store({}), mock.call.hand_out(OLD)])
+        self.assertEqual(self.steps[:3], [mock.call.op_store({}), mock.call.op_store_login({}),
+                                          mock.call.hand_out(OLD)])
+        saved = self.steps.index(mock.call.op_store_login({"username": "me", "password": "a long password"}))
+        self.assertEqual({c[0] for c in self.steps[3:saved]}, {"require_login", "prove_login"})
+        self.assertEqual({c[0] for c in self.steps[saved + 1:-5]}, {"replace_key"})
         tail = [mock.call.op_store(NEW), mock.call.hand_out(NEW), mock.call.restart_bazarr(NEW["bazarr"]),
                 mock.call.refresh_kubernetes(NEW), mock.call.verify(NEW, OLD)]
         self.assertEqual(self.steps[-5:], tail)
@@ -152,14 +197,17 @@ class Order(Quiet):
     def test_unwritable_1password_changes_nothing(self):
         self.go(op_store=SystemExit("no"))
         self.assertEqual(self.names, ["op_store"])
+        self.go(op_store_login=SystemExit("no"))
+        self.assertEqual(self.names, ["op_store", "op_store_login"])
 
     def test_failed_rehearsal_changes_no_login_or_key(self):
         self.go(hand_out=SystemExit("no"))
-        self.assertEqual(self.names, ["op_store", "hand_out"])
+        self.assertEqual(self.names, ["op_store", "op_store_login", "hand_out"])
 
     def test_failed_login_replaces_no_key(self):
         self.go(prove_login=SystemExit("no"))
         self.assertNotIn("replace_key", self.names)
+        self.assertEqual([c for c in self.steps if c[0] == "op_store_login"], [mock.call.op_store_login({})])
 
     def test_short_password_or_no_confirmation_does_nothing(self):
         self.go(password="short")
@@ -170,7 +218,7 @@ class Order(Quiet):
     def test_sync_changes_no_login_or_key(self):
         self.go(["--sync"])
         self.assertEqual(self.code, 0)
-        self.assertFalse({"require_login", "replace_key"} & set(self.names))
+        self.assertFalse({"require_login", "replace_key", "op_store_login"} & set(self.names))
         self.assertIn(mock.call.hand_out(OLD), self.steps)
 
 
