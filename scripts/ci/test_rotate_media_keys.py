@@ -91,7 +91,7 @@ class OnePassword(Quiet):
 
 
 class SaveLogin(Quiet):
-    def save(self, refuses=(), password=TYPED):
+    def save(self, password, refuses=()):
         with mock.patch.object(rotate, "can_log_in", side_effect=lambda app, u, p: app not in refuses), \
                 mock.patch.object(rotate, "op_store_login") as self.stored, \
                 mock.patch.object(rotate, "current_key") as self.read, \
@@ -101,20 +101,20 @@ class SaveLogin(Quiet):
             rotate.main()
 
     def test_a_working_login_is_saved_and_not_shown(self):
-        self.save()
+        self.save(TYPED)
         self.stored.assert_called_once_with({"username": "me", "password": TYPED})
         self.read.assert_not_called()
         self.assertNotIn(TYPED, self.out.getvalue())
 
     def test_a_login_one_app_refuses_is_not_saved(self):
         with self.assertRaises(SystemExit) as stop:
-            self.save(refuses=("bazarr",))
+            self.save(TYPED, refuses=("bazarr",))
         self.assertIn("bazarr", stop.exception.code)
         self.stored.assert_not_called()
 
     def test_an_empty_password_is_not_saved(self):
         with self.assertRaises(SystemExit):
-            self.save(password="")
+            self.save("")
         self.stored.assert_not_called()
 
 
@@ -160,7 +160,7 @@ class Verify(Quiet):
 
 
 class Order(Quiet):
-    def go(self, argv=(), password=TYPED, confirm="yes", **fail):
+    def go(self, argv=(), typed=None, confirm="yes", **fail):
         steps = mock.Mock()
         steps.current_key.side_effect = OLD.get
         steps.replace_key.side_effect = lambda app, old: NEW[app]
@@ -173,7 +173,7 @@ class Order(Quiet):
                  "replace_key", "restart_bazarr", "refresh_kubernetes", "verify")
         with mock.patch.multiple(rotate, **{n: getattr(steps, n) for n in names}), \
                 mock.patch("builtins.input", side_effect=["me", confirm]), \
-                mock.patch.object(rotate.getpass, "getpass", return_value=password), \
+                mock.patch.object(rotate.getpass, "getpass", return_value=typed or TYPED), \
                 mock.patch.object(rotate.sys, "argv", ["rotate", *argv]), \
                 self.assertRaises(SystemExit) as stop:
             rotate.main()
@@ -211,7 +211,7 @@ class Order(Quiet):
         self.assertEqual([c for c in self.steps if c[0] == "op_store_login"], [mock.call.op_store_login({})])
 
     def test_short_password_or_no_confirmation_does_nothing(self):
-        self.go(password="short")
+        self.go(typed="short")
         self.assertEqual(self.steps, [])
         self.go(confirm="n")
         self.assertEqual(self.steps, [])
