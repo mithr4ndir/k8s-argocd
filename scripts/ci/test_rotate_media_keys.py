@@ -15,6 +15,7 @@ SPEC.loader.exec_module(rotate)
 
 OLD = {app: f"old{app}" for app in rotate.APPS}
 NEW = {app: f"new{app}" for app in rotate.APPS}
+TYPED = "a long password"
 
 
 def done(stdout="", code=0, stderr=""):
@@ -80,17 +81,17 @@ class OnePassword(Quiet):
         def login(user="", password=""):
             return {"fields": [{"id": "username", "label": "username", "value": user},
                                {"id": "password", "label": "password", "value": password}]}
-        answers = done(json.dumps(login())), done(), done(json.dumps(login("me", "a long password")))
+        answers = done(json.dumps(login())), done(), done(json.dumps(login("me", TYPED)))
         with mock.patch.object(rotate, "op", side_effect=answers) as op:
-            rotate.op_store_login({"username": "me", "password": "a long password"})
-        self.assertEqual(json.loads(op.call_args_list[1].kwargs["stdin"]), login("me", "a long password"))
+            rotate.op_store_login({"username": "me", "password": TYPED})
+        self.assertEqual(json.loads(op.call_args_list[1].kwargs["stdin"]), login("me", TYPED))
         for call in op.call_args_list:
             self.assertIn(rotate.OP_LOGIN_ITEM, call.args[0])
-            self.assertNotIn("a long password", " ".join(call.args[0]))
+            self.assertNotIn(TYPED, " ".join(call.args[0]))
 
 
 class SaveLogin(Quiet):
-    def save(self, refuses=(), password="a long password"):
+    def save(self, refuses=(), password=TYPED):
         with mock.patch.object(rotate, "can_log_in", side_effect=lambda app, u, p: app not in refuses), \
                 mock.patch.object(rotate, "op_store_login") as self.stored, \
                 mock.patch.object(rotate, "current_key") as self.read, \
@@ -101,9 +102,9 @@ class SaveLogin(Quiet):
 
     def test_a_working_login_is_saved_and_not_shown(self):
         self.save()
-        self.stored.assert_called_once_with({"username": "me", "password": "a long password"})
+        self.stored.assert_called_once_with({"username": "me", "password": TYPED})
         self.read.assert_not_called()
-        self.assertNotIn("a long password", self.out.getvalue())
+        self.assertNotIn(TYPED, self.out.getvalue())
 
     def test_a_login_one_app_refuses_is_not_saved(self):
         with self.assertRaises(SystemExit) as stop:
@@ -159,7 +160,7 @@ class Verify(Quiet):
 
 
 class Order(Quiet):
-    def go(self, argv=(), password="a long password", confirm="yes", **fail):
+    def go(self, argv=(), password=TYPED, confirm="yes", **fail):
         steps = mock.Mock()
         steps.current_key.side_effect = OLD.get
         steps.replace_key.side_effect = lambda app, old: NEW[app]
@@ -185,13 +186,13 @@ class Order(Quiet):
         self.assertEqual(self.code, 0)
         self.assertEqual(self.steps[:3], [mock.call.op_store({}), mock.call.op_store_login({}),
                                           mock.call.hand_out(OLD)])
-        saved = self.steps.index(mock.call.op_store_login({"username": "me", "password": "a long password"}))
+        saved = self.steps.index(mock.call.op_store_login({"username": "me", "password": TYPED}))
         self.assertEqual({c[0] for c in self.steps[3:saved]}, {"require_login", "prove_login"})
         self.assertEqual({c[0] for c in self.steps[saved + 1:-5]}, {"replace_key"})
         tail = [mock.call.op_store(NEW), mock.call.hand_out(NEW), mock.call.restart_bazarr(NEW["bazarr"]),
                 mock.call.refresh_kubernetes(NEW), mock.call.verify(NEW, OLD)]
         self.assertEqual(self.steps[-5:], tail)
-        for secret in (*OLD.values(), *NEW.values(), "a long password"):
+        for secret in (*OLD.values(), *NEW.values(), TYPED):
             self.assertNotIn(secret, self.out.getvalue())
 
     def test_unwritable_1password_changes_nothing(self):
