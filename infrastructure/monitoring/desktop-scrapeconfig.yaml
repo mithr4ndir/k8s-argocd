@@ -1,0 +1,27 @@
+# windows_exporter on the always-on Windows desktop, installed by
+# workstation/windows_exporter in ansible-quasarlab. It has its own job, not
+# workstation, so that TargetDown fires when it is off for 10 minutes.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: desktop
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  scrapeInterval: 15s
+  scrapeTimeout: 10s
+  sampleLimit: 5000
+  staticConfigs:
+    # REPLACE-BEFORE-MERGE: the fixed LAN address of the desktop.
+    - targets: ["desktop.invalid:9182"]
+      labels:
+        job: desktop
+        instance: desktop
+  metricRelabelings:
+    # SECURITY: the same list as in workstation-scrapeconfig.yaml.
+    - action: drop
+      sourceLabels: [__name__]
+      regex: windows_net_nic_(address_info|info|operation_status)|windows_logical_disk_info|windows_os_hostname|windows_gpu_process_.*
+    - action: labeldrop
+      regex: device_id

@@ -429,6 +429,30 @@ kube-prometheus-stack:
                 summary: "One or more targets are unreachable."
                 description: '{{ printf "%.4g" $value }}% of the {{ $labels.job }}/{{ $labels.service }} targets in {{ $labels.namespace }} namespace are down.'
                 runbook_url: https://runbooks.prometheus-operator.dev/runbooks/general/targetdown
+    # The always-on Windows desktop. When it is off, TargetDown fires.
+    desktop-alerts:
+      groups:
+        - name: desktop
+          rules:
+            - alert: DesktopDiskNearlyFull
+              expr: |
+                100 * windows_logical_disk_free_bytes{job="desktop", volume=~"[A-Z]:"}
+                / windows_logical_disk_size_bytes{job="desktop", volume=~"[A-Z]:"} < 10
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Drive {{ $labels.volume }} on {{ $labels.instance }} is nearly full"
+                description: '{{ printf "%.0f" $value }}% is free. Model files and Unity Library folders are the usual cause.'
+            # 0 healthy, 1 warning, 2 unhealthy, 5 unknown.
+            - alert: DesktopDiskUnhealthy
+              expr: windows_physical_disk_health_status{job="desktop"} > 0 < 5
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Disk {{ $labels.disk }} ({{ $labels.model }}) on {{ $labels.instance }} reports a problem"
+                description: "Windows rates its health {{ $value }} (1 warning, 2 unhealthy). Back up what is on it."
     # The daily Nuclei scan of the sites behind the reverse proxy
     # (ansible-quasarlab roles/scanner). What was found stays on scanner1: the
     # metrics and these alerts only carry counts.

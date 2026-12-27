@@ -11,6 +11,7 @@ argocd-repo-server
 argocd-server-metrics
 authentik
 coredns
+desktop
 external-secrets-cert-controller-metrics
 external-secrets-metrics
 external-secrets-webhook
