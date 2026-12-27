@@ -17,6 +17,7 @@ resources:
   - grafana-dashboard-operations-backups.yaml
   - grafana-dashboard-operations-secrets.yaml
   - grafana-dashboard-operations-software-inventory.yaml
+  - grafana-dashboard-platform-laptop.yaml
   - grafana-dashboard-platform-proxmox-hosts.yaml
   - grafana-dashboard-platform-proxmox-guest-config.yaml
   - grafana-dashboard-platform-storage.yaml
