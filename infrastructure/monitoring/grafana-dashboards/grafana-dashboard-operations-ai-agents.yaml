@@ -21,7 +21,7 @@ data:
         "operations"
       ],
       "schemaVersion": 39,
-      "version": 1,
+      "version": 2,
       "id": null,
       "description": "What the Claude agents are working on, for how long, what is finished, and what the lab workers are running for them.",
       "editable": true,
@@ -927,8 +927,8 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "max by (agent) (claude_agent_state{workflow=~\"$workflow\"})",
-              "legendFormat": "{{agent}}"
+              "expr": "max by (workflow, agent, id) (claude_agent_state{workflow=~\"$workflow\"})",
+              "legendFormat": "{{agent}} ({{workflow}})"
             }
           ],
           "fieldConfig": {
