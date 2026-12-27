@@ -159,3 +159,36 @@ tests:
       - eval_time: 3h
         alertname: NodeExporterNeverAnswered
         exp_alerts: []
+
+  # OpenVAS keeps scanner1 at 100% for about 6 hours. Any other load on it, or
+  # the same load after the scan, is still worth an alert.
+  - interval: 1m
+    name: a busy host alerts, but not while a security scan runs on it
+    input_series:
+      - series: 'node_cpu_seconds_total{job="vm-node-exporter", instance="scanner1", cpu="0", mode="idle"}'
+        values: '0x120'
+      - series: 'node_cpu_seconds_total{job="vm-node-exporter", instance="llm1", cpu="0", mode="idle"}'
+        values: '0x120'
+      - series: 'node_systemd_unit_state{job="vm-node-exporter", instance="scanner1", name="openvas-scan.service", state="activating"}'
+        values: '1x60 0x60'
+      - series: 'node_systemd_unit_state{job="vm-node-exporter", instance="scanner1", name="nuclei-scan.service", state="activating"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 50m
+        alertname: HighCpuUsage
+        exp_alerts:
+          - exp_labels: {severity: warning, instance: llm1}
+            exp_annotations:
+              summary: "llm1 CPU > 90%"
+              description: "llm1 CPU usage has been above 90% for 10 minutes (current: 100.0%)."
+      - eval_time: 90m
+        alertname: HighCpuUsage
+        exp_alerts:
+          - exp_labels: {severity: warning, instance: llm1}
+            exp_annotations:
+              summary: "llm1 CPU > 90%"
+              description: "llm1 CPU usage has been above 90% for 10 minutes (current: 100.0%)."
+          - exp_labels: {severity: warning, instance: scanner1}
+            exp_annotations:
+              summary: "scanner1 CPU > 90%"
+              description: "scanner1 CPU usage has been above 90% for 10 minutes (current: 100.0%)."
