@@ -550,7 +550,14 @@ kube-prometheus-stack:
         - name: node-resources
           rules:
             - alert: HighCpuUsage
-              expr: (1 - avg by(instance) (rate(node_cpu_seconds_total{job="vm-node-exporter", mode="idle"}[5m]))) * 100 > 90
+              # The security scans use every core they get, OpenVAS for about
+              # 6 hours, so a host does not count while one runs on it. They
+              # are oneshot units: "activating" is what running looks like.
+              # max_over_time covers the 5 minutes the rate looks back.
+              expr: |
+                (1 - avg by(instance) (rate(node_cpu_seconds_total{job="vm-node-exporter", mode="idle"}[5m]))) * 100 > 90
+                unless on(instance)
+                  max by(instance) (max_over_time(node_systemd_unit_state{job="vm-node-exporter", name=~"(nmap|openvas|nuclei)-scan.service", state="activating"}[5m])) == 1
               for: 10m
               labels:
                 severity: warning
