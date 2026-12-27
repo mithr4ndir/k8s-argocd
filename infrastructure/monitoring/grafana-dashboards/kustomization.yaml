@@ -12,6 +12,7 @@ resources:
   - grafana-dashboard-kubernetes-workloads.yaml
   - grafana-dashboard-network-pfsense-logs.yaml
   - grafana-dashboard-network-snmp-switch.yaml
+  - grafana-dashboard-operations-ai-agents.yaml
   - grafana-dashboard-operations-automation.yaml
   - grafana-dashboard-operations-backups.yaml
   - grafana-dashboard-operations-secrets.yaml
