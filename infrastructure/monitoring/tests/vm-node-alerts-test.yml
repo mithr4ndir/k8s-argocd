@@ -169,10 +169,10 @@ tests:
         values: '0x120'
       - series: 'node_cpu_seconds_total{job="vm-node-exporter", instance="llm1", cpu="0", mode="idle"}'
         values: '0x120'
-      - series: 'node_systemd_unit_state{job="vm-node-exporter", instance="scanner1", name="openvas-scan.service", state="activating"}'
-        values: '1x60 0x60'
-      - series: 'node_systemd_unit_state{job="vm-node-exporter", instance="scanner1", name="nuclei-scan.service", state="activating"}'
-        values: '0x120'
+      - series: 'node_memory_SwapTotal_bytes{job="vm-node-exporter", instance="scanner1"}'
+        values: '12884897792x60 0x60'
+      - series: 'node_memory_SwapTotal_bytes{job="vm-node-exporter", instance="llm1"}'
+        values: '8589930496x120'
     alert_rule_test:
       - eval_time: 50m
         alertname: HighCpuUsage
