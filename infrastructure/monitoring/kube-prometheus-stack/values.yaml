@@ -335,6 +335,8 @@ kube-prometheus-stack:
       # --metrics=extensive. kubeadm runs it with the basic set, so the rule
       # could never fire.
       etcdGRPCRequestsSlow: true
+      # Replaced by the copy in general-alerts, which leaves out the laptop.
+      TargetDown: true
 
   # Kube state metrics for Kubernetes object metrics
   kubeStateMetrics:
@@ -408,6 +410,25 @@ kube-prometheus-stack:
 
   # Custom alerting rules for hypervisors and VMs
   additionalPrometheusRulesMap:
+    general-alerts:
+      groups:
+        - name: general-targets
+          rules:
+            # The chart's rule without the workstation job: a laptop that sleeps
+            # or is away from the network is not a fault.
+            - alert: TargetDown
+              expr: |
+                100 * (
+                  count by (cluster, job, namespace, service) (up{job!="workstation"} == 0)
+                  / count by (cluster, job, namespace, service) (up{job!="workstation"})
+                ) > 10
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "One or more targets are unreachable."
+                description: '{{ printf "%.4g" $value }}% of the {{ $labels.job }}/{{ $labels.service }} targets in {{ $labels.namespace }} namespace are down.'
+                runbook_url: https://runbooks.prometheus-operator.dev/runbooks/general/targetdown
     # The daily Nuclei scan of the sites behind the reverse proxy
     # (ansible-quasarlab roles/scanner). What was found stays on scanner1: the
     # metrics and these alerts only carry counts.

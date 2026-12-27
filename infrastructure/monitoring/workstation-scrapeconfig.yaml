@@ -1,0 +1,29 @@
+# windows_exporter on the laptop, installed by workstation/windows_exporter in
+# ansible-quasarlab. The address is the one inside the WireGuard tunnel, the same
+# at home and away. The laptop sleeps, so gaps are normal and TargetDown leaves
+# this job out (kube-prometheus-stack/values.yaml, general-alerts).
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: workstation
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  scrapeInterval: 15s
+  scrapeTimeout: 10s
+  sampleLimit: 5000
+  staticConfigs:
+    - targets: ["192.168.3.2:9182"]
+      labels:
+        job: workstation
+        instance: laptop
+  metricRelabelings:
+    # SECURITY: Prometheus has no login. Hardware addresses, IP addresses, serial
+    # numbers and the computer name stay out. Per-process GPU memory and the state
+    # of every virtual network card are only bulk.
+    - action: drop
+      sourceLabels: [__name__]
+      regex: windows_net_nic_(address_info|info|operation_status)|windows_logical_disk_info|windows_os_hostname|windows_gpu_process_.*
+    - action: labeldrop
+      regex: device_id

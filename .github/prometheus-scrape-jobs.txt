@@ -32,3 +32,4 @@ pve-vector
 snmp-switch
 trivy-operator
 vm-node-exporter
+workstation
