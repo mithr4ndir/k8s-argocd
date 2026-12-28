@@ -37,6 +37,14 @@ To do that on purpose, add the resource to `.github/allowed-removals.txt` in the
 CI does not check whether a changed image exists or whether a pod would start, and nothing
 runs `apps/science/tests/`.
 
+Dependency updates come from Renovate (`.github/renovate.json5`), self-hosted in
+`.github/workflows/renovate.yml` with the `RENOVATE_TOKEN` repository secret, Saturday
+07:17 UTC (or run the workflow by hand): one PR per directory for minor and patch,
+majors separate, labelled `renovate` and `area/...`, never automerged. A chart pin in a render makefile only opens a PR after
+approval on the Dependency Dashboard issue and carries `needs-render`: run `make all` in
+that directory and commit the rendered files before merging, because CI renders what is
+committed. Dependabot is retired.
+
 `build-discord-alert-proxy.yml` builds and Trivy-scans the discord-alert-proxy image and
 fails on HIGH or CRITICAL.
 
@@ -58,12 +66,15 @@ changed child Application separately as well.
 - The homepage `siteMonitor` runs inside the pod and rejects self-signed certs, so that dot
   stays red permanently. Do not "fix" it with `NODE_TLS_REJECT_UNAUTHORIZED=0`.
 - Never `rollout restart` an *arr app. SQLite on NFS corrupts. Scale 0 to 1 via git.
+  Shutdown sequence: `docs/runbooks/sqlite-app-shutdown.md`.
 - `apps/automation/claude-bridge` still exists on disk with its ExternalSecret,
   NetworkPolicy, PDB and PrometheusRules, but is commented out of
   `apps/automation/kustomization.yaml` and the project was retired on 2026-09-14. Do not
   re-enable it without reading that comment.
 - Monitoring is Loki plus Vector, not Elastic. Any reference to filebeat is a leftover.
 - After changing a 1Password item, kick the ESO sync manually. The refresh interval is 24h.
+- The media apps hold each other's API keys. Replace them with `scripts/rotate-media-keys.py`,
+  not by hand: `docs/runbooks/media-api-keys.md`.
 - Two control-plane VMs (k8cluster2, k8cluster3) sit on the same Proxmox host, pve2, so
   rebooting it loses etcd quorum. Verify placement against live Proxmox before maintenance
   rather than trusting an old inventory. etcd disks are node-local, so these are not clean

@@ -5,6 +5,7 @@ Subcommands:
   render <repo> <out>     find all applications and render them to <out>/manifests
   schemas <out>           turn the CRDs found in the render into kubeconform schemas
   rules <out>             extract Prometheus and Loki rule files from the render
+  jobs <out> <allowed>    fail when a Prometheus rule selects a job nothing scrapes
   gate <base> <head>      print the object diff, fail on removed storage or IP pools
 
 Applications are discovered, never listed here: start from the ApplicationSets in
@@ -17,6 +18,7 @@ import difflib
 import fnmatch
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -303,6 +305,68 @@ def cmd_rules(args):
             raise CIError(f"no rules found for {directory.name}, the extraction is broken")
 
 
+# ---------------------------------------------------------------- jobs
+
+# A rule whose selector names a job that nothing scrapes matches no series, so
+# it loads, looks fine in Grafana and can never fire. 27 node alerts sat like
+# that for months, selecting job="node-exporter" while node_exporter is scraped
+# as job="vm-node-exporter" (#208). CI cannot ask the live Prometheus, so the
+# real scrape jobs are listed in a file, and a rule may only name those.
+# `job` must be the whole label name: cronjob="x" is not a job matcher.
+JOB_MATCHER = re.compile(r'[{,]\s*job\s*(=~|!~|!=|=)\s*"((?:[^"\\]|\\.)*)"')
+
+
+def read_allowed_jobs(path):
+    jobs = set()
+    for line in path.read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            jobs.add(line)
+    if not jobs:
+        raise CIError(f"{path} lists no jobs")
+    return jobs
+
+
+def unknown_job_matchers(expr, allowed):
+    """Yield (operator, value) for each job matcher in expr that can match no allowed job."""
+    for match in JOB_MATCHER.finditer(expr):
+        operator, value = match.groups()
+        if operator == "=" and value not in allowed:
+            yield operator, value
+        elif operator == "=~":
+            try:
+                pattern = re.compile(f"(?:{value})")
+            except re.error:
+                yield operator, value
+                continue
+            if not any(pattern.fullmatch(job) for job in allowed):
+                yield operator, value
+        # != and !~ exclude jobs; they cannot make a selector vacuous by themselves.
+
+
+def cmd_jobs(args):
+    allowed = read_allowed_jobs(args.allowed)
+    problems = []
+    files = sorted((args.out / "rules/prometheus").glob("*.yaml"))
+    if not files:
+        raise CIError("no Prometheus rule files to check, run `rules` first")
+    for path in files:
+        spec = yaml.load(path.read_text(), Loader=Loader) or {}
+        for group in spec.get("groups") or []:
+            for rule in group.get("rules") or []:
+                name = rule.get("alert") or rule.get("record")
+                for operator, value in unknown_job_matchers(str(rule.get("expr", "")), allowed):
+                    problems.append(f"{path.stem} / {group['name']} / {name}: job{operator}\"{value}\"")
+    print(f"checked job matchers in {len(files)} rule files against {len(allowed)} scrape jobs")
+    if problems:
+        print("\n".join(problems))
+        raise CIError(
+            f"{len(problems)} rule selectors name a job that is not scraped, so they match "
+            f"nothing. Fix the job label, or if this is a new scrape job, add it to "
+            f"{args.allowed} (`count by (job) (up)` on Prometheus lists the real ones)."
+        )
+
+
 # ---------------------------------------------------------------- gate
 
 
@@ -403,6 +467,10 @@ def main():
         sub = commands.add_parser(name)
         sub.add_argument("out", type=Path)
         sub.set_defaults(func=func)
+    sub = commands.add_parser("jobs")
+    sub.add_argument("out", type=Path)
+    sub.add_argument("allowed", type=Path)
+    sub.set_defaults(func=cmd_jobs)
     sub = commands.add_parser("gate")
     sub.add_argument("base", type=Path)
     sub.add_argument("head", type=Path)

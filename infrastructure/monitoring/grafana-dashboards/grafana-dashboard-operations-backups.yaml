@@ -95,7 +95,30 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Backup collector log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=pbs-backup-collector&${__url_time_range}"
+                },
+                {
+                  "title": "PBS log",
+                  "url": "/d/vm-log-explorer?var-host=pbs1&var-app=proxmox-backup-proxy.service&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28pbs_backup_collector_guests_without_complete%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -167,7 +190,26 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "PBS log",
+                  "url": "/d/vm-log-explorer?var-host=pbs1&var-app=proxmox-backup-proxy.service&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22label_replace%28time%28%29%20-%20pbs_snapshot_last_complete_timestamp_seconds%7Bguest_type%3D%5C%22vm%5C%22%7D%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22guest%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20and%20on%20%28id%29%20max%20by%20%28id%29%20%28pve_guest_info%7Btemplate%3D%5C%220%5C%22%7D%29%20unless%20on%20%28id%29%20max%20by%20%28id%29%20%28pve_not_backed_up_info%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -233,7 +275,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Guest configuration",
+                  "url": "/d/platform-proxmox-guest-config?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22pve_not_backed_up_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -316,6 +369,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "PostgreSQL host log",
+                  "url": "/d/vm-log-explorer?var-host=postgresql&var-search=backup&${__url_time_range}"
+                },
+                {
+                  "title": "PostgreSQL",
+                  "url": "/d/services-postgresql?${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22postgresql_backup_last_run_success%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -384,7 +452,22 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "PostgreSQL host log",
+                  "url": "/d/vm-log-explorer?var-host=postgresql&var-search=backup&${__url_time_range}"
+                },
+                {
+                  "title": "PostgreSQL",
+                  "url": "/d/services-postgresql?${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%28postgresql_backup_last_success_timestamp_seconds%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -467,6 +550,17 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "TrueNAS config backup log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=truenas-config-backup.service&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22truenas_config_backup_success%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -535,7 +629,18 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "TrueNAS config backup log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=truenas-config-backup.service&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%28truenas_config_backup_last_success_timestamp_seconds%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -623,7 +728,27 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "PBS log",
+                  "url": "/d/vm-log-explorer?var-host=pbs1&var-app=proxmox-backup-proxy.service&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22label_replace%28time%28%29%20-%20max%20by%20%28guest%29%20%28pbs_snapshot_last_complete_timestamp_seconds%7Binstance%3D%5C%22pbs1%5C%22%2C%20guest_type%3D%5C%22vm%5C%22%7D%29%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22guest%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Btemplate%3D%5C%220%5C%22%7D%29%20unless%20on%20%28id%29%20max%20by%20%28id%29%20%28pve_not_backed_up_info%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -782,7 +907,22 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%221%20-%20max%20by%20%28instance%29%20%28node_filesystem_avail_bytes%7Binstance%3D~%5C%22pbs1%7Cpbs2%5C%22%2C%20mountpoint%3D%5C%22%2Fmnt%2Fdatastore%2Flab%5C%22%7D%29%20%2F%20max%20by%20%28instance%29%20%28node_filesystem_size_bytes%7Binstance%3D~%5C%22pbs1%7Cpbs2%5C%22%2C%20mountpoint%3D%5C%22%2Fmnt%2Fdatastore%2Flab%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -835,7 +975,18 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "pbs2 log",
+                  "url": "/d/vm-log-explorer?var-host=pbs2&var-app=proxmox-backup-proxy.service&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28pbs_snapshot_last_complete_timestamp_seconds%7Binstance%3D%5C%22pbs1%5C%22%7D%29%20-%20max%28pbs_snapshot_last_complete_timestamp_seconds%7Binstance%3D%5C%22pbs2%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -901,7 +1052,22 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "PostgreSQL host log",
+                  "url": "/d/vm-log-explorer?var-host=postgresql&var-search=backup&${__url_time_range}"
+                },
+                {
+                  "title": "PostgreSQL",
+                  "url": "/d/services-postgresql?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this database",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28postgresql_backup_dump_size_bytes%29%20and%20on%20%28database%29%20label_replace%28vector%281%29%2C%20%5C%22database%5C%22%2C%20%5C%22${__field.labels.database}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -953,7 +1119,22 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "PostgreSQL host log",
+                  "url": "/d/vm-log-explorer?var-host=postgresql&var-search=backup&${__url_time_range}"
+                },
+                {
+                  "title": "PostgreSQL",
+                  "url": "/d/services-postgresql?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22postgresql_backup_files%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1023,7 +1204,27 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "Snapshot log of this node",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.instance}&var-app=etcd-snapshot.service&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%20by%20%28instance%29%20%28etcd_snapshot_last_success_timestamp_seconds%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -1202,6 +1403,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "PBS log",
+                  "url": "/d/vm-log-explorer?var-host=pbs1&var-app=proxmox-backup-proxy.service&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22postgresql_backup_last_run_success%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -1246,6 +1462,6 @@ data:
       "timezone": "browser",
       "title": "Operations / Backups",
       "uid": "operations-backups",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

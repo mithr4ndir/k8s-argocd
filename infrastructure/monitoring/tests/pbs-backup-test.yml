@@ -516,3 +516,67 @@ tests:
       - eval_time: 7d36h
         alertname: PbsReplicaMissingGuest
         exp_alerts: []
+
+  - interval: 2m
+    name: only guests Proxmox still has as non-templates can go stale; deleted guests and templates cannot
+    input_series:
+      # 100, 9100 and 102 back up normally for 10h, then stop: by 42h all
+      # three are stale for 32h and still inside the 7 day gate. 101 keeps
+      # backing up. Proxmox (both pve exporter instances) has 100 and 101 as
+      # VMs and 102 as a template; 9100 was deleted.
+      - series: 'pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1", datastore="lab", guest_type="vm", guest="100"}'
+        values: '0+120x300 36000+0x1000'
+      - series: 'pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1", datastore="lab", guest_type="vm", guest="9100"}'
+        values: '0+120x300 36000+0x1000'
+      - series: 'pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1", datastore="lab", guest_type="vm", guest="102"}'
+        values: '0+120x300 36000+0x1000'
+      - series: 'pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1", datastore="lab", guest_type="vm", guest="101"}'
+        values: '0+120x1300'
+      - series: 'pbs_backup_collector_timestamp_seconds{job="vm-node-exporter", instance="pbs1"}'
+        values: '1+120x1300'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/100", name="npm", node="pve", template="0", type="qemu"}'
+        values: '1x1300'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.11:9221", id="qemu/100", name="npm", node="pve", template="0", type="qemu"}'
+        values: '1x1300'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/101", name="fresh", node="pve", template="0", type="qemu"}'
+        values: '1x1300'
+      - series: 'pve_guest_info{job="proxmox", instance="192.168.1.10:9221", id="qemu/102", name="debian-12-cloud-init-template", node="pve", template="1", type="qemu"}'
+        values: '1x1300'
+    alert_rule_test:
+      # exp_alerts is exhaustive: 100 (existing, stale) fires; 9100 (deleted),
+      # 102 (template) and 101 (existing, fresh) do not.
+      - eval_time: 42h
+        alertname: PbsGuestBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: pbs1
+              datastore: lab
+              guest_type: vm
+              guest: "100"
+            exp_annotations:
+              summary: "Guest 100 has had no completed backup for over 30h"
+              description: "vm/100 has no completed snapshot in datastore lab for over 30 hours, so it has missed a whole daily run, while other guests are backing up normally, so this is one guest failing rather than the job being down. It was backing up normally within the last 7 days, so it is in the job rather than deliberately excluded. Check the PBS task log at https://192.168.1.61:8007 for this group, and `qm config 100` for a disk that lost its backup flag."
+
+  - interval: 2m
+    name: with no pve exporter data the existence check fails open and a stale guest still fires
+    input_series:
+      - series: 'pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1", datastore="lab", guest_type="vm", guest="9100"}'
+        values: '0+120x300 36000+0x1000'
+      - series: 'pbs_backup_collector_timestamp_seconds{job="vm-node-exporter", instance="pbs1"}'
+        values: '1+120x1300'
+    alert_rule_test:
+      - eval_time: 42h
+        alertname: PbsGuestBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: pbs1
+              datastore: lab
+              guest_type: vm
+              guest: "9100"
+            exp_annotations:
+              summary: "Guest 9100 has had no completed backup for over 30h"
+              description: "vm/9100 has no completed snapshot in datastore lab for over 30 hours, so it has missed a whole daily run, while other guests are backing up normally, so this is one guest failing rather than the job being down. It was backing up normally within the last 7 days, so it is in the job rather than deliberately excluded. Check the PBS task log at https://192.168.1.61:8007 for this group, and `qm config 9100` for a disk that lost its backup flag."

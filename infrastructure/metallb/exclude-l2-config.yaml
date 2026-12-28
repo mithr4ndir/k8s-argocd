@@ -6,10 +6,10 @@ metadata:
   name: metallb-excludel2
   namespace: "metallb-system"
   labels:
-    helm.sh/chart: metallb-0.15.2
+    helm.sh/chart: metallb-0.16.1
     app.kubernetes.io/name: metallb-system
     app.kubernetes.io/instance: release-name
-    app.kubernetes.io/version: "v0.15.2"
+    app.kubernetes.io/version: "v0.16.1"
     app.kubernetes.io/managed-by: Helm
 data:
   excludel2.yaml: |
@@ -27,3 +27,4 @@ data:
     - ^kube-ipvs.*
     - ^cni.*
     - ^nodelocaldns.*
+    - ^lxc.*

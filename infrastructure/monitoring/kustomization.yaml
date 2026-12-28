@@ -6,6 +6,7 @@ resources:
   - alertmanager-config.yaml
   - loki-external-svc.yaml
   - postgresql-scrapeconfig.yaml
+  - workstation-scrapeconfig.yaml
   - vector-aggregator-svc.yaml
   - grafana-externalsecret.yaml
   - healthchecks-watchdog-externalsecret.yaml
@@ -13,3 +14,4 @@ resources:
   - grafana-dashboards
   - service-monitors
   - discord-alert-proxy
+  - mcp-grafana

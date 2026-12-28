@@ -165,6 +165,21 @@ OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/service-account-token)" \
 | `field not found` | Field renamed in the 1P item | Update `remoteRef.property` to match the current field name |
 | `unauthorized` / `401` | Service account lost access to the vault | Re-grant vault access to the SA in 1P admin, or rotate the token |
 | `429 Too Many Requests` in logs, condition flaps | 1P cap is already exhausted AND ESO is looping | Trip the kill switch (above), scale ESO to 0, wait for reset |
+| `wasm error: out of bounds memory access` on every ES backed by the store, store still `Valid` | 1Password SDK WASM core wedged after a transient network error (see below) | Replace the controller pod, see "WASM wedge" below |
+
+### WASM wedge in the 1Password SDK provider
+
+A DNS or network error during a 1Password call (logged once per ES as `... (recovered by wazero)` with `extism:host/env.http_request` in the stack) can leave the SDK's single WASM core broken for the rest of the process. Every later call fails with `wasm error: out of bounds memory access`, for every ExternalSecret on the store, until the controller pod is replaced. The `ClusterSecretStore` keeps reporting `Valid`, so the flood gate does not stop the retries.
+
+Seen on 2026-12-13: a CoreDNS SERVFAIL for `my.1password.com` at 02:49:27Z, wedged from 02:51Z, cleared when the pod was replaced at 03:47Z. Same failure in ESO 2.1.0 and 2.13.0.
+
+Upstream status (checked 2026-12-13): not fixed in any ESO release.
+
+- external-secrets/external-secrets#6941: open. Evicting the cached client would not help, because the SDK holds one WASM core per process.
+- 1Password/onepassword-sdk-go#288: open. SDK v0.5.0 (2026-12-01) does not mention it and still pins extism go-sdk v1.7.1.
+- extism/go-sdk#102: open. This is the root cause: `http_request` panics when `client.Do` fails.
+
+Recovery: delete the controller pod once DNS is healthy (`kubectl -n external-secrets delete pod -l app.kubernetes.io/name=external-secrets`). The Deployment recreates it, and ExternalSecrets resync on the next reconcile. Touching the ClusterSecretStore does not help, for the reason above.
 
 ### Immediate containment if you can't fix the reference right now
 

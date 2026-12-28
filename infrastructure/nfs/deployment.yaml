@@ -42,8 +42,8 @@ spec:
             - name: NFS_SERVER
               value: 192.168.1.15
             - name: NFS_PATH
-              value: /mnt/tank/k8s
+              value: /mnt/flash/k8s
       volumes:
         - name: nfs-subdir-external-provisioner-root
           persistentVolumeClaim:
-            claimName: pvc-release-name-nfs-subdir-external-provisioner
+            claimName: pvc-release-name-nfs-subdir-external-provisioner-flash

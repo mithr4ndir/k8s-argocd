@@ -1,0 +1,7 @@
+# Findings that were looked at and are harmless. commit:file:rule:line
+
+# Discord server and channel ids, which are not secret.
+2f2861c1a35fca347e39c54865232e73a47002b9:apps/automation/claude-bridge/configmap.yaml:discord-client-id:28
+
+# A password for a service that was removed.
+159aef3712d356e9070d3982db3d281c3ec0372a:infrastructure/monitoring/filebeat/secret.yaml:generic-api-key:9

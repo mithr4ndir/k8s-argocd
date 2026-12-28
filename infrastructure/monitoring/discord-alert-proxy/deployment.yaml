@@ -38,7 +38,7 @@ spec:
           # Baked image (see Dockerfile + requirements.txt in this dir),
           # pinned by SHA tag so rollouts are deterministic. A refresh is
           # a new SHA tag + bump of this line via the build workflow.
-          image: ghcr.io/mithr4ndir/discord-alert-proxy:c8a27162e0e0
+          image: ghcr.io/mithr4ndir/discord-alert-proxy:5ead9c99a9c3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9095

@@ -39,6 +39,35 @@ falco:
       # Interactive shell in container
       - enable:
           rule: "Terminal shell in container"
+      # Credential theft
+      - enable:
+          rule: "Search Private Keys or Passwords"
+      - enable:
+          rule: "Find AWS Credentials"
+      - enable:
+          rule: "Directory traversal monitored file read"
+      # Tampering with sensitive files, traffic capture
+      - enable:
+          rule: "Create Symlink Over Sensitive Files"
+      - enable:
+          rule: "Create Hardlink Over Sensitive Files"
+      - enable:
+          rule: "Packet socket created in container"
+
+  # Calico's felix answers its own health probe on 127.0.0.1:9099, and the stock
+  # rule reports that as a reverse shell: every match in the week to 2026-12-24.
+  # SECURITY: the exception needs the image, command, address and port to all
+  # match. Any other connection from calico-node still alerts.
+  customRules:
+    quasarlab-exceptions.yaml: |-
+      - rule: Redirect STDOUT/STDIN to Network Connection in Container
+        condition: >
+          and not (k8s.ns.name = kube-system
+          and container.image.repository = quay.io/calico/node
+          and proc.cmdline = "calico component felix"
+          and fd.sip = "127.0.0.1" and fd.lport = 9099)
+        override:
+          condition: append
 
   falcosidekick:
     enabled: true

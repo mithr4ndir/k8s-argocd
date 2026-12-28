@@ -30,6 +30,13 @@ kube-prometheus-stack:
               - '192.168.1.150:9598'
               labels:
                 instance: npm
+        # etcd members, see kubeEtcd below for why this is not a ServiceMonitor.
+        - job_name: 'kube-etcd'
+          static_configs:
+            - targets:
+              - '192.168.1.90:2381'
+              - '192.168.1.89:2381'
+              - '192.168.1.91:2381'
         - job_name: 'vm-node-exporter'
           relabel_configs:
             - source_labels: [__address__]
@@ -117,12 +124,43 @@ kube-prometheus-stack:
         name: grafana
         user: grafana
         ssl_mode: disable
+      # Login through authentik with a second factor. The client is defined in
+      # ansible-quasarlab roles/authentik, its secret comes from grafana-secrets.
+      # The login form stays: the local admin on http://192.168.1.229 is the way in
+      # when authentik is down (ansible-quasarlab docs/sso-breakglass.md).
+      auth:
+        # SECURITY: links an SSO login to the existing Grafana account with the
+        # same email. Unsafe when people choose their own address at the identity
+        # provider. Here only authentik admins create accounts and set emails.
+        oauth_allow_insecure_email_lookup: true
+      auth.generic_oauth:
+        enabled: true
+        name: Authentik
+        client_id: grafana
+        scopes: openid profile email
+        use_pkce: true
+        auth_url: https://auth.herro.me/application/o/authorize/
+        token_url: https://auth.herro.me/application/o/token/
+        api_url: https://auth.herro.me/application/o/userinfo/
+        signout_redirect_url: https://auth.herro.me/application/o/grafana/end-session/
+        login_attribute_path: preferred_username
+        # Only a login that used a second factor gets a role, and strict refuses
+        # anyone without one.
+        role_attribute_path: contains(amr[*], 'mfa') && (contains(groups[*], 'grafana-admins') && 'GrafanaAdmin' || contains(groups[*], 'grafana-viewers') && 'Viewer')
+        role_attribute_strict: true
+        allow_assign_grafana_admin: true
       # Overview / QuasarLab, from ../grafana-dashboards. The dashboard sidecar
       # writes the file to this path.
       dashboards:
         default_home_dashboard_path: /tmp/dashboards/Overview/quasarlab.json
 
-    # PostgreSQL password from ExternalSecret
+    # Pods would otherwise get the public address, and the router does not send
+    # LAN traffic for that address back inside.
+    hostAliases:
+      - ip: 192.168.1.150
+        hostnames: [auth.herro.me]
+
+    # PostgreSQL password and OIDC client secret from ExternalSecret
     envFromSecret: grafana-secrets
 
     # Auto-restart Grafana when the grafana-secrets Secret changes
@@ -130,10 +168,13 @@ kube-prometheus-stack:
     # Grafana keeps running with stale env vars until manual restart.
     podAnnotations:
       reloader.stakater.com/auto: "true"
+      # With the datasource sidecar's reload call off (below), a datasource
+      # change only applies at startup, so restart on it. auto only covers
+      # objects the pod mounts; the sidecar reads this one through the API.
+      configmap.reloader.stakater.com/reload: "kube-prometheus-stack-grafana-datasource"
 
     # Plugins
     plugins:
-      - grafana-opensearch-datasource
       - marcusolsson-calendar-panel
       - neocat-cal-heatmap-panel
 
@@ -146,26 +187,77 @@ kube-prometheus-stack:
         isDefault: false
         jsonData:
           maxLines: 1000
+
+    # Wazuh-OpenSearch (added in #111) was removed. It pointed at
+    # https://192.168.1.171:9200, but wazuh-indexer binds 127.0.0.1 only, so the
+    # datasource never connected. No dashboard, library panel, alert rule or
+    # query history ever used it (checked in the Grafana database on
+    # 2026-12-15), and Wazuh health is already on Operations / Secrets through
+    # the wazuh-indexer-metrics collector. Opening the indexer to the cluster
+    # would have put the SIEM store, with its admin credential, in reach of
+    # every pod for no reader. Removing an entry from additionalDataSources
+    # does not remove it from Grafana's database, so deleteDatasources does.
+    # The entry is a no-op once the datasource is gone and can stay.
+    deleteDatasources:
       - name: Wazuh-OpenSearch
-        type: grafana-opensearch-datasource
-        access: proxy
-        url: https://192.168.1.171:9200
-        isDefault: false
-        jsonData:
-          database: "wazuh-alerts-*"
-          flavor: opensearch
-          version: "2.18.0"
-          pplEnabled: true
-          timeField: "timestamp"
-          tlsSkipVerify: true
-        secureJsonData:
-          basicAuthPassword: $__env{WAZUH_OPENSEARCH_PASSWORD}
-        basicAuth: true
-        basicAuthUser: admin
+        orgId: 1
+
+    # All alerting goes Prometheus -> Alertmanager -> Discord; Grafana has no
+    # alert rules of its own. These 18 Grafana-managed rules came over in the
+    # PostgreSQL database from the old Grafana VM, are not provisioned by
+    # anything in git, and reference a datasource UID that no longer exists, so
+    # every one fails each minute with "data source not found". Each has a
+    # Prometheus rule (NodeDown, HighCpuUsage, HighMemoryUsage, DiskSpaceLow,
+    # DiskSpaceCritical, the Kube* defaults, PveExporterDown, PveHighCpu,
+    # PveHighMemory, PveStorageHigh, PveGuestDown).
+    # deleteRules removes them from the database at startup, whatever their
+    # provenance, and is a no-op for a UID that is already gone, so the file
+    # can stay. Mounted at /etc/grafana/provisioning/alerting.
+    alerting:
+      delete-legacy-alert-rules.yaml:
+        apiVersion: 1
+        deleteRules:
+          - {orgId: 1, uid: critical-memory-vm}
+          - {orgId: 1, uid: disk-space-critical}
+          - {orgId: 1, uid: disk-space-low}
+          - {orgId: 1, uid: high-cpu-vm}
+          - {orgId: 1, uid: high-memory-vm}
+          - {orgId: 1, uid: k8s-deployment-replica-mismatch}
+          - {orgId: 1, uid: k8s-high-memory-usage}
+          - {orgId: 1, uid: k8s-node-not-ready}
+          - {orgId: 1, uid: k8s-persistent-volume-full}
+          - {orgId: 1, uid: k8s-pod-crash-looping}
+          - {orgId: 1, uid: k8s-pod-not-ready}
+          - {orgId: 1, uid: pve-exporter-down}
+          - {orgId: 1, uid: pve-node-high-cpu}
+          - {orgId: 1, uid: pve-node-high-memory}
+          - {orgId: 1, uid: pve-storage-critical}
+          - {orgId: 1, uid: pve-storage-high}
+          - {orgId: 1, uid: pve-vm-down}
+          - {orgId: 1, uid: vm-down}
 
     # Dashboard sidecar
     sidecar:
+      # No reload calls from the sidecars (k8s-argocd #347). They POST
+      # /api/admin/provisioning/*/reload with the admin credentials from the
+      # kube-prometheus-stack-grafana secret, but Grafana keeps its admin
+      # password in the external PostgreSQL database and GF_SECURITY_ADMIN_*
+      # only seed it on first start, so the secret no longer matches: every
+      # call is a 401, and a burst of them during one sync trips Grafana's
+      # login lockout for the admin user. Dashboards do not need the call (the
+      # file provider rescans every 30 s, updateIntervalSeconds); datasources
+      # load at startup through initDatasources, plus the reloader annotation
+      # above. This also keeps the admin credentials out of the sidecars.
+      datasources:
+        skipReload: true
+        initDatasources: true
+        # The init container takes METHOD from watchMethod (default WATCH),
+        # and a WATCH never exits, so the pod sat in Init forever. LIST loads
+        # the datasources once and exits. No datasource watcher container is
+        # rendered with skipReload, so nothing else reads this.
+        watchMethod: LIST
       dashboards:
+        skipReload: true
         enabled: true
         label: grafana_dashboard
         labelValue: "1"
@@ -238,9 +330,66 @@ kube-prometheus-stack:
   nodeExporter:
     enabled: false
 
+  # The chart's node rule groups select job="node-exporter", which has no
+  # series here (the job is vm-node-exporter). Their useful alerts live in
+  # additionalPrometheusRulesMap.node-exporter-upstream with the right job.
+  # Keep this the only defaultRules key in the file: a second one silently
+  # replaces this whole block (#308 did, and re-enabled the node groups).
+  defaultRules:
+    rules:
+      network: false
+      node: false
+      nodeExporterAlerting: false
+      nodeExporterRecording: false
+    disabled:
+      # Reads grpc_server_handling_seconds_bucket, which etcd only exports with
+      # --metrics=extensive. kubeadm runs it with the basic set, so the rule
+      # could never fire.
+      etcdGRPCRequestsSlow: true
+      # Replaced by the copy in general-alerts, which leaves out the laptop.
+      TargetDown: true
+
   # Kube state metrics for Kubernetes object metrics
   kubeStateMetrics:
     enabled: true
+
+  # Chart 96 replaced the endpoints collector with endpointslices. The
+  # LogIngestEndpointsMissing alert and the Traffic / Cluster network
+  # dashboard read kube_endpoint_info and kube_endpoint_address, which come
+  # only from the endpoints collector, so without it the alert can never
+  # fire. This is the chart's default list with endpoints added back.
+  # Drop it once those queries use kube_endpointslice_endpoints.
+  kube-state-metrics:
+    collectors:
+      - certificatesigningrequests
+      - configmaps
+      - cronjobs
+      - daemonsets
+      - deployments
+      - endpoints
+      - endpointslices
+      - horizontalpodautoscalers
+      - ingresses
+      - jobs
+      - leases
+      - limitranges
+      - mutatingwebhookconfigurations
+      - namespaces
+      - networkpolicies
+      - nodes
+      - persistentvolumeclaims
+      - persistentvolumes
+      - poddisruptionbudgets
+      - pods
+      - replicasets
+      - replicationcontrollers
+      - resourcequotas
+      - secrets
+      - services
+      - statefulsets
+      - storageclasses
+      - validatingwebhookconfigurations
+      - volumeattachments
 
   # Scrape kubelet metrics
   kubelet:
@@ -252,36 +401,174 @@ kube-prometheus-stack:
     enabled: false
   kubeScheduler:
     enabled: false
+  # etcd serves metrics on http://0.0.0.0:2381 on each control-plane node once
+  # ansible-quasarlab playbooks/k8s_etcd_metrics.yml has run (#244); kubeadm's
+  # default binds them to 127.0.0.1. Port 2381 is metrics and health only, no
+  # client API. kubeEtcd.enabled keeps the stock etcd rules
+  # (defaultRules.rules.etcd). The chart's Service and ServiceMonitor are off:
+  # they depend on a hand-listed Endpoints object, and Argo CD's global
+  # resource.exclusions never applies Endpoints (#134), so the job had no
+  # targets at all. The kube-etcd job in additionalScrapeConfigs scrapes the
+  # members directly instead, over plain HTTP with no bearer token.
   kubeEtcd:
-    enabled: false
+    enabled: true
+    service:
+      enabled: false
+    serviceMonitor:
+      enabled: false
   kubeProxy:
     enabled: false
 
   # Custom alerting rules for hypervisors and VMs
   additionalPrometheusRulesMap:
+    general-alerts:
+      groups:
+        - name: general-targets
+          rules:
+            # The chart's rule without the workstation job: a laptop that sleeps
+            # or is away from the network is not a fault.
+            - alert: TargetDown
+              expr: |
+                100 * (
+                  count by (cluster, job, namespace, service) (up{job!="workstation"} == 0)
+                  / count by (cluster, job, namespace, service) (up{job!="workstation"})
+                ) > 10
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "One or more targets are unreachable."
+                description: '{{ printf "%.4g" $value }}% of the {{ $labels.job }}/{{ $labels.service }} targets in {{ $labels.namespace }} namespace are down.'
+                runbook_url: https://runbooks.prometheus-operator.dev/runbooks/general/targetdown
+    # The daily Nuclei scan of the sites behind the reverse proxy
+    # (ansible-quasarlab roles/scanner). What was found stays on scanner1: the
+    # metrics and these alerts only carry counts.
+    scanner-alerts:
+      groups:
+        - name: scanner
+          rules:
+            # These stay up until a scan no longer sees the problem, or until
+            # somebody accepted it with scan-review. last_over_time keeps them up
+            # when scanner1 reboots: no metrics does not mean fixed.
+            - alert: ScannerOpenFinding
+              expr: |
+                sum by (scan, kind) (
+                  last_over_time(scanner_open_findings{kind=~"medium|high|critical"}[1d])
+                ) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $value }} open {{ $labels.kind }} finding(s) from the {{ $labels.scan }} scan"
+                description: "This ends by itself once a scan no longer finds the problem. To see the findings, or to accept them, run on scanner1: sudo scan-review. To check a fix right away: sudo systemctl start {{ $labels.scan }}-scan"
+            - alert: ScannerUnknownOnNetwork
+              expr: |
+                sum by (scan, kind) (
+                  last_over_time(scanner_open_findings{kind=~"device|port"}[1d])
+                ) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $value }} unknown {{ $labels.kind }}(s) on the network"
+                description: "Nmap sees something on the LAN that nobody accepted yet: a new device, or a new open port on a known one. This ends by itself once it is gone. To see what it is, or to accept it, run on scanner1: sudo scan-review"
+            - alert: ScannerScanFailed
+              expr: scanner_nuclei_success == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last vulnerability scan did not finish"
+                description: "The Nuclei scan on {{ $labels.instance }} failed, or a site did not answer, so its results were not used. See: journalctl -u nuclei-scan, and scanner_nuclei_site_up."
+            # Daily, plus up to 10 minutes random delay and 3 hours of runtime.
+            - alert: ScannerScanMissed
+              expr: |
+                time() - max(scanner_nuclei_last_run_timestamp_seconds) > 28 * 3600
+                or absent(scanner_nuclei_last_run_timestamp_seconds)
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "The daily vulnerability scan has not run"
+                description: "No Nuclei scan has ended in the last 28 hours, or scanner1 reports no scan metrics at all. Check nuclei-scan.timer on scanner1."
+            # Zero runs means it was never started: ScannerNmapMissed covers that.
+            - alert: ScannerNmapFailed
+              expr: scanner_nmap_success == 0 and on (instance) scanner_nmap_last_run_timestamp_seconds > 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last weekly network scan did not finish"
+                description: "The Nmap scan on {{ $labels.instance }} failed or did not see the hosts that are always on, so its results were not used. See: journalctl -u nmap-scan"
+            # Weekly, plus up to 10 minutes random delay and 3 hours of runtime.
+            - alert: ScannerNmapMissed
+              expr: |
+                time() - max(scanner_nmap_last_run_timestamp_seconds) > 7.5 * 86400
+                or absent(scanner_nmap_last_run_timestamp_seconds)
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "The weekly network scan has not run"
+                description: "No Nmap scan has ended in the last week, or scanner1 reports no metrics for it at all. Check nmap-scan.timer on scanner1."
+            - alert: ScannerOpenvasFailed
+              expr: scanner_openvas_success == 0 and on (instance) scanner_openvas_last_run_timestamp_seconds > 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last weekly vulnerability scan did not finish"
+                description: "The OpenVAS scan on {{ $labels.instance }} failed, so its results were not used. The reason is in: journalctl -u openvas-scan"
+            # Weekly, plus an hour to start and 12 hours of runtime.
+            - alert: ScannerOpenvasMissed
+              expr: |
+                time() - max(scanner_openvas_last_run_timestamp_seconds) > 8 * 86400
+                or absent(scanner_openvas_last_run_timestamp_seconds)
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "The weekly vulnerability scan has not run"
+                description: "No OpenVAS scan has ended in the last 8 days, or scanner1 reports no metrics for it at all. Check openvas-scan.timer on scanner1."
     vm-node-alerts:
       groups:
         - name: node-availability
           rules:
+            # A new VM gets its target before Ansible has installed the exporter,
+            # so only a host that has answered before can be down. The window is
+            # just short of the 15 days Prometheus keeps.
             - alert: NodeDown
-              expr: up{job="vm-node-exporter"} == 0
+              expr: |
+                up{job="vm-node-exporter"} == 0
+                and on (instance) max_over_time(up{job="vm-node-exporter"}[14d]) == 1
               for: 3m
               labels:
                 severity: critical
               annotations:
                 summary: "{{ $labels.instance }} is down"
                 description: "Node exporter on {{ $labels.instance }} has been unreachable for 3 minutes."
+            # The rest of what NodeDown leaves out, so no silent target goes unnoticed.
+            - alert: NodeExporterNeverAnswered
+              expr: |
+                up{job="vm-node-exporter"} == 0
+                unless on (instance) max_over_time(up{job="vm-node-exporter"}[14d]) == 1
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} has not answered Prometheus in two weeks, or ever"
+                description: "Prometheus has a target for {{ $labels.instance }}, but its node exporter has not answered once in the last 14 days, so NodeDown does not cover it. On a new VM the exporter was probably never installed: check the last monitoring.yml run for it."
             # NodeDown needs an `up` series. A VM missing from the target list
             # has none, so it can hang silently: pbs1 had no target from
             # 2026-11-30 while its backups were failing, and llm1 ran on pve2
             # unscraped for 5.5 days. This fires on a running, non-template
             # guest with no vm-node-exporter target at all. A target that exists
-            # but is down is NodeDown's job, so the two never overlap. The
+            # but does not answer is left to the two alerts above. The
             # exporter is scraped from both PVE nodes, hence max by.
+            # The two game2 workers are deliberately unmonitored. They are
+            # matched by full name, so any other new guest still alerts.
             - alert: PveGuestNotScraped
               expr: |
                 max by (name, id, node) (
-                  pve_guest_info{job="proxmox", type="qemu", template="0"}
+                  pve_guest_info{job="proxmox", type="qemu", template="0", name!~"game2-worker[12]"}
                   * on (id, instance) group_left () (pve_up{job="proxmox"} == 1)
                 )
                 unless on (name)
@@ -295,7 +582,13 @@ kube-prometheus-stack:
         - name: node-resources
           rules:
             - alert: HighCpuUsage
-              expr: (1 - avg by(instance) (rate(node_cpu_seconds_total{job="vm-node-exporter", mode="idle"}[5m]))) * 100 > 90
+              # The weekly OpenVAS scan on scanner1 uses every core for hours.
+              # Its service is not in the exporter, but its swap file is only on
+              # during a scan (roles/scanner), and the host has no other swap.
+              expr: |
+                (1 - avg by(instance) (rate(node_cpu_seconds_total{job="vm-node-exporter", mode="idle"}[5m]))) * 100 > 90
+                unless on(instance)
+                  node_memory_SwapTotal_bytes{job="vm-node-exporter", instance="scanner1"} > 0
               for: 10m
               labels:
                 severity: warning
@@ -386,6 +679,194 @@ kube-prometheus-stack:
               annotations:
                 summary: "OOM kill on {{ $labels.instance }}"
                 description: "{{ $labels.instance }} had an OOM kill in the last 5 minutes."
+    # The chart's node rules select job="node-exporter", hardcoded in its
+    # templates with no override, but node_exporter here is scraped by the
+    # vm-node-exporter job (file_sd from Ansible), so all 27 of those alerts and
+    # 18 recording rules matched nothing (#208). defaultRules turns those groups
+    # off; this group carries the upstream alerts that have no lab equivalent,
+    # with expressions, thresholds and annotations unchanged apart from the job.
+    # Not carried over, because a lab rule already covers them:
+    #   NodeFilesystemSpaceFillingUp, NodeFilesystemAlmostOutOfSpace -> DiskSpaceLow,
+    #     DiskSpaceCritical, DiskFillingFast
+    #   NodeNetworkReceiveErrs, NodeNetworkTransmitErrs -> NetworkErrors
+    #   NodeCPUHighUsage -> HighCpuUsage; NodeSystemSaturation -> HighSystemLoad
+    #   NodeMemoryHighUtilization -> HighMemoryUsage; NodeSystemdServiceFailed -> ServiceDown
+    # Not carried over, because no host has the hardware or metric (no series):
+    #   NodeRAIDDegraded, NodeRAIDDiskFailure (ZFS, no md arrays), NodeBondingDegraded,
+    #   NodeSystemdServiceCrashlooping (node_systemd_service_restart_total not exported)
+    # NodeDiskIOSaturation also skips dm-* devices: on the Proxmox hosts those are
+    # per-guest LVM volumes stacked on the physical disk, and over 2026-12-06..13
+    # they were the only devices that held the condition for the full 30m.
+    node-exporter-upstream:
+      groups:
+        - name: node-exporter-upstream
+          rules:
+            - alert: NodeFilesystemFilesFillingUp
+              expr: |
+                (
+                  node_filesystem_files_free{job="vm-node-exporter",fstype!="",mountpoint!=""} / node_filesystem_files{job="vm-node-exporter",fstype!="",mountpoint!=""} * 100 < 40
+                and
+                  predict_linear(node_filesystem_files_free{job="vm-node-exporter",fstype!="",mountpoint!=""}[6h], 24*60*60) < 0
+                and
+                  node_filesystem_readonly{job="vm-node-exporter",fstype!="",mountpoint!=""} == 0
+                )
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                description: "Filesystem on {{ $labels.device }}, mounted on {{ $labels.mountpoint }}, at {{ $labels.instance }} has only {{ printf \"%.2f\" $value }}% available inodes left and is filling up."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemfilesfillingup"
+                summary: "Filesystem is predicted to run out of inodes within the next 24 hours."
+            - alert: NodeFilesystemFilesFillingUp
+              expr: |
+                (
+                  node_filesystem_files_free{job="vm-node-exporter",fstype!="",mountpoint!=""} / node_filesystem_files{job="vm-node-exporter",fstype!="",mountpoint!=""} * 100 < 20
+                and
+                  predict_linear(node_filesystem_files_free{job="vm-node-exporter",fstype!="",mountpoint!=""}[6h], 4*60*60) < 0
+                and
+                  node_filesystem_readonly{job="vm-node-exporter",fstype!="",mountpoint!=""} == 0
+                )
+              for: 1h
+              labels:
+                severity: critical
+              annotations:
+                description: "Filesystem on {{ $labels.device }}, mounted on {{ $labels.mountpoint }}, at {{ $labels.instance }} has only {{ printf \"%.2f\" $value }}% available inodes left and is filling up fast."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemfilesfillingup"
+                summary: "Filesystem is predicted to run out of inodes within the next 4 hours."
+            - alert: NodeFilesystemAlmostOutOfFiles
+              expr: |
+                (
+                  node_filesystem_files_free{job="vm-node-exporter",fstype!="",mountpoint!=""} / node_filesystem_files{job="vm-node-exporter",fstype!="",mountpoint!=""} * 100 < 5
+                and
+                  node_filesystem_readonly{job="vm-node-exporter",fstype!="",mountpoint!=""} == 0
+                )
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                description: "Filesystem on {{ $labels.device }}, mounted on {{ $labels.mountpoint }}, at {{ $labels.instance }} has only {{ printf \"%.2f\" $value }}% available inodes left."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemalmostoutoffiles"
+                summary: "Filesystem has less than 5% inodes left."
+            - alert: NodeFilesystemAlmostOutOfFiles
+              expr: |
+                (
+                  node_filesystem_files_free{job="vm-node-exporter",fstype!="",mountpoint!=""} / node_filesystem_files{job="vm-node-exporter",fstype!="",mountpoint!=""} * 100 < 3
+                and
+                  node_filesystem_readonly{job="vm-node-exporter",fstype!="",mountpoint!=""} == 0
+                )
+              for: 1h
+              labels:
+                severity: critical
+              annotations:
+                description: "Filesystem on {{ $labels.device }}, mounted on {{ $labels.mountpoint }}, at {{ $labels.instance }} has only {{ printf \"%.2f\" $value }}% available inodes left."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemalmostoutoffiles"
+                summary: "Filesystem has less than 3% inodes left."
+            - alert: NodeFileDescriptorLimit
+              expr: |
+                (
+                  node_filefd_allocated{job="vm-node-exporter"} * 100 / node_filefd_maximum{job="vm-node-exporter"} > 70
+                )
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                description: "File descriptors limit at {{ $labels.instance }} is currently at {{ printf \"%.2f\" $value }}%."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodefiledescriptorlimit"
+                summary: "Kernel is predicted to exhaust file descriptors limit soon."
+            - alert: NodeFileDescriptorLimit
+              expr: |
+                (
+                  node_filefd_allocated{job="vm-node-exporter"} * 100 / node_filefd_maximum{job="vm-node-exporter"} > 90
+                )
+              for: 15m
+              labels:
+                severity: critical
+              annotations:
+                description: "File descriptors limit at {{ $labels.instance }} is currently at {{ printf \"%.2f\" $value }}%."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodefiledescriptorlimit"
+                summary: "Kernel is predicted to exhaust file descriptors limit soon."
+            - alert: NodeHighNumberConntrackEntriesUsed
+              expr: |
+                (node_nf_conntrack_entries{job="vm-node-exporter"} / node_nf_conntrack_entries_limit) > 0.75
+              labels:
+                severity: warning
+              annotations:
+                description: "{{ $labels.instance }} {{ $value | humanizePercentage }} of conntrack entries are used."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodehighnumberconntrackentriesused"
+                summary: "Number of conntrack are getting close to the limit."
+            - alert: NodeTextFileCollectorScrapeError
+              expr: |
+                node_textfile_scrape_error{job="vm-node-exporter"} == 1
+              labels:
+                severity: warning
+              annotations:
+                description: "Node Exporter text file collector on {{ $labels.instance }} failed to scrape."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodetextfilecollectorscrapeerror"
+                summary: "Node Exporter text file collector failed to scrape."
+            - alert: NodeClockSkewDetected
+              expr: |
+                (
+                  node_timex_offset_seconds{job="vm-node-exporter"} > 0.05
+                and
+                  deriv(node_timex_offset_seconds{job="vm-node-exporter"}[5m]) >= 0
+                )
+                or
+                (
+                  node_timex_offset_seconds{job="vm-node-exporter"} < -0.05
+                and
+                  deriv(node_timex_offset_seconds{job="vm-node-exporter"}[5m]) <= 0
+                )
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                description: "Clock at {{ $labels.instance }} is out of sync by more than 0.05s. Ensure NTP is configured correctly on this host."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodeclockskewdetected"
+                summary: "Clock skew detected."
+            - alert: NodeClockNotSynchronising
+              expr: |
+                min_over_time(node_timex_sync_status{job="vm-node-exporter"}[5m]) == 0
+                and
+                node_timex_maxerror_seconds{job="vm-node-exporter"} >= 16
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                description: "Clock at {{ $labels.instance }} is not synchronising. Ensure NTP is configured on this host."
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodeclocknotsynchronising"
+                summary: "Clock not synchronising."
+            - alert: NodeMemoryMajorPagesFaults
+              expr: |
+                rate(node_vmstat_pgmajfault{job="vm-node-exporter"}[5m]) > 500
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                description: "Memory major pages are occurring at very high rate at {{ $labels.instance }}, 500 major page faults per second for the last 15 minutes, is currently at {{ printf \"%.2f\" $value }}.\nPlease check that there is enough memory available at this instance.\n"
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodememorymajorpagesfaults"
+                summary: "Memory major page faults are occurring at very high rate."
+            - alert: NodeDiskIOSaturation
+              expr: |
+                rate(node_disk_io_time_weighted_seconds_total{job="vm-node-exporter",device!~"dm-.*", device=~"(/dev/)?(mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|md.+|dasd.+)"}[5m]) > 10
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                description: "Disk IO queue (aqu-sq) is high on {{ $labels.device }} at {{ $labels.instance }}, has been above 10 for the last 30 minutes, is currently at {{ printf \"%.2f\" $value }}.\nThis symptom might indicate disk saturation.\n"
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/node/nodediskiosaturation"
+                summary: "Disk IO queue is high."
+            - alert: NodeNetworkInterfaceFlapping
+              expr: |
+                changes(node_network_up{job="vm-node-exporter",device!~"veth.+"}[2m]) > 2
+              for: 2m
+              labels:
+                severity: warning
+              annotations:
+                description: "Network interface \"{{ $labels.device }}\" changing its up status often on node-exporter {{ $labels.namespace }}/{{ $labels.pod }}"
+                runbook_url: "https://runbooks.prometheus-operator.dev/runbooks/general/nodenetworkinterfaceflapping"
+                summary: "Network interface is often changing its status"
+
+
     nfs-and-prometheus:
       groups:
         - name: nfs-health
@@ -531,30 +1012,56 @@ kube-prometheus-stack:
       groups:
         - name: etcd-database
           rules:
-            # etcd itself is not scraped (#244), so these read the size each
-            # apiserver reports for the etcd member it talks to. On kubeadm
-            # that is the local member, so `instance` names the node.
+            # Size against the backend quota, read from etcd's own metrics
+            # (job="kube-etcd", one series per member). A lost scrape is caught
+            # by TargetDown and etcdMembersDown, so these need no fallback.
             #
-            # The file is a sawtooth: the weekly defrag (Sunday 04:00 UTC,
-            # ansible-quasarlab k8s_maintenance) takes it to about 48 MB and it
-            # climbs back to about 122 MB. The old 100 MB threshold would fire
-            # most of every week, so 150 MB means growth beyond that cycle.
+            # They used to be absolute (150 MB warning, 200 MB critical on
+            # apiserver_storage_size_bytes). Since the December upgrades the
+            # live data is about 88 MiB, so the file sits near 150 MiB of
+            # normal free-page slack within a day of the Sunday defrag
+            # (ansible-quasarlab k8s_maintenance, etcd-defrag.timer) and the
+            # warning fired most of the week while nothing was wrong. etcd
+            # refuses writes (NOSPACE alarm) only at the quota, 2 GiB here, so
+            # half of it warns early and 80% leaves room to compact and defrag.
             - alert: EtcdDbSizeLarge
-              expr: apiserver_storage_size_bytes{job="apiserver"} > 150e6
+              expr: |
+                etcd_mvcc_db_total_size_in_bytes{job="kube-etcd"}
+                  / etcd_server_quota_backend_bytes{job="kube-etcd"} > 0.5
               for: 1h
               labels:
                 severity: warning
               annotations:
-                summary: "etcd db behind {{ $labels.instance }} is {{ $value | humanize1024 }}B"
-                description: "The etcd database reported by apiserver {{ $labels.instance }} has been larger than 150 MB for over 1 hour. The weekly cycle normally peaks near 122 MB, so either the Sunday defrag stopped working or something is writing far more than usual. Check `systemctl status etcd-defrag.timer` on command-center1, then compact and defrag. See the 2026-04-18 RCA."
+                summary: "etcd member {{ $labels.instance }} db is {{ $value | humanizePercentage }} of its quota"
+                description: "The etcd database file on member {{ $labels.instance }} has been above half of its backend quota for over 1 hour. Normal is under 10%: about 88 MiB of live data plus free pages against 2 GiB. Compare etcd_mvcc_db_total_size_in_use_in_bytes: if in-use is also high something is storing far more than usual (check the largest kinds, Trivy sbomreports were 65 MiB in December), otherwise check `systemctl status etcd-defrag.timer` on command-center1 and defrag one member at a time. See the 2026-04-18 RCA."
             - alert: EtcdDbSizeCritical
-              expr: apiserver_storage_size_bytes{job="apiserver"} > 200e6
+              expr: |
+                etcd_mvcc_db_total_size_in_bytes{job="kube-etcd"}
+                  / etcd_server_quota_backend_bytes{job="kube-etcd"} > 0.8
               for: 15m
               labels:
                 severity: critical
               annotations:
-                summary: "etcd db behind {{ $labels.instance }} is {{ $value | humanize1024 }}B (critical)"
-                description: "The etcd database reported by apiserver {{ $labels.instance }} has been larger than 200 MB for 15 minutes. In the 2026-04-18 incident the control plane became unstable at about 125 MB of undefragmented data. Compact and defrag now, one member at a time."
+                summary: "etcd member {{ $labels.instance }} db is {{ $value | humanizePercentage }} of its quota (critical)"
+                description: "The etcd database file on member {{ $labels.instance }} has been above 80% of its backend quota for 15 minutes. At 100% etcd raises the NOSPACE alarm and refuses every write, which stops the control plane. Compact and defrag now, one member at a time, and find what is growing (etcd_mvcc_db_total_size_in_use_in_bytes, apiserver_resource_objects)."
+            # The stock etcdHighNumberOfLeaderChanges needs 4 in 15 minutes.
+            # What #244 found was 2 to 4 a day per member, with slow applies
+            # and client timeouts, which that never catches. A restarted member
+            # sees elections of its own, and a rolling restart of all three
+            # counted up to 4 on 2026-12-13, so any day with a restart is left
+            # to the stock rule. The owner wants this only for more than 5 a day
+            # (2026-12-24): the nightly backup alone causes one most nights
+            # (#356). > 5.5 because increase() extrapolates.
+            - alert: EtcdFrequentLeaderChanges
+              expr: |
+                max(increase(etcd_server_leader_changes_seen_total{job="kube-etcd"}[24h])) > 5.5
+                unless on ()
+                max(changes(process_start_time_seconds{job="kube-etcd"}[24h])) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "etcd changed leader {{ $value | humanize }} times in 24h with no member restart"
+                description: "etcd elected a new leader about {{ $value | humanize }} times in the last 24 hours, and no member restarted in that time. In #244 this came with applies taking 300 to 730 ms and the API answering 'etcdserver: request timed out'. Check etcd_disk_wal_fsync_duration_seconds p99 per instance against the vzdump window and NAS load: the etcd disks are iSCSI on TrueNAS and two of three members run on pve2."
 
     external-secrets-health:
       groups:
@@ -871,14 +1378,40 @@ kube-prometheus-stack:
       groups:
         - name: unattended-upgrades
           rules:
+            # A pending reboot is normal: hosts reboot only in their maintenance
+            # window (ansible-quasarlab group_vars/all/maintenance_windows.yml),
+            # so alert only when one has waited longer than a whole cycle.
+            # The start time is recorded because retention is 15 days, shorter
+            # than the monthly cycle. The rule carries its own last value
+            # forward while the flag stays 1, and starts again after a 0. A gap
+            # of over an hour also restarts it, which only delays the alert.
+            - record: instance:node_reboot_pending_since:timestamp_seconds
+              expr: |
+                (
+                  last_over_time(instance:node_reboot_pending_since:timestamp_seconds[1h])
+                  and min_over_time(node_reboot_required{job="vm-node-exporter"}[1h]) == 1
+                )
+                or time() * (node_reboot_required{job="vm-node-exporter"} == 1)
+            # Weekly windows, the longest 150 minutes: 7d3h. Hosts in no window
+            # (command-center1) get the same limit. A failed window run alerts
+            # at once through AnsiblePlaybookFailed.
             - alert: RebootRequired
-              expr: node_reboot_required{job="vm-node-exporter"} == 1
+              expr: time() - instance:node_reboot_pending_since:timestamp_seconds{instance!~"pve|pve2"} > (7 * 24 + 3) * 3600
               for: 30m
               labels:
                 severity: warning
               annotations:
-                summary: "{{ $labels.instance }} requires a reboot"
-                description: "{{ $labels.instance }} has pending updates that require a reboot."
+                summary: "{{ $labels.instance }} was not rebooted in its maintenance window"
+                description: "{{ $labels.instance }} has needed a reboot for {{ $value | humanizeDuration }}, longer than its weekly maintenance cycle, so a window passed without rebooting it. Check /var/log/ansible-quasarlab/maintenance-* on command-center1. command-center1 itself is in no window: reboot it by hand."
+            # Monthly windows (first and third Sunday), at most 35 days apart.
+            - alert: RebootRequired
+              expr: time() - instance:node_reboot_pending_since:timestamp_seconds{instance=~"pve|pve2"} > (35 * 24 + 3) * 3600
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} was not rebooted in its maintenance window"
+                description: "{{ $labels.instance }} has needed a reboot for {{ $value | humanizeDuration }}, longer than its monthly maintenance cycle, so a window passed without rebooting it. Check /var/log/ansible-quasarlab/maintenance-* on command-center1. command-center1 itself is in no window: reboot it by hand."
             - alert: UnattendedUpgradesFailed
               expr: unattended_upgrades_success{job="vm-node-exporter"} == 0
               for: 5m
@@ -1212,6 +1745,20 @@ kube-prometheus-stack:
             # width of the condition. 15m bounds the blind window after a
             # fresh deploy to one step, and 672 points over 18 series is
             # roughly 12k samples per evaluation, which is cheap.
+            #
+            # The gate cannot tell a guest that stopped backing up from one
+            # that no longer exists: a deleted VM's snapshots stay in PBS and
+            # look exactly like a failing guest for 7 days (9100 on
+            # 2026-12-17; 101 and 114 before it), and so does a template that
+            # got a one-off backup (102). So the third arm keeps only guests
+            # Proxmox still reports as non-template VMs or containers
+            # (VMIDs are cluster-unique, so guest alone is the join key; max
+            # by id collapses the two pve exporter instances). It fails OPEN:
+            # if the pve exporter reports no guests at all, the arm passes
+            # everything, so a scrape outage cannot hide real staleness.
+            # pve_not_backed_up_info is deliberately NOT used: it would also
+            # silence a real guest that was accidentally dropped from the job,
+            # which is one of the failures this rule exists to catch.
             - alert: PbsGuestBackupStale
               expr: |
                 (
@@ -1222,6 +1769,12 @@ kube-prometheus-stack:
                   max_over_time(
                     (pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1"} > time() - 30 * 3600)[7d:15m]
                   ) > 0
+                )
+                and on(guest)
+                (
+                  label_replace(max by (id) (pve_guest_info{job="proxmox", template="0"}), "guest", "$1", "id", "(?:qemu|lxc)/(.+)")
+                  or on()
+                  (pbs_snapshot_last_complete_timestamp_seconds{job="vm-node-exporter", instance="pbs1"} unless on() count(pve_guest_info{job="proxmox"}) > 0)
                 )
               for: 30m
               labels:
@@ -1403,6 +1956,117 @@ kube-prometheus-stack:
                 summary: "PBS backup collector has not run for over an hour"
                 description: "pbs-backup-collector.timer on {{ $labels.instance }} fires every 10 minutes and has not completed for over an hour, so backup freshness metrics are frozen and PbsBackupJobStale may be reporting the collector rather than the backups. Check `systemctl status pbs-backup-collector.timer pbs-backup-collector.service`."
 
+    backup-freshness-alerts:
+      groups:
+        # The nightly PostgreSQL dump (ansible-quasarlab roles/postgresql) was
+        # mounted, scheduled and empty for months: cron could not execute the
+        # script and nothing watched the result (found 2026-12-12). The script
+        # writes these metrics at the end of every run, failed ones included.
+        #
+        # Four alerts because each covers what the others cannot see:
+        #   Failed          the last run said so, within minutes
+        #   Stale           no run at all, so last_run_success stays 1 forever
+        #   MetricsMissing  no series at all, so both rules above return nothing
+        #   Incomplete      a run that succeeded but left a database out
+        # MetricsMissing needs the exporter to be up, so a host that is down is
+        # only NodeDown.
+        - name: postgresql-backup
+          rules:
+            # Daily at 02:00 UTC. A script that has never succeeded exports 0,
+            # which is also older than 26h, so it fires here too.
+            - alert: PostgresqlBackupStale
+              expr: time() - postgresql_backup_last_success_timestamp_seconds{job="vm-node-exporter"} > 26 * 3600
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "No good PostgreSQL dump on {{ $labels.instance }} for over 26h"
+                description: "The daily dump on {{ $labels.instance }} last succeeded over 26 hours ago, so it has missed a whole run. Check /var/log/pg_backup.log, the postgres user's crontab and that /mnt/pg_backup is mounted."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+            - alert: PostgresqlBackupFailed
+              expr: postgresql_backup_last_run_success{job="vm-node-exporter"} == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last PostgreSQL dump on {{ $labels.instance }} failed"
+                description: "At least one database, the globals file or the prune failed in the last run on {{ $labels.instance }}. Older dumps are kept while runs fail. Check /var/log/pg_backup.log."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+            - alert: PostgresqlBackupMetricsMissing
+              expr: |
+                up{job="vm-node-exporter", instance="postgresql"} == 1
+                unless on (instance)
+                postgresql_backup_last_success_timestamp_seconds{job="vm-node-exporter"}
+              for: 2h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} reports no PostgreSQL backup metrics"
+                description: "node_exporter on {{ $labels.instance }} is up but has exported no postgresql_backup metrics for 2 hours, so nothing would notice the dump stopping. Check postgresql_backup.prom in the textfile directory and that the backup script is still deployed."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+            # Every database on the server needs an archive from the last run.
+            # The rules above trust the script's own success flag, so a run
+            # that dumps only `postgres` and exits 0 would pass all of them.
+            # postgres_exporter lists what exists (datname), the script writes
+            # one dump_size_bytes series per archive (database).
+            #
+            # The offset 1d term waits until a database has existed for a day,
+            # so at least one 02:00 run has had the chance to dump it, and a
+            # database created at noon does not page until the next run misses
+            # it. If postgres_exporter is down this returns nothing; the
+            # postgresql scrape target's own up series shows that.
+            - alert: PostgresqlBackupIncomplete
+              expr: |
+                pg_database_size_bytes{job="postgresql", datname!~"template[01]"}
+                unless on (instance, datname)
+                label_replace(postgresql_backup_dump_size_bytes{job="vm-node-exporter"}, "datname", "$1", "database", "(.+)")
+                and on (instance, datname)
+                (pg_database_size_bytes{job="postgresql"} offset 1d)
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Database {{ $labels.datname }} on {{ $labels.instance }} is missing from the nightly dump"
+                description: "{{ $labels.datname }} has existed on {{ $labels.instance }} for over a day, but the last dump run wrote no archive for it, so it has no logical backup (PBS of the VM is crash-consistent only). Check /var/log/pg_backup.log and the database list query in pg_backup.sh. A database marked as a template or closed to connections is skipped by the script and also lands here."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#postgresql"
+
+        # Daily encrypted etcd snapshot on each control-plane node
+        # (ansible-quasarlab roles/k8s/etcd_snapshot), at staggered hours. Every
+        # member holds the full keyspace, so one stale node is lost redundancy
+        # and three stale nodes are no backup.
+        - name: etcd-snapshot
+          rules:
+            - alert: EtcdSnapshotStale
+              expr: time() - etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter"} > 26 * 3600
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "No good etcd snapshot from {{ $labels.instance }} for over 26h"
+                description: "The daily etcd snapshot on {{ $labels.instance }} last succeeded over 26 hours ago. If every control-plane node is listed, the cluster state has no recent copy off the nodes. Check `systemctl list-timers etcd-snapshot.timer` and `journalctl -u etcd-snapshot.service`."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd"
+            - alert: EtcdSnapshotFailed
+              expr: etcd_snapshot_last_run_success{job="vm-node-exporter"} == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The last etcd snapshot on {{ $labels.instance }} failed"
+                description: "The last run on {{ $labels.instance }} did not save, verify, encrypt, copy and prune cleanly. Older snapshots are kept while runs fail. Check `journalctl -u etcd-snapshot.service -n 50`."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd"
+            - alert: EtcdSnapshotMetricsMissing
+              expr: |
+                up{job="vm-node-exporter", instance=~"k8cluster[0-9]+"} == 1
+                unless on (instance)
+                etcd_snapshot_last_success_timestamp_seconds{job="vm-node-exporter"}
+              for: 2h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} reports no etcd snapshot metrics"
+                description: "node_exporter on {{ $labels.instance }} is up but has exported no etcd_snapshot metrics for 2 hours. Either the snapshot role is not applied there, or etcd_snapshot.prom was removed. Until it is fixed, assume this node takes no etcd snapshots."
+                runbook_url: "https://github.com/mithr4ndir/k8s-argocd/blob/main/docs/runbooks/backup-freshness.md#etcd"
+
     memory-sync-alerts:
       groups:
         # memory-sync.timer on command-center1 (ansible-quasarlab roles/cmd_center)
@@ -1436,6 +2100,38 @@ kube-prometheus-stack:
               annotations:
                 summary: "Memory sync refused to push: possible secret in agent memory"
                 description: "The gitleaks scan in memory-sync on {{ $labels.instance }} found something in claude-config/memory, or docker was unavailable, so nothing was pushed. Inspect without printing values: `docker run --rm -v ~/code/claude-config/memory:/scan:ro ghcr.io/gitleaks/gitleaks:v8.21.2 dir /scan --redact`. Remove the value from memory and assess rotation separately."
+    truenas-config-backup-alerts:
+      groups:
+        # truenas-config-backup.timer on command-center1 commits the TrueNAS
+        # config archive to a private GitHub repo once a day. From 2026-10-10 to
+        # 2026-12-08 every push was rejected after a PR was merged on GitHub, and
+        # nothing noticed: sixty snapshots sat on one disk. backup.sh now writes
+        # truenas_config_backup.prom on every run; success means origin/main was
+        # confirmed to hold the config the NAS served, so a quiet day counts.
+        - name: truenas-config-backup
+          rules:
+            - alert: TrueNASConfigBackupFailed
+              expr: truenas_config_backup_success{job="vm-node-exporter"} == 0
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "TrueNAS config backup failed on {{ $labels.instance }}"
+                description: "The last truenas-config-backup run on {{ $labels.instance }} did not confirm the TrueNAS config reached origin/main, so the latest NAS config exists at most on that disk. Check `journalctl -u truenas-config-backup.service -n 50` and `git -C ~/code/truenas-config-backup status -sb`."
+            - alert: TrueNASConfigBackupStale
+              # Daily with up to 30m jitter, so 26h means one whole run missed.
+              # absent() catches the job never reporting (heartbeat file gone,
+              # timer disabled, or the script reverted).
+              expr: |
+                time() - truenas_config_backup_last_success_timestamp_seconds{job="vm-node-exporter"} > 26 * 3600
+                or
+                absent(truenas_config_backup_last_run_timestamp_seconds{job="vm-node-exporter", instance="command-center1"})
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "No confirmed TrueNAS config backup for over 26h"
+                description: "truenas-config-backup has not confirmed a snapshot on origin/main for over 26 hours, or has stopped reporting. Check `systemctl status truenas-config-backup.timer truenas-config-backup.service` on command-center1."
     agent-cmd-audit-alerts:
       groups:
         # Feed that posts every Bash command an AI agent runs on
@@ -1734,6 +2430,28 @@ kube-prometheus-stack:
               annotations:
                 summary: "ZFS pool {{ $labels.pool }} is not ONLINE"
                 description: "Pool {{ $labels.pool }} on {{ $labels.instance }} reports health code {{ $value }} (0=ONLINE 1=DEGRADED 2=FAULTED 3=OFFLINE 4=UNAVAIL 5=REMOVED 6=UNKNOWN). Check `zpool status -v {{ $labels.pool }}`. Do NOT make pool topology changes mid-incident."
+            # Free space, for every pool the exporter sees. A dataset quota
+            # (ZfsDatasetQuotaHigh) does not cover this: tank/media and the VM
+            # datasets share a pool, so the pool can fill while each is under
+            # its own quota. ZFS slows down as free space fragments, and a full
+            # pool stops every zvol on it. The warning stops at 90% so only one
+            # of the two fires at a time.
+            - alert: ZfsPoolCapacityHigh
+              expr: zfs_pool_capacity_ratio{job="vm-node-exporter"} >= 0.8 < 0.9
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "ZFS pool {{ $labels.pool }} is {{ $value | humanizePercentage }} full"
+                description: "Pool {{ $labels.pool }} on {{ $labels.instance }} is {{ $value | humanizePercentage }} full. Find what grew with `zfs list -o space -r {{ $labels.pool }}`; snapshots count (the USEDSNAP column)."
+            - alert: ZfsPoolCapacityCritical
+              expr: zfs_pool_capacity_ratio{job="vm-node-exporter"} >= 0.9
+              for: 5m
+              labels:
+                severity: critical
+              annotations:
+                summary: "ZFS pool {{ $labels.pool }} is {{ $value | humanizePercentage }} full"
+                description: "Pool {{ $labels.pool }} on {{ $labels.instance }} is {{ $value | humanizePercentage }} full. At 100% every zvol and share on it stops taking writes. Find what grew with `zfs list -o space -r {{ $labels.pool }}`; snapshots count (the USEDSNAP column)."
             - alert: ZfsVdevNotOnline
               # Per-disk state from `zpool status -j`, labelled with the tray
               # to pull (bay N = Nth tray from the left = kernel ataN) and the
@@ -1937,6 +2655,300 @@ kube-prometheus-stack:
               annotations:
                 summary: "Bay LED service on {{ $labels.instance }} is not running"
                 description: "The front-panel bay LEDs on {{ $labels.instance }} are not being driven, so a faulted disk will NOT light its tray red, and the panel may be frozen in a healthy-looking state. Check `systemctl status bay-leds.service` and `journalctl -u bay-leds`; `ExecStartPre` needs `modprobe i2c-dev`."
+    # The VM-disk path after the TrueNAS plugin swap (ansible-quasarlab
+    # docs/upgrades/truenas-plugin-swap.md): TrueNAS plugin storages (type
+    # truenasplugin) reached through the host's kernel open-iscsi. Since the
+    # tank-split (2026-12-17) the VM disks are on truenas-flash
+    # (flash/proxmox_plugin, target proxmox-flash); truenas-plugin
+    # (tank/proxmox_plugin, target proxmox-plugin) still exists. A storage
+    # truenas-X is served by target proxmox-X: the session rule maps one to
+    # the other by name. The old truenas-iscsi
+    # storage (QEMU userspace iSCSI, tank/proxmox_zfs_vms) was removed at gate 8
+    # on 2026-12-15, and its migration alert with it.
+    # Collectors: ansible-quasarlab roles/monitoring/pve_storage_metrics
+    # (pve_iscsi_*, pve_multipath_maps, pve_guest_disks), the host Vector
+    # counter host_storage_kernel_errors_total, and the NAS textfile exporter
+    # (zfs_dataset_*). Dashboard: Platform / Storage: TrueNAS plugin.
+    # SSD wear on the NAS and PVE hosts, from roles/monitoring/drive_wear in
+    # ansible-quasarlab (drive_wear.prom). NVMe wear is the standard health
+    # log, so it means the same on every model. The SATA life counters do not:
+    # the Inland (Phison) attribute 169 reads 100 on every drive whatever was
+    # written, so it is exported with reliable="false" and nothing here alerts
+    # on it. SATA wear is for the dashboard (writes, WD SA510 erase counts).
+    drive-wear-alerts:
+      groups:
+        - name: drive-wear
+          rules:
+            # percentage_used is the vendor's estimate of rated endurance
+            # consumed; it can pass 100 and the drive keeps working, but past
+            # 90 replacement should be scheduled. Two ranges rather than two
+            # overlapping thresholds: there are no inhibit rules, so >= 80 and
+            # >= 90 would page twice for one drive.
+            - alert: DriveWearHigh
+              expr: smart_nvme_percentage_used{job="vm-node-exporter"} >= 80 < 90
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} at {{ $value }}% of rated endurance"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} reports percentage_used {{ $value }}%. Plan a replacement; check the write rate on Platform / TrueNAS storage and drive health, Drive wear row."
+            - alert: DriveWearHigh
+              expr: smart_nvme_percentage_used{job="vm-node-exporter"} >= 90
+              for: 1h
+              labels:
+                severity: critical
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} at {{ $value }}% of rated endurance"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} reports percentage_used {{ $value }}%. Replace it: past its rated endurance the drive may go read-only."
+            # The NVMe spec raises a critical warning when spare capacity falls
+            # below the drive's own threshold (10% on the SN850X and SN750, 5%
+            # on the boot YSR128). Compared per drive, so no fixed number.
+            - alert: NvmeSpareBelowThreshold
+              expr: |
+                smart_nvme_available_spare_percent{job="vm-node-exporter"}
+                < on (job, instance, device, model, serial)
+                smart_nvme_available_spare_threshold_percent{job="vm-node-exporter"}
+              for: 15m
+              labels:
+                severity: critical
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} is below its spare threshold"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} has {{ $value }}% spare capacity left, below its threshold. The drive is out of replacement blocks: replace it."
+            # Unrecovered data integrity errors. Zero on every drive today; any
+            # one is data the drive could not return.
+            - alert: NvmeMediaErrors
+              expr: smart_nvme_media_errors_total{job="vm-node-exporter"} > 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} has {{ $value }} media errors"
+                description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} has reported {{ $value }} unrecovered media errors. Check zpool status for checksum errors on that device and smartctl -a for the error log."
+            # The rules above are only as good as the collector. A host whose
+            # node_exporter is up but whose drive_wear.prom is missing or
+            # stale would make them silent, which looks exactly like healthy.
+            - alert: DriveWearMetricsMissing
+              expr: |
+                up{job="vm-node-exporter", instance=~"truenas|pve|pve2"} == 1
+                unless on (instance)
+                (time() - drive_wear_last_run_timestamp_seconds{job="vm-node-exporter"} < 3600)
+              for: 2h
+              labels:
+                severity: warning
+              annotations:
+                summary: "No drive wear metrics from {{ $labels.instance }}"
+                description: "{{ $labels.instance }} is up but drive_wear.prom is missing or older than an hour, so the drive wear alerts cannot fire there. Check systemctl status drive-wear-metrics.timer drive-wear-metrics.service on the host (roles/monitoring/drive_wear in ansible-quasarlab)."
+            - alert: DriveWearScrapeFailed
+              expr: drive_wear_scrape_ok{job="vm-node-exporter"} == 0
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "smartctl cannot read {{ $labels.device }} on {{ $labels.instance }}"
+                description: "The drive wear collector could not read {{ $labels.device }} on {{ $labels.instance }} for an hour, so its wear is unknown. smartctl -j -a /dev/{{ $labels.device }} on the host."
+
+    pve-storage-path-alerts:
+      groups:
+        - name: pve-storage-path
+          rules:
+            # pve_up on a storage id is PVE's own "active" flag. Two exporters
+            # scrape the same cluster, hence the max by (id). Only storages
+            # that hold VM disks: a VM on an inactive one has lost its disk.
+            - alert: PveStorageInactive
+              expr: |
+                max by (node, storage) (
+                  (max by (id) (pve_up{job="proxmox", id=~"storage/.*"}) == 0)
+                  * on (id) group_left (node, storage)
+                  max by (id, node, storage) (pve_storage_info{job="proxmox", content=~"(.*,)?images(,.*)?"})
+                )
+              for: 5m
+              labels:
+                severity: critical
+              annotations:
+                summary: "PVE storage {{ $labels.storage }} inactive on {{ $labels.node }}"
+                description: "Storage {{ $labels.storage }} is not active on {{ $labels.node }}, so guests there cannot reach disks on it. On the node: pvesm status, then for truenas-plugin journalctl -u truenas-plugin-broker and iscsiadm -m session."
+            # pbs-lab was inactive from 2026-11-30 to 2026-12-08 and nothing
+            # said so. Backups fail while it is, but no running guest does.
+            - alert: PveBackupStorageInactive
+              expr: |
+                max by (node, storage) (
+                  (max by (id) (pve_up{job="proxmox", id=~"storage/.*"}) == 0)
+                  * on (id) group_left (node, storage)
+                  max by (id, node, storage) (pve_storage_info{job="proxmox", content="backup"})
+                )
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "PVE backup storage {{ $labels.storage }} inactive on {{ $labels.node }}"
+                description: "Backup storage {{ $labels.storage }} has not been active on {{ $labels.node }} for 30 minutes. vzdump jobs that target it will fail."
+            # The session is the only path from a node to the disks on a plugin
+            # storage. Fires for every plugin storage enabled on a node whose
+            # target has no LOGGED_IN session there: an explicit 0 line (the
+            # collector writes one for its expected targets) and a missing line
+            # alike. Only where the collector reports at all; without it,
+            # PveStorageMetricsMissing fires instead.
+            - alert: PveIscsiSessionDown
+              expr: |
+                label_replace(
+                  label_replace(max by (node, storage) (pve_storage_info{job="proxmox", storage=~"truenas-(plugin|flash)"}),
+                    "instance", "$1", "node", "(.*)"),
+                  "target", "proxmox-$1", "storage", "truenas-(plugin|flash)")
+                unless on (instance, target)
+                (sum by (instance, target) (pve_iscsi_sessions{job="vm-node-exporter", state="LOGGED_IN"}) > 0)
+                and on (instance)
+                pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter"}
+              for: 2m
+              labels:
+                severity: critical
+              annotations:
+                summary: "No iSCSI session to {{ $labels.target }} on {{ $labels.instance }}"
+                description: "{{ $labels.instance }} has no LOGGED_IN iSCSI session to {{ $labels.target }}. Guests with disks on {{ $labels.storage }} there cannot do I/O. On the node: iscsiadm -m session -P 1, journalctl -u iscsid -k."
+            # Kernel lines counted by host Vector. The series only exists once a
+            # line matched and starts at 1, so increase() alone would miss the
+            # first error after a quiet spell: the second branch catches a
+            # series that appeared in the window. It requires pve-vector to
+            # have been scraped at the start of the window, or every old
+            # nonzero series would look new after a Prometheus outage.
+            - alert: HostStorageIoErrors
+              expr: |
+                sum by (host, kind) (
+                  (increase(host_storage_kernel_errors_total{job="pve-vector", kind=~"io_error|offline_device|session_recovery_timeout"}[10m]) > 0)
+                  or
+                  (host_storage_kernel_errors_total{job="pve-vector", kind=~"io_error|offline_device|session_recovery_timeout"}
+                    unless host_storage_kernel_errors_total{job="pve-vector"} offset 10m
+                    and on (instance) (up{job="pve-vector"} offset 10m == 1))
+                ) > 0
+              labels:
+                severity: critical
+              annotations:
+                summary: "Kernel storage errors ({{ $labels.kind }}) on {{ $labels.host }}"
+                description: "{{ $labels.host }} logged about {{ $value | printf \"%.0f\" }} {{ $labels.kind }} lines in 10 minutes. Guests with disks behind that device may be failing writes. Detail in Loki: {host=\"{{ $labels.host }}\"} |~ \"error, dev|offline device|recovery timed out\"."
+            - alert: HostIscsiConnectionErrors
+              expr: |
+                sum by (host) (
+                  (increase(host_storage_kernel_errors_total{job="pve-vector", kind="conn_error"}[15m]) > 0)
+                  or
+                  (host_storage_kernel_errors_total{job="pve-vector", kind="conn_error"}
+                    unless host_storage_kernel_errors_total{job="pve-vector"} offset 15m
+                    and on (instance) (up{job="pve-vector"} offset 15m == 1))
+                ) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "iSCSI connection errors on {{ $labels.host }}"
+                description: "{{ $labels.host }} logged about {{ $value | printf \"%.0f\" }} iSCSI connection errors in 15 minutes. The kernel reconnects on its own; repeated errors mean the storage link (vmbr1, 10.10.12.0/24) or the NAS target is unhealthy."
+            # iotmo_cnt counts SCSI commands that timed out. Unlike ioerr_cnt
+            # it has no benign source (ioerr_cnt is already nonzero on every
+            # LUN from rejections at attach, so it is not alerted on). A
+            # gauge summed over LUNs: a LUN leaving can only lower it.
+            - alert: PveIscsiCommandTimeouts
+              expr: delta(pve_iscsi_scsi_io_timeouts{job="vm-node-exporter"}[15m]) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "iSCSI command timeouts on {{ $labels.instance }} ({{ $labels.target }})"
+                description: "SCSI commands to {{ $labels.target }} timed out on {{ $labels.instance }} in the last 15 minutes. Check NAS load (Platform / Storage vdev latency) and the storage link."
+            # open-iscsi logs into every node record set to automatic at boot.
+            # A leftover automatic record for another target (the old
+            # proxmox-cluster one, until gate 8 deleted it) would log the host
+            # kernel into that target's LUNs, outside the LVM filter
+            # (ansible-quasarlab #336). Only the plugin targets (proxmox-flash,
+            # proxmox-plugin) may be automatic.
+            - alert: PveIscsiUnexpectedBootLogin
+              expr: pve_iscsi_node_startup_automatic{job="vm-node-exporter", target!~"proxmox-(plugin|flash)"} == 1
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.instance }} would log into {{ $labels.target }} at boot"
+                description: "The iSCSI node record for {{ $labels.target }} on {{ $labels.instance }} has node.startup = automatic. Do not reboot the host until it is manual: iscsiadm -m node -T <iqn> -o update -n node.startup -v manual (or let the hourly pve/common run fix it)."
+            # The boot-login rule above is only as good as the records the
+            # collector can read. open-iscsi moved them to /var/lib/iscsi/nodes
+            # on Debian 13 and the rule went silent unnoticed; a logged-in
+            # session with no readable record means the check is blind again.
+            - alert: PveIscsiNodeRecordsUnreadable
+              expr: |
+                pve_iscsi_node_records{job="vm-node-exporter"} == 0
+                and on (instance)
+                (sum by (instance) (pve_iscsi_sessions{job="vm-node-exporter", state="LOGGED_IN"}) > 0)
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "iSCSI node records unreadable on {{ $labels.instance }}"
+                description: "{{ $labels.instance }} has logged-in iSCSI sessions but pve-storage-metrics reads no node records, so PveIscsiUnexpectedBootLogin cannot see a stray automatic record there. Check where open-iscsi keeps its records (ls /var/lib/iscsi/nodes /etc/iscsi/nodes) against PSM_ISCSI_NODES."
+            # The plugin runs without multipath (pve_truenas_plugin_use_multipath
+            # false), so any map is unexpected and would put a device-mapper
+            # layer under guest disks that nothing manages.
+            - alert: PveMultipathMapsPresent
+              expr: pve_multipath_maps{job="vm-node-exporter"} > 0
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $value }} multipath maps on {{ $labels.instance }}"
+                description: "The TrueNAS plugin is configured without multipath, yet {{ $labels.instance }} has {{ $value }} multipath maps. Check multipath -ll."
+            # The broker serves the plugin's API calls (create, snapshot,
+            # resize, delete); guest I/O runs on without it. iscsid handles
+            # logins and connection recovery.
+            - alert: PveStorageServiceDown
+              expr: |
+                node_systemd_unit_state{job="vm-node-exporter", name=~"truenas-plugin-broker.service|iscsid.service", state="active"} == 0
+                and on (instance)
+                label_replace(max by (node) (pve_storage_info{job="proxmox", storage=~"truenas-(plugin|flash)"}), "instance", "$1", "node", "(.*)")
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.name }} not active on {{ $labels.instance }}"
+                description: "{{ $labels.name }} is not active on {{ $labels.instance }}. For the broker: disk create, snapshot, resize and move on the TrueNAS plugin storages fail there. For iscsid: a dropped connection is not recovered."
+            - alert: ZfsDatasetQuotaHigh
+              expr: zfs_dataset_used_bytes{job="vm-node-exporter"} / (zfs_dataset_quota_bytes{job="vm-node-exporter"} > 0) > 0.8
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.dataset }} at {{ $value | humanizePercentage }} of its quota"
+                description: "{{ $labels.dataset }} uses {{ $value | humanizePercentage }} of its quota. At 100% every zvol in it stops taking writes. Snapshots count: see zfs_dataset_snapshot_used_bytes."
+            # Without the collector every rule above that reads pve_* from
+            # vm-node-exporter is silent, which looks the same as healthy.
+            - alert: PveStorageMetricsMissing
+              expr: |
+                (time() - pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter"} > 300)
+                or on (instance)
+                (up{job="vm-node-exporter", instance=~"pve|pve2"} == 1
+                  unless on (instance) pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter"})
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "PVE storage path metrics stale on {{ $labels.instance }}"
+                description: "pve-storage-metrics.timer has not written pve_storage.prom on {{ $labels.instance }} for 5 minutes, so the iSCSI session, boot login and multipath alerts cannot fire there. systemctl status pve-storage-metrics.service."
+
+    # Guest configuration inventory (Platform / Proxmox guest configuration).
+    # Collector: ansible-quasarlab roles/monitoring/pve_guest_config, a
+    # 5-minute timer on pve and pve2 that writes pve_guest_config_* from
+    # /etc/pve. Nothing in the fleet acts on these series, so the only alert
+    # is the one that says the inventory itself has gone stale: without it a
+    # dashboard full of yesterday's values looks exactly like today's.
+    pve-guest-config-alerts:
+      groups:
+        - name: pve-guest-config
+          rules:
+            - alert: PveGuestConfigMetricsMissing
+              expr: |
+                (time() - pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter"} > 1200)
+                or on (instance)
+                (up{job="vm-node-exporter", instance=~"pve|pve2"} == 1
+                  unless on (instance) pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter"})
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "PVE guest configuration metrics stale on {{ $labels.instance }}"
+                description: "pve-guest-config.timer has not written pve_guest_config.prom on {{ $labels.instance }} for 20 minutes, so Platform / Proxmox guest configuration shows old values for the guests on that host. systemctl status pve-guest-config.service."
+
     media-service-health:
       groups:
         - name: media-services
@@ -2060,6 +3072,42 @@ kube-prometheus-stack:
     #
     # No CrowdSecLapiErrors rule: in v1.7.6 the LAPI request metrics carry only
     # route and method, no status code, so there is no error count to alert on.
+    # Trivy scans every running image but nothing alerted on the result. The
+    # backlog is hundreds of findings, so these report only what is new compared
+    # with the six days before yesterday, and go quiet by themselves after a day.
+    trivy-alerts:
+      groups:
+        - name: trivy-new-findings
+          rules:
+            - alert: TrivyNewCriticalVulnerabilities
+              # max, not sum: a rollout briefly runs two ReplicaSets of one image.
+              expr: |
+                max by (namespace, image_registry, image_repository) (trivy_image_vulnerabilities{severity="Critical"})
+                > max by (namespace, image_registry, image_repository) (max_over_time(trivy_image_vulnerabilities{severity="Critical"}[6d] offset 1d))
+              for: 30m
+              labels:
+                severity: warning
+                source: trivy
+              annotations:
+                summary: "New critical CVEs in {{ $labels.image_repository }}"
+                description: "{{ $labels.image_registry }}/{{ $labels.image_repository }} in namespace {{ $labels.namespace }} now has {{ $value }} fixable critical CVEs, more than at any time in the previous six days. List them with `kubectl get vulnerabilityreports -n {{ $labels.namespace }}`, then upgrade the image."
+            - alert: TrivyNewImageWithCriticals
+              # The last condition keeps this quiet when Trivy itself has no
+              # history, otherwise every image would look new.
+              expr: |
+                (
+                  max by (namespace, image_registry, image_repository) (trivy_image_vulnerabilities{severity="Critical"}) > 0
+                  unless max by (namespace, image_registry, image_repository) (max_over_time(trivy_image_vulnerabilities{severity="Critical"}[6d] offset 1d))
+                )
+                and on() count(max_over_time(trivy_image_vulnerabilities{severity="Critical"}[6d] offset 1d)) > 0
+              for: 30m
+              labels:
+                severity: warning
+                source: trivy
+              annotations:
+                summary: "New image {{ $labels.image_repository }} has critical CVEs"
+                description: "{{ $labels.image_registry }}/{{ $labels.image_repository }} started running in namespace {{ $labels.namespace }} within the last day with {{ $value }} fixable critical CVEs. Check whether a newer tag fixes them."
+
     crowdsec-alerts:
       groups:
         - name: crowdsec-health

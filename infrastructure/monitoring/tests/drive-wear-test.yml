@@ -1,0 +1,133 @@
+# promtool unit tests for the drive wear alerts. Label sets are the ones
+# roles/monitoring/drive_wear (ansible-quasarlab) writes, and the healthy
+# values are the live readings of 2026-12-17: SN850X 2% and 0%, boot YSR128
+# 9%, SN750 2% (pve) and 0% (pve2), every spare at 100, no media errors, the
+# Inland life counter stuck at 100. Each rule must FIRE on its failure and
+# stay quiet on the live state.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: wear 2% stays quiet; 85% warns; 95% is critical only, not both
+    input_series:
+      - series: 'smart_nvme_percentage_used{job="vm-node-exporter", instance="truenas", device="nvme0n1", model="WD_BLACK SN850X 4000GB", serial="24160W805392"}'
+        values: '2x200'
+      - series: 'smart_nvme_percentage_used{job="vm-node-exporter", instance="truenas", device="nvme2n1", model="YSR128GHLCV-E3C-1", serial="511240409209008771"}'
+        values: '85x200'
+      - series: 'smart_nvme_percentage_used{job="vm-node-exporter", instance="pve", device="nvme0n1", model="WDC WDS100T2B0C-00PXH0", serial="21182A800405"}'
+        values: '95x200'
+      - series: 'smart_nvme_percentage_used{job="vm-node-exporter", instance="pve2", device="nvme0n1", model="WDC WDS100T2B0C-00PXH0", serial="21182A803811"}'
+        values: '79x200'
+      # The Inland life counter, however low it read, is not a wear alert.
+      - series: 'smart_ata_life_remaining_percent{job="vm-node-exporter", instance="truenas", device="sda", model="Inland SATA SSD", serial="x", reliable="false"}'
+        values: '5x200'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: DriveWearHigh
+        exp_alerts: []
+      - eval_time: 90m
+        alertname: DriveWearHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: truenas, device: nvme2n1, model: YSR128GHLCV-E3C-1, serial: "511240409209008771"}
+            exp_annotations:
+              summary: "YSR128GHLCV-E3C-1 nvme2n1 on truenas at 85% of rated endurance"
+              description: "NVMe nvme2n1 (YSR128GHLCV-E3C-1, serial 511240409209008771) on truenas reports percentage_used 85%. Plan a replacement; check the write rate on Platform / TrueNAS storage and drive health, Drive wear row."
+          - exp_labels: {severity: critical, job: vm-node-exporter, instance: pve, device: nvme0n1, model: WDC WDS100T2B0C-00PXH0, serial: "21182A800405"}
+            exp_annotations:
+              summary: "WDC WDS100T2B0C-00PXH0 nvme0n1 on pve at 95% of rated endurance"
+              description: "NVMe nvme0n1 (WDC WDS100T2B0C-00PXH0, serial 21182A800405) on pve reports percentage_used 95%. Replace it: past its rated endurance the drive may go read-only."
+
+  - interval: 1m
+    name: spare below the drive's own threshold is critical; at or above it is quiet
+    input_series:
+      - series: 'smart_nvme_available_spare_percent{job="vm-node-exporter", instance="truenas", device="nvme0n1", model="WD_BLACK SN850X 4000GB", serial="a"}'
+        values: '100x30'
+      - series: 'smart_nvme_available_spare_threshold_percent{job="vm-node-exporter", instance="truenas", device="nvme0n1", model="WD_BLACK SN850X 4000GB", serial="a"}'
+        values: '10x30'
+      # The boot drive's threshold is 5: 7% spare is above it, 4% below.
+      - series: 'smart_nvme_available_spare_percent{job="vm-node-exporter", instance="truenas", device="nvme2n1", model="YSR128GHLCV-E3C-1", serial="b"}'
+        values: '7x30'
+      - series: 'smart_nvme_available_spare_threshold_percent{job="vm-node-exporter", instance="truenas", device="nvme2n1", model="YSR128GHLCV-E3C-1", serial="b"}'
+        values: '5x30'
+      - series: 'smart_nvme_available_spare_percent{job="vm-node-exporter", instance="pve", device="nvme0n1", model="WDC WDS100T2B0C-00PXH0", serial="c"}'
+        values: '10x5 4x25'
+      - series: 'smart_nvme_available_spare_threshold_percent{job="vm-node-exporter", instance="pve", device="nvme0n1", model="WDC WDS100T2B0C-00PXH0", serial="c"}'
+        values: '10x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: NvmeSpareBelowThreshold
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: NvmeSpareBelowThreshold
+        exp_alerts:
+          - exp_labels: {severity: critical, job: vm-node-exporter, instance: pve, device: nvme0n1, model: WDC WDS100T2B0C-00PXH0, serial: c}
+            exp_annotations:
+              summary: "WDC WDS100T2B0C-00PXH0 nvme0n1 on pve is below its spare threshold"
+              description: "NVMe nvme0n1 (WDC WDS100T2B0C-00PXH0, serial c) on pve has 4% spare capacity left, below its threshold. The drive is out of replacement blocks: replace it."
+
+  - interval: 1m
+    name: the first media error warns; zero does not
+    input_series:
+      - series: 'smart_nvme_media_errors_total{job="vm-node-exporter", instance="truenas", device="nvme0n1", model="WD_BLACK SN850X 4000GB", serial="a"}'
+        values: '0x30'
+      - series: 'smart_nvme_media_errors_total{job="vm-node-exporter", instance="truenas", device="nvme1n1", model="WD_BLACK SN850X 4000GB", serial="b"}'
+        values: '0x5 1x25'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: NvmeMediaErrors
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: NvmeMediaErrors
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: truenas, device: nvme1n1, model: WD_BLACK SN850X 4000GB, serial: b}
+            exp_annotations:
+              summary: "WD_BLACK SN850X 4000GB nvme1n1 on truenas has 1 media errors"
+              description: "NVMe nvme1n1 (WD_BLACK SN850X 4000GB, serial b) on truenas has reported 1 unrecovered media errors. Check zpool status for checksum errors on that device and smartctl -a for the error log."
+
+  - interval: 1m
+    name: a host that is up without fresh drive wear metrics warns; a fresh one and a down one do not
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="truenas"}'
+        values: '1x200'
+      - series: 'up{job="vm-node-exporter", instance="pve"}'
+        values: '1x200'
+      - series: 'up{job="vm-node-exporter", instance="pve2"}'
+        values: '0x200'
+      # truenas writes every 15 minutes; pve stopped after 10 minutes.
+      - series: 'drive_wear_last_run_timestamp_seconds{job="vm-node-exporter", instance="truenas"}'
+        values: '0+60x200'
+      - series: 'drive_wear_last_run_timestamp_seconds{job="vm-node-exporter", instance="pve"}'
+        values: '0+60x10 600x190'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: DriveWearMetricsMissing
+        exp_alerts: []
+      - eval_time: 3h15m
+        alertname: DriveWearMetricsMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve}
+            exp_annotations:
+              summary: "No drive wear metrics from pve"
+              description: "pve is up but drive_wear.prom is missing or older than an hour, so the drive wear alerts cannot fire there. Check systemctl status drive-wear-metrics.timer drive-wear-metrics.service on the host (roles/monitoring/drive_wear in ansible-quasarlab)."
+
+  - interval: 1m
+    name: an unreadable drive warns after an hour
+    input_series:
+      - series: 'drive_wear_scrape_ok{job="vm-node-exporter", instance="truenas", device="sdb"}'
+        values: '1x10 0x80'
+      - series: 'drive_wear_scrape_ok{job="vm-node-exporter", instance="truenas", device="sda"}'
+        values: '1x90'
+    alert_rule_test:
+      - eval_time: 50m
+        alertname: DriveWearScrapeFailed
+        exp_alerts: []
+      - eval_time: 80m
+        alertname: DriveWearScrapeFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: truenas, device: sdb}
+            exp_annotations:
+              summary: "smartctl cannot read sdb on truenas"
+              description: "The drive wear collector could not read sdb on truenas for an hour, so its wear is unknown. smartctl -j -a /dev/sdb on the host."

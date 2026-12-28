@@ -18,7 +18,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VALUES="${HERE}/../kube-prometheus-stack/values.yaml"
-IMAGE="${PROMTOOL_IMAGE:-prom/prometheus:v3.5.0}"
+IMAGE="${PROMTOOL_IMAGE:-prom/prometheus:v3.17.0}"
 
 command -v docker >/dev/null || { echo "docker is required to run promtool" >&2; exit 1; }
 [[ -r "$VALUES" ]] || { echo "cannot read ${VALUES}" >&2; exit 1; }

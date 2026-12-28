@@ -31,7 +31,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 1,
+      "version": 2,
       "annotations": {
         "list": []
       },
@@ -165,6 +165,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%7Bjob%3D%5C%22media-exporters%5C%22%2Capp%3D%5C%22seerr%5C%22%2Cendpoint%3D%5C%22seerr-requests%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -233,7 +248,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28pod%29%20%28kube_pod_status_ready%7Bnamespace%3D%5C%22media%5C%22%2Cpod%3D~%5C%22jellyseerr-.%2A%5C%22%2Ccondition%3D%5C%22true%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -305,7 +335,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "noValue": "0"
+              "noValue": "0",
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D%5C%22jellyseerr%5C%22%7D%20%7C%3D%20%5C%22%5BJellyfin%20API%5D%5C%22%20%7C%3D%20%5C%22Request%20failed%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -377,7 +422,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "noValue": "0"
+              "noValue": "0",
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D%5C%22jellyseerr%5C%22%7D%20%7C%3D%20%5C%22Sync%20interrupted%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -445,7 +505,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "noValue": "0"
+              "noValue": "0",
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D%5C%22jellyseerr%5C%22%7D%20%7C%3D%20%5C%22Recently%20Added%20Scan%20Complete%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -513,7 +588,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_issues_open%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -594,7 +684,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_requests_pending%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -658,7 +763,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_requests_processing%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -726,7 +846,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_requests_failed%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -790,7 +925,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_requests_available%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -854,7 +1004,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_requests_declined%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -918,7 +1083,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_requests_total%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1011,7 +1191,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22seerr_requests_pending%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1090,7 +1285,22 @@ data:
               },
               "min": 0,
               "decimals": 0,
-              "noValue": "needs one day of history"
+              "noValue": "needs one day of history",
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22clamp_min%28max%28seerr_requests_movie%29%20-%20max%28seerr_requests_movie%20offset%201d%29%2C%200%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1168,7 +1378,22 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "no errors"
+              "noValue": "no errors",
+              "links": [
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Workload: jellyseerr",
+                  "url": "/d/services-workload?var-namespace=media&var-workload=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D%5C%22jellyseerr%5C%22%7D%20%7C%3D%20%5C%22error%5C%22%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%5C%22error%5B%5E%5C%5C%5C%5C%5D%5D%2A%5C%5C%5C%5C%5D%5C%5C%5C%5C%5B%28%3FP%3Ccomponent%3E%5B%5E%5C%5C%5C%5C%5D%5D%2B%29%5C%5C%5C%5C%5D%5C%22%20%7C%20component%20%21%3D%20%5C%22%5C%22%20%7C%20component%3D%5C%22${__field.labels.component}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1227,7 +1452,14 @@ data:
             "enableLogDetails": true,
             "dedupStrategy": "none",
             "sortOrder": "Descending"
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D%5C%22jellyseerr%5C%22%7D%20%7C%3D%20%5C%22error%5C%22%20%21%3D%20%5C%22info%5C%22%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B%20trunc%20600%20.message%20%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "id": 20,
@@ -1271,7 +1503,14 @@ data:
             "enableLogDetails": true,
             "dedupStrategy": "none",
             "sortOrder": "Descending"
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22media%5C%22%2C%20app%3D%5C%22jellyseerr%5C%22%7D%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B%20trunc%20600%20.message%20%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "id": 21,
@@ -1335,7 +1574,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 3
+              "decimals": 3,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=media&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_cpu_usage_seconds_total%7Bnamespace%3D%5C%22media%5C%22%2Cpod%3D~%5C%22jellyseerr-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1400,7 +1658,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "min": 0
+              "min": 0,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=media&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28container_memory_working_set_bytes%7Bnamespace%3D%5C%22media%5C%22%2Cpod%3D~%5C%22jellyseerr-.%2A%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1476,7 +1753,26 @@ data:
               },
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=media&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Seerr log",
+                  "url": "/d/k8s-log-explorer?var-namespace=media&var-app=jellyseerr&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_network_receive_bytes_total%7Bnamespace%3D%5C%22media%5C%22%2Cpod%3D~%5C%22jellyseerr-.%2A%5C%22%2Cinterface%3D%5C%22eth0%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },

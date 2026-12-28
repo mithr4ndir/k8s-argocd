@@ -29,7 +29,7 @@ data:
           }
         ]
       },
-      "description": "Where the lab's bytes live and how fast they move: the tank pool, vdev latency, iSCSI to the hosts, NFS, the local lvmthin pools and the Kubernetes NFS share. Drive SMART detail is in Platform / TrueNAS storage and drive health.",
+      "description": "Where the lab's bytes live and how fast they move: the tank and flash pools, vdev latency, iSCSI to the hosts, NFS, the local lvmthin pools and the Kubernetes NFS share. Drive SMART detail is in Platform / TrueNAS storage and drive health.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -85,7 +85,7 @@ data:
           },
           "gridPos": {
             "h": 4,
-            "w": 5,
+            "w": 4,
             "x": 0,
             "y": 1
           },
@@ -162,6 +162,21 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pool",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28zfs_pool_health%7Binstance%3D%5C%22truenas%5C%22%7D%29%20and%20on%20%28pool%29%20label_replace%28vector%281%29%2C%20%5C%22pool%5C%22%2C%20%5C%22${__field.labels.pool}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -194,7 +209,7 @@ data:
           "gridPos": {
             "h": 4,
             "w": 3,
-            "x": 5,
+            "x": 4,
             "y": 1
           },
           "description": "Per disk, because a pool can say ONLINE with a FAULTED member (2026-10-08).",
@@ -228,7 +243,22 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_vdev_state%7Binstance%3D%5C%22truenas%5C%22%7D%20%21%3D%200%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -260,7 +290,7 @@ data:
           "gridPos": {
             "h": 4,
             "w": 3,
-            "x": 8,
+            "x": 7,
             "y": 1
           },
           "description": "Read + write + checksum error counters across all disks.",
@@ -294,7 +324,22 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs_vdev_read_errors%7Binstance%3D%5C%22truenas%5C%22%7D%20%2B%20zfs_vdev_write_errors%7Binstance%3D%5C%22truenas%5C%22%7D%20%2B%20zfs_vdev_checksum_errors%7Binstance%3D%5C%22truenas%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -317,7 +362,7 @@ data:
         },
         {
           "type": "gauge",
-          "title": "tank used",
+          "title": "Pool used",
           "id": 5,
           "datasource": {
             "type": "prometheus",
@@ -325,15 +370,15 @@ data:
           },
           "gridPos": {
             "h": 4,
-            "w": 3,
-            "x": 11,
+            "w": 4,
+            "x": 10,
             "y": 1
           },
-          "description": "",
+          "description": "tank: the SATA SSD mirrors (media, files, k8s history, the replica of the VM disks). flash: the NVMe mirror holding the VM disks (flash/proxmox_plugin) and the k8s NFS share (flash/k8s) since the tank-split, 2026-12-17.",
           "targets": [
             {
-              "expr": "max(zfs_pool_capacity_ratio{instance=\"truenas\", pool=\"tank\"})",
-              "legendFormat": "__auto",
+              "expr": "max by (pool) (zfs_pool_capacity_ratio{instance=\"truenas\", pool=~\"tank|flash\"})",
+              "legendFormat": "{{pool}}",
               "instant": true,
               "range": false,
               "refId": "A",
@@ -367,7 +412,22 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pool",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28zfs_pool_capacity_ratio%7Binstance%3D%5C%22truenas%5C%22%2C%20pool%3D~%5C%22tank%7Cflash%5C%22%7D%29%20and%20on%20%28pool%29%20label_replace%28vector%281%29%2C%20%5C%22pool%5C%22%2C%20%5C%22${__field.labels.pool}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -384,7 +444,7 @@ data:
         },
         {
           "type": "stat",
-          "title": "tank free",
+          "title": "Pool free",
           "id": 6,
           "datasource": {
             "type": "prometheus",
@@ -399,8 +459,8 @@ data:
           "description": "",
           "targets": [
             {
-              "expr": "max(zfs_pool_free_bytes{instance=\"truenas\", pool=\"tank\"})",
-              "legendFormat": "__auto",
+              "expr": "max by (pool) (zfs_pool_free_bytes{instance=\"truenas\", pool=~\"tank|flash\"})",
+              "legendFormat": "{{pool}}",
               "instant": true,
               "range": false,
               "refId": "A",
@@ -424,7 +484,22 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pool",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28zfs_pool_free_bytes%7Binstance%3D%5C%22truenas%5C%22%2C%20pool%3D~%5C%22tank%7Cflash%5C%22%7D%29%20and%20on%20%28pool%29%20label_replace%28vector%281%29%2C%20%5C%22pool%5C%22%2C%20%5C%22${__field.labels.pool}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -439,7 +514,7 @@ data:
             "colorMode": "value",
             "graphMode": "none",
             "justifyMode": "auto",
-            "textMode": "auto",
+            "textMode": "value_and_name",
             "orientation": "auto",
             "wideLayout": true,
             "showPercentChange": false
@@ -459,10 +534,10 @@ data:
             "x": 17,
             "y": 1
           },
-          "description": "The ratio ZfsVdevLatencyOutlier tests (it also needs the vdev above 50 ms). Over 5 means one mirror sets the pool's latency.",
+          "description": "The ratio ZfsVdevLatencyOutlier tests (it also needs the vdev above 50 ms). Over 5 means one mirror sets the pool's latency. Per pool: the NVMe flash pool would otherwise drag the median down and inflate the ratio for tank.",
           "targets": [
             {
-              "expr": "max(zfs:vdev_total_wait_p99_seconds) / quantile(0.5, zfs:vdev_total_wait_p99_seconds)",
+              "expr": "max(max by (pool) (zfs:vdev_total_wait_p99_seconds) / quantile by (pool) (0.5, zfs:vdev_total_wait_p99_seconds))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -496,7 +571,22 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28pool%29%20%28zfs%3Avdev_total_wait_p99_seconds%29%20%2F%20quantile%20by%20%28pool%29%20%280.5%2C%20zfs%3Avdev_total_wait_p99_seconds%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -559,7 +649,26 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_network_receive_bytes_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D%5C%22br0%5C%22%7D%5B5m%5D%29%20%2A%208%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -640,7 +749,22 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22zfs%3Avdev_total_wait_p99_seconds%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -700,10 +824,10 @@ data:
             "x": 12,
             "y": 6
           },
-          "description": "Total wait (queue plus disk, the same measure as the alert) per disk, labelled with its mirror and bay. A fixed bucket boundary, so it is not distorted by the coarse histogram like the p99. Disk-only wait never passes 100 ms here: the slowness is queueing in front of the disk.",
+          "description": "Total wait (queue plus disk, the same measure as the alert) per disk, labelled with its mirror and bay. A fixed bucket boundary, so it is not distorted by the coarse histogram like the p99. Disk-only wait never passes 100 ms here: the slowness is queueing in front of the disk. Idle intervals (no requests or I/O) are drawn as 0 so the line stays continuous: read 0 there as idle, not as fast or empty.",
           "targets": [
             {
-              "expr": "(1 - sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=\"tank\", le=\"0.1\", vdev!~\"mirror-.*|tank\"}[1h])) / sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_count{pool=\"tank\", vdev!~\"mirror-.*|tank\"}[1h]))) * on (vdev) group_left (bay, device, mirror) max by (vdev, bay, device, mirror) (label_replace(label_replace(zfs_vdev_state{pool=\"tank\"}, \"mirror\", \"$1\", \"vdev\", \"(.*)\"), \"vdev\", \"$1\", \"name\", \"(.*)\"))",
+              "expr": "((sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_count{pool=\"tank\", vdev!~\"mirror-.*|tank\"}[1h])) - sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_bucket{pool=\"tank\", le=\"0.1\", vdev!~\"mirror-.*|tank\"}[1h]))) / clamp_min(sum by (vdev) (rate(zfs_vdev_total_wait_write_seconds_count{pool=\"tank\", vdev!~\"mirror-.*|tank\"}[1h])), 1e-9)) * on (vdev) group_left (bay, device, mirror) max by (vdev, bay, device, mirror) (label_replace(label_replace(zfs_vdev_state{pool=\"tank\"}, \"mirror\", \"$1\", \"vdev\", \"(.*)\"), \"vdev\", \"$1\", \"name\", \"(.*)\"))",
               "legendFormat": "{{mirror}} bay {{bay}} {{device}}",
               "range": true,
               "refId": "A",
@@ -724,7 +848,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "This drive",
+                  "url": "/d/nas-truenas-storage?var-device=${__field.labels.device}&${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28%28sum%20by%20%28vdev%29%20%28rate%28zfs_vdev_total_wait_write_seconds_count%7Bpool%3D%5C%22tank%5C%22%2C%20vdev%21~%5C%22mirror-.%2A%7Ctank%5C%22%7D%5B1h%5D%29%29%20-%20sum%20by%20%28vdev%29%20%28rate%28zfs_vdev_total_wait_write_seconds_bucket%7Bpool%3D%5C%22tank%5C%22%2C%20le%3D%5C%220.1%5C%22%2C%20vdev%21~%5C%22mirror-.%2A%7Ctank%5C%22%7D%5B1h%5D%29%29%29%20%2F%20clamp_min%28sum%20by%20%28vdev%29%20%28rate%28zfs_vdev_total_wait_write_seconds_count%7Bpool%3D%5C%22tank%5C%22%2C%20vdev%21~%5C%22mirror-.%2A%7Ctank%5C%22%7D%5B1h%5D%29%29%2C%201e-9%29%29%20%2A%20on%20%28vdev%29%20group_left%20%28bay%2C%20device%2C%20mirror%29%20max%20by%20%28vdev%2C%20bay%2C%20device%2C%20mirror%29%20%28label_replace%28label_replace%28zfs_vdev_state%7Bpool%3D%5C%22tank%5C%22%7D%2C%20%5C%22mirror%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22vdev%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%2C%20%5C%22vdev%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22name%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -804,7 +947,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_network_receive_bytes_total%7Binstance%3D%5C%22truenas%5C%22%2C%20device%3D%5C%22br0%5C%22%7D%5B5m%5D%29%20%2A%208%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -867,7 +1029,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_network_transmit_bytes_total%7Binstance%3D~%5C%22pve%7Cpve2%5C%22%2C%20device%3D%5C%22vmbr1%5C%22%7D%5B5m%5D%29%20%2A%208%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -897,10 +1078,10 @@ data:
             "x": 16,
             "y": 16
           },
-          "description": "Per-zvol write rate from ZFS objset kstats on the NAS, summed per VM and named from Proxmox.",
+          "description": "Per-zvol write rate from ZFS objset kstats on the NAS, summed per VM and named from Proxmox. Covers tank and, since the tank-split (2026-12-17), flash/proxmox_plugin.",
           "targets": [
             {
-              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/proxmox_zfs_vms/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"tank/proxmox_zfs_vms/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info)))",
+              "expr": "topk(8, sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=~\"tank|flash\", dataset=~\"(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[5m])), \"id\", \"qemu/$1\", \"dataset\", \"(?:tank|flash)/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info)))",
               "legendFormat": "{{name}}",
               "range": true,
               "refId": "A",
@@ -920,7 +1101,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.name}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28label_replace%28sum%20by%20%28dataset%29%20%28rate%28node_zfs_zpool_dataset_nwritten%7Bzpool%3D~%5C%22tank%7Cflash%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2F%28proxmox_zfs_vms%7Cproxmox_plugin%29%2Fvm-.%2A%5C%22%7D%5B5m%5D%29%29%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22dataset%5C%22%2C%20%5C%22%28%3F%3Atank%7Cflash%29%2F%28%3F%3Aproxmox_zfs_vms%7Cproxmox_plugin%29%2Fvm-%28%5B0-9%5D%2B%29-.%2A%5C%22%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%29%29%20and%20on%20%28name%29%20label_replace%28vector%281%29%2C%20%5C%22name%5C%22%2C%20%5C%22${__field.labels.name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -953,7 +1153,7 @@ data:
           "description": "",
           "targets": [
             {
-              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=\"tank\", dataset=~\"tank/proxmox_zfs_vms/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/proxmox_zfs_vms/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
+              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nwritten{zpool=~\"tank|flash\", dataset=~\"(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"(?:tank|flash)/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -965,7 +1165,7 @@ data:
               }
             },
             {
-              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nread{zpool=\"tank\", dataset=~\"tank/proxmox_zfs_vms/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"tank/proxmox_zfs_vms/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
+              "expr": "sum by (name) (label_replace(sum by (dataset) (rate(node_zfs_zpool_dataset_nread{zpool=~\"tank|flash\", dataset=~\"(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)/vm-.*\"}[1h])), \"id\", \"qemu/$1\", \"dataset\", \"(?:tank|flash)/(?:proxmox_zfs_vms|proxmox_plugin)/vm-([0-9]+)-.*\") * on (id) group_left (name) max by (id, name) (pve_guest_info))",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -979,7 +1179,26 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "Bps"
+              "unit": "Bps",
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__data.fields.name}&${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28label_replace%28sum%20by%20%28dataset%29%20%28rate%28node_zfs_zpool_dataset_nwritten%7Bzpool%3D~%5C%22tank%7Cflash%5C%22%2C%20dataset%3D~%5C%22%28tank%7Cflash%29%2F%28proxmox_zfs_vms%7Cproxmox_plugin%29%2Fvm-.%2A%5C%22%7D%5B1h%5D%29%29%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22dataset%5C%22%2C%20%5C%22%28%3F%3Atank%7Cflash%29%2F%28%3F%3Aproxmox_zfs_vms%7Cproxmox_plugin%29%2Fvm-%28%5B0-9%5D%2B%29-.%2A%5C%22%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%29%29%20and%20on%20%28name%29%20label_replace%28vector%281%29%2C%20%5C%22name%5C%22%2C%20%5C%22${__data.fields.name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1077,7 +1296,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_nfsd_disk_bytes_read_total%7Binstance%3D%5C%22truenas%5C%22%7D%5B5m%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1130,7 +1368,22 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this method",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_nfsd_requests_total%7Binstance%3D%5C%22truenas%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28method%29%20label_replace%28vector%281%29%2C%20%5C%22method%5C%22%2C%20%5C%22${__field.labels.method}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1193,7 +1446,26 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "This host in detail",
+                  "url": "/d/node-exporter-full?var-instance=${__field.labels.instance}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host around this moment",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.instance}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this instance",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_nfs_requests_total%5B5m%5D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1274,7 +1546,27 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Open in Proxmox",
+                  "url": "https://192.168.1.10:8006/#v1:0:=${__field.labels.id}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "This Proxmox host",
+                  "url": "/d/platform-proxmox-hosts?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this host",
+                  "url": "/d/vm-log-explorer?var-host=${__field.labels.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28id%29%20%28pve_disk_usage_bytes%7Bid%3D~%5C%22storage%2F.%2A%5C%22%7D%29%20%2F%20max%20by%20%28id%29%20%28pve_disk_size_bytes%7Bid%3D~%5C%22storage%2F.%2A%5C%22%7D%29%20%2A%20on%20%28id%29%20group_left%20%28node%2C%20storage%2C%20plugintype%29%20max%20by%20%28id%2C%20node%2C%20storage%2C%20plugintype%29%20%28pve_storage_info%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1305,10 +1597,10 @@ data:
             "x": 12,
             "y": 42
           },
-          "description": "Used is size minus available as the mounted dataset reports it. The iSCSI zvols are not filesystems, so they are not here: their usage is truenas-iscsi under Proxmox storage used.",
+          "description": "Used is size minus available as the mounted dataset reports it, for the datasets under both pools (/mnt/tank and /mnt/flash). The iSCSI zvol parents (tank/proxmox_plugin, flash/proxmox_plugin) are left out: zvols are not filesystems, so their usage is under Proxmox storage used (truenas-plugin, truenas-flash) and in Platform / Storage: TrueNAS plugin.",
           "targets": [
             {
-              "expr": "max by (mountpoint) (node_filesystem_size_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!=\"/mnt/tank/proxmox_zfs_vms\"} - node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!=\"/mnt/tank/proxmox_zfs_vms\"})",
+              "expr": "max by (mountpoint) (node_filesystem_size_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/(tank|flash)/[^/]+\", mountpoint!~\"/mnt/(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)\"} - node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/(tank|flash)/[^/]+\", mountpoint!~\"/mnt/(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)\"})",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1320,7 +1612,7 @@ data:
               }
             },
             {
-              "expr": "max by (mountpoint) (node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/tank/[^/]+\", mountpoint!=\"/mnt/tank/proxmox_zfs_vms\"})",
+              "expr": "max by (mountpoint) (node_filesystem_avail_bytes{instance=\"truenas\", fstype=\"zfs\", mountpoint=~\"/mnt/(tank|flash)/[^/]+\", mountpoint!~\"/mnt/(tank|flash)/(proxmox_zfs_vms|proxmox_plugin)\"})",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -1334,7 +1626,22 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes"
+              "unit": "bytes",
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this mountpoint",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_filesystem_size_bytes%7Binstance%3D%5C%22truenas%5C%22%2C%20fstype%3D%5C%22zfs%5C%22%2C%20mountpoint%3D~%5C%22%2Fmnt%2F%28tank%7Cflash%29%2F%5B%5E%2F%5D%2B%5C%22%2C%20mountpoint%21~%5C%22%2Fmnt%2F%28tank%7Cflash%29%2F%28proxmox_zfs_vms%7Cproxmox_plugin%29%5C%22%7D%20-%20node_filesystem_avail_bytes%7Binstance%3D%5C%22truenas%5C%22%2C%20fstype%3D%5C%22zfs%5C%22%2C%20mountpoint%3D~%5C%22%2Fmnt%2F%28tank%7Cflash%29%2F%5B%5E%2F%5D%2B%5C%22%2C%20mountpoint%21~%5C%22%2Fmnt%2F%28tank%7Cflash%29%2F%28proxmox_zfs_vms%7Cproxmox_plugin%29%5C%22%7D%29%20and%20on%20%28mountpoint%29%20label_replace%28vector%281%29%2C%20%5C%22mountpoint%5C%22%2C%20%5C%22${__data.fields.mountpoint}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1387,7 +1694,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "k8s-nfs share used (tank/k8s)",
+          "title": "k8s-nfs share used (flash/k8s)",
           "id": 25,
           "datasource": {
             "type": "prometheus",
@@ -1402,7 +1709,7 @@ data:
           "description": "The real consumption of every k8s-nfs PVC together. Per-PVC usage is not measurable today: all subdir PVCs share one export, so kubelet reports the whole share for each of them.",
           "targets": [
             {
-              "expr": "max(node_filesystem_size_bytes{instance=\"truenas\", mountpoint=\"/mnt/tank/k8s\"} - node_filesystem_avail_bytes{instance=\"truenas\", mountpoint=\"/mnt/tank/k8s\"})",
+              "expr": "max(node_filesystem_size_bytes{instance=\"truenas\", mountpoint=\"/mnt/flash/k8s\"} - node_filesystem_avail_bytes{instance=\"truenas\", mountpoint=\"/mnt/flash/k8s\"})",
               "legendFormat": "used",
               "range": true,
               "refId": "A",
@@ -1422,7 +1729,22 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Logs: truenas",
+                  "url": "/d/vm-log-explorer?var-host=truenas&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22node_filesystem_size_bytes%7Binstance%3D%5C%22truenas%5C%22%2C%20mountpoint%3D%5C%22%2Fmnt%2Fflash%2Fk8s%5C%22%7D%20-%20node_filesystem_avail_bytes%7Binstance%3D%5C%22truenas%5C%22%2C%20mountpoint%3D%5C%22%2Fmnt%2Fflash%2Fk8s%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1471,7 +1793,26 @@ data:
               "unit": "bytes",
               "color": {
                 "mode": "palette-classic"
-              }
+              },
+              "links": [
+                {
+                  "title": "Pods in this namespace",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__field.labels.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this namespace",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28kube_persistentvolumeclaim_resource_requests_storage_bytes%20%2A%20on%20%28namespace%2C%20persistentvolumeclaim%29%20group_left%20%28%29%20kube_persistentvolumeclaim_info%7Bstorageclass%3D%5C%22k8s-nfs%5C%22%7D%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__field.labels.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1519,7 +1860,26 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes"
+              "unit": "bytes",
+              "links": [
+                {
+                  "title": "Pods in this namespace",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${__data.fields.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this namespace",
+                  "url": "/d/k8s-log-explorer?var-namespace=${__data.fields.namespace}&${__url_time_range}"
+                },
+                {
+                  "title": "NAS drives",
+                  "url": "/d/nas-truenas-storage?${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this namespace",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28kube_persistentvolumeclaim_resource_requests_storage_bytes%20%2A%20on%20%28namespace%2C%20persistentvolumeclaim%29%20group_left%20%28%29%20kube_persistentvolumeclaim_info%7Bstorageclass%3D%5C%22k8s-nfs%5C%22%7D%29%20and%20on%20%28namespace%29%20label_replace%28vector%281%29%2C%20%5C%22namespace%5C%22%2C%20%5C%22${__data.fields.namespace}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1592,6 +1952,6 @@ data:
       "timezone": "browser",
       "title": "Platform / Storage",
       "uid": "platform-storage",
-      "version": 1,
+      "version": 6,
       "weekStart": ""
     }

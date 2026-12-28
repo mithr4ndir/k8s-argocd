@@ -137,6 +137,26 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Runs of this timer in ARA",
+                  "url": "http://192.168.1.88:8000/?path=proxmox.yml",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "Failed task output in the log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&var-search=fatal%3A&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22ansible_run_success%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -209,7 +229,23 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%28ansible_run_timestamp_seconds%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -280,7 +316,23 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22ansible_run_duration_seconds%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -363,6 +415,26 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Runs of this timer in ARA",
+                  "url": "http://192.168.1.88:8000/?path=wazuh.yml",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "Failed task output in the log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&var-search=fatal%3A&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22ansible_security_run_success%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -435,7 +507,23 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%28ansible_security_run_timestamp_seconds%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -518,6 +606,17 @@ data:
                     }
                   }
                 }
+              ],
+              "links": [
+                {
+                  "title": "Repository sync in the log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-search=sync&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22min%28ansible_run_repo_sync_success%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20%2A%20min%28ansible_security_run_repo_sync_success%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
               ]
             },
             "overrides": []
@@ -584,7 +683,23 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "Failed runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/?status=failed",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Failed task output in the log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&var-search=fatal%3A&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22ansible_playbook_success%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%20%3D%3D%200%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -650,7 +765,23 @@ data:
               },
               "color": {
                 "mode": "thresholds"
-              }
+              },
+              "links": [
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28playbook%29%20%28ansible_playbook_changed_tasks%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20%3E%200%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -737,7 +868,7 @@ data:
               }
             },
             {
-              "expr": "max by (playbook, ara_url) (ansible_playbook_last_run_info{job=\"vm-node-exporter\"})",
+              "expr": "max by (playbook, ara_url) (ansible_playbook_last_run_info{job=\"vm-node-exporter\"}) or label_replace(max by (playbook) (ansible_playbook_success{job=\"vm-node-exporter\"}) unless on (playbook) ansible_playbook_last_run_info{job=\"vm-node-exporter\"}, \"ara_url\", \"http://192.168.1.88:8000/?path=$1\", \"playbook\", \"([^:]+).*\")",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,
@@ -750,7 +881,29 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "Open this exact run in ARA",
+                  "url": "${__data.fields.ara_url}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this playbook",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28ansible_playbook_success%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28playbook%29%20label_replace%28vector%281%29%2C%20%5C%22playbook%5C%22%2C%20%5C%22${__data.fields.playbook}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -924,7 +1077,28 @@ data:
                 "showPoints": "never",
                 "spanNulls": false,
                 "gradientMode": "none"
-              }
+              },
+              "links": [
+                {
+                  "title": "Every run of this playbook in ARA",
+                  "url": "http://192.168.1.88:8000/?path=${__field.labels.playbook}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log around this moment",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this playbook",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28ansible_playbook_changed_tasks%7Bjob%3D%5C%22vm-node-exporter%5C%22%7D%29%20and%20on%20%28playbook%29%20label_replace%28vector%281%29%2C%20%5C%22playbook%5C%22%2C%20%5C%22${__field.labels.playbook}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -979,6 +1153,27 @@ data:
                       "index": 0
                     }
                   }
+                }
+              ],
+              "links": [
+                {
+                  "title": "Every run of this playbook in ARA",
+                  "url": "http://192.168.1.88:8000/?path=${__field.labels.playbook}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log around this moment",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Every series behind this playbook",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28ALERTS%7Balertname%3D%5C%22AnsiblePlaybookMadeChanges%5C%22%2C%20alertstate%3D%5C%22firing%5C%22%7D%29%20and%20on%20%28playbook%29%20label_replace%28vector%281%29%2C%20%5C%22playbook%5C%22%2C%20%5C%22${__field.labels.playbook}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
                 }
               ]
             },
@@ -1046,7 +1241,23 @@ data:
                 "stacking": {
                   "mode": "normal"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22ansible-quasarlab%5C%22%2C%20host%3D%5C%22command-center1%5C%22%7D%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%60%5E%28%3FP%3Ctarget%3E%5BA-Za-z0-9_.-%5D%2B%29%5C%5Cs%2B%3A%5C%5Cs%2Bok%3D%28%3FP%3Cok%3E%5C%5Cd%2B%29%5C%5Cs%2Bchanged%3D%28%3FP%3Cchanged%3E%5C%5Cd%2B%29%5C%5Cs%2Bunreachable%3D%28%3FP%3Cunreachable%3E%5C%5Cd%2B%29%5C%5Cs%2Bfailed%3D%28%3FP%3Cfailed%3E%5C%5Cd%2B%29%60%20%7C%20target%3D%5C%22${__field.labels.target}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1117,7 +1328,23 @@ data:
                 "stacking": {
                   "mode": "normal"
                 }
-              }
+              },
+              "links": [
+                {
+                  "title": "All runs in ARA, newest first",
+                  "url": "http://192.168.1.88:8000/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Ansible run log",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-app=ansible-quasarlab&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bapp%3D%5C%22ansible-quasarlab%5C%22%2C%20host%3D%5C%22command-center1%5C%22%7D%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20regexp%20%60%5E%28%3FP%3Ctarget%3E%5BA-Za-z0-9_.-%5D%2B%29%5C%5Cs%2B%3A%5C%5Cs%2Bok%3D%28%3FP%3Cok%3E%5C%5Cd%2B%29%5C%5Cs%2Bchanged%3D%28%3FP%3Cchanged%3E%5C%5Cd%2B%29%5C%5Cs%2Bunreachable%3D%28%3FP%3Cunreachable%3E%5C%5Cd%2B%29%5C%5Cs%2Bfailed%3D%28%3FP%3Cfailed%3E%5C%5Cd%2B%29%60%20%7C%20target%3D%5C%22${__field.labels.target}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1204,7 +1431,19 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "links": [
+                {
+                  "title": "Logs of this job",
+                  "url": "/d/vm-log-explorer?var-host=command-center1&var-search=${__data.fields.job_name}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22label_replace%28max%28time%28%29%20-%20ansible_run_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22ansible-proxmox%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20ansible_security_run_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22ansible-security%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20truenas_config_backup_last_run_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22truenas-config-backup%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20memory_sync_last_run_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22memory-sync%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20onepassword_ratelimit_collector_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22op-quota-collector%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20herdr_health_collector_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22herdr-health-collector%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20etcd_defrag_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22etcd-defrag%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20pbs_backup_collector_timestamp_seconds%7Binstance%3D%5C%22pbs1%5C%22%7D%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22pbs-backup-collector%20pbs1%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20pbs_backup_collector_timestamp_seconds%7Binstance%3D%5C%22pbs2%5C%22%7D%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22pbs-backup-collector%20pbs2%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20wazuh_indexer_metrics_last_run_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22wazuh-indexer-metrics%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20zfs_smart_textfile_last_run_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22zfs-smart-textfile%20%28NAS%29%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20bay_leds_last_loop_timestamp_seconds%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22bay-leds%20%28NAS%29%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%20or%20label_replace%28max%28time%28%29%20-%20min%28unattended_upgrades_last_run_timestamp_seconds%29%29%2C%20%5C%22job_name%5C%22%2C%20%5C%22unattended-upgrades%20%28oldest%20host%29%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
+            },
             "overrides": [
               {
                 "matcher": {
@@ -1390,6 +1629,6 @@ data:
       "timezone": "browser",
       "title": "Operations / Ansible and automation",
       "uid": "operations-automation",
-      "version": 1,
+      "version": 2,
       "weekStart": ""
     }

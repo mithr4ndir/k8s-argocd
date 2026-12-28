@@ -31,7 +31,7 @@ data:
         "to": "now"
       },
       "schemaVersion": 42,
-      "version": 1,
+      "version": 2,
       "annotations": {
         "list": []
       },
@@ -236,7 +236,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28namespace%2Cpod%29%20%28kube_pod_status_ready%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Ccondition%3D%5C%22true%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -304,7 +319,22 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "mappings": []
+              "mappings": [],
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28namespace%2Cpod%29%20%28kube_pod_status_ready%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Ccondition%3D~%5C%22false%7Cunknown%5C%22%7D%29%20%2A%20on%28namespace%2Cpod%29%20group_left%28%29%20max%20by%20%28namespace%2Cpod%29%20%28kube_pod_status_phase%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cphase%3D~%5C%22Running%7CPending%7CUnknown%5C%22%7D%20%3D%3D%201%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -377,7 +407,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28kube_pod_container_status_restarts_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -446,7 +491,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28container_oom_events_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -519,7 +579,22 @@ data:
                 "mode": "thresholds"
               },
               "mappings": [],
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "What is behind this number",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22increase%28prober_probe_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cresult%3D%5C%22failed%5C%22%7D%5B%24__range%5D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -603,7 +678,22 @@ data:
                 }
               ],
               "noValue": "no limit",
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28sum%20by%20%28pod%2Ccontainer%29%20%28rate%28container_cpu_usage_seconds_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%5B5m%5D%29%29%20%2F%20on%28pod%2Ccontainer%29%20max%20by%20%28pod%2Ccontainer%29%20%28max%20by%20%28namespace%2Cpod%2Ccontainer%29%20%28kube_pod_container_resource_limits%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cresource%3D%5C%22cpu%5C%22%7D%29%20%2A%20on%28namespace%2Cpod%29%20group_left%28%29%20max%20by%20%28namespace%2Cpod%29%20%28kube_pod_status_phase%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cphase%3D~%5C%22Running%7CPending%7CUnknown%5C%22%7D%20%3D%3D%201%29%29%29%20or%20%28vector%28-1%29%20unless%20on%28%29%20%28count%28kube_pod_status_phase%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cphase%3D%5C%22Running%5C%22%7D%20%3D%3D%201%29%20%3E%200%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -687,7 +777,22 @@ data:
                 }
               ],
               "noValue": "no limit",
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28max%20by%20%28pod%2Ccontainer%29%20%28container_memory_working_set_bytes%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%29%20%2F%20on%28pod%2Ccontainer%29%20max%20by%20%28pod%2Ccontainer%29%20%28max%20by%20%28namespace%2Cpod%2Ccontainer%29%20%28kube_pod_container_resource_limits%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cresource%3D%5C%22memory%5C%22%7D%29%20%2A%20on%28namespace%2Cpod%29%20group_left%28%29%20max%20by%20%28namespace%2Cpod%29%20%28kube_pod_status_phase%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cphase%3D~%5C%22Running%7CPending%7CUnknown%5C%22%7D%20%3D%3D%201%29%29%29%20or%20%28vector%28-1%29%20unless%20on%28%29%20%28count%28kube_pod_status_phase%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cphase%3D%5C%22Running%5C%22%7D%20%3D%3D%201%29%20%3E%200%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -753,7 +858,22 @@ data:
               },
               "mappings": [],
               "noValue": "not a CronJob",
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29%20-%20max%28kube_cronjob_status_last_successful_time%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Ccronjob%3D%5C%22${workload:pipe}%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -819,7 +939,27 @@ data:
                     "value": null
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Open this application in ArgoCD",
+                  "url": "https://192.168.1.225/applications/argocd/${__data.fields.name}",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this name",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28argocd_app_info%7Bdest_namespace%3D%5C%22${namespace:pipe}%5C%22%7D%20or%20argocd_app_info%7Bname%3D%5C%22dev%5C%22%7D%29%20and%20on%20%28name%29%20label_replace%28vector%281%29%2C%20%5C%22name%5C%22%2C%20%5C%22${__data.fields.name}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1015,7 +1155,26 @@ data:
               },
               "min": 0,
               "decimals": 3,
-              "noValue": "no pod ran in this range"
+              "noValue": "no pod ran in this range",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_cpu_usage_seconds_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1164,7 +1323,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "no pod ran in this range"
+              "noValue": "no pod ran in this range",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28container_memory_working_set_bytes%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1352,7 +1530,26 @@ data:
                   }
                 ]
               },
-              "noValue": "no data"
+              "noValue": "no data",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__data.fields.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__data.fields.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_cpu_usage_seconds_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Ccontainer%21%3D%5C%22%5C%22%7D%5B5m%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__data.fields.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1534,7 +1731,26 @@ data:
                   }
                 ]
               },
-              "noValue": "none"
+              "noValue": "none",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__data.fields.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "What runs on this node",
+                  "url": "/d/k8s-node-metrics?var-node=${__data.fields.node}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__data.fields.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28kube_pod_status_phase%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%7D%20%2A%20on%28namespace%2Cpod%29%20group_left%28node%29%20max%20by%20%28namespace%2Cpod%2Cnode%29%20%28kube_pod_info%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%7D%29%20%3D%3D%201%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__data.fields.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1649,7 +1865,26 @@ data:
                   }
                 ]
               },
-              "noValue": "never restarted"
+              "noValue": "never restarted",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__data.fields.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__data.fields.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28kube_pod_container_status_last_terminated_reason%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%7D%20%3D%3D%201%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__data.fields.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1746,7 +1981,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28increase%28kube_pod_container_status_restarts_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -1812,7 +2066,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28increase%28prober_probe_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cresult%3D%5C%22failed%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -1954,7 +2227,22 @@ data:
                   }
                 ]
               },
-              "noValue": "no PVC"
+              "noValue": "no PVC",
+              "links": [
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "These pods",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Open this query in Explore",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%20by%20%28namespace%2Cpersistentvolumeclaim%29%20%28kube_persistentvolumeclaim_resource_requests_storage_bytes%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%7D%29%20and%20on%28namespace%2Cpersistentvolumeclaim%29%20group%20by%20%28namespace%2Cpersistentvolumeclaim%29%20%28kube_pod_spec_volumes_persistentvolumeclaims_info%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
               {
@@ -2117,7 +2405,26 @@ data:
               "color": {
                 "mode": "palette-classic"
               },
-              "noValue": "no pod ran in this range"
+              "noValue": "no pod ran in this range",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_network_receive_bytes_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cinterface%3D%5C%22eth0%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2219,7 +2526,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "no pod ran in this range"
+              "noValue": "no pod ran in this range",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "Every series behind this pod",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28container_network_receive_errors_total%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2Cpod%3D~%5C%22${pod:pipe}%5C%22%2Cinterface%3D%5C%22eth0%5C%22%7D%5B%24__rate_interval%5D%29%29%20and%20on%20%28pod%29%20label_replace%28vector%281%29%2C%20%5C%22pod%5C%22%2C%20%5C%22${__field.labels.pod}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2297,7 +2623,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "not in Loki"
+              "noValue": "not in Loki",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2C%20pod%3D~%5C%22${pod:pipe}%5C%22%7D%20%7C%20pod%3D%5C%22${__field.labels.pod}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2362,7 +2707,26 @@ data:
                 "mode": "palette-classic"
               },
               "min": 0,
-              "noValue": "no error lines"
+              "noValue": "no error lines",
+              "links": [
+                {
+                  "title": "This pod",
+                  "url": "/d/k8s-pod-metrics?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&${__url_time_range}"
+                },
+                {
+                  "title": "Logs of this pod around this moment",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&var-pod=${__field.labels.pod}&time=${__value.time}&time.window=1800000"
+                },
+                {
+                  "title": "Logs of these pods",
+                  "url": "/d/k8s-log-explorer?var-namespace=${namespace:raw}&${pod:queryparam}&${__url_time_range}"
+                },
+                {
+                  "title": "The log lines behind this",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2C%20pod%3D~%5C%22${pod:pipe}%5C%22%7D%20%7C~%20%5C%22%28%3Fi%29error%7Cexception%7Cfatal%5C%22%20%7C%20pod%3D%5C%22${__field.labels.pod}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2421,7 +2785,14 @@ data:
             "enableLogDetails": true,
             "dedupStrategy": "none",
             "sortOrder": "Descending"
-          }
+          },
+          "links": [
+            {
+              "title": "Open these log lines in Explore",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22${namespace:pipe}%5C%22%2C%20pod%3D~%5C%22${pod:pipe}%5C%22%7D%20%7C%20json%20message%3D%5C%22message%5C%22%20%7C%20line_format%20%5C%22%7B%7B%20trunc%20600%20.message%20%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "targetBlank": true
+            }
+          ]
         }
       ]
     }

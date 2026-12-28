@@ -4,5 +4,5 @@ version: 1.0.0
 description: Container image vulnerability scanning for Kubernetes
 dependencies:
   - name: trivy-operator
-    version: "0.32.1"
+    version: "0.39.0"
     repository: https://aquasecurity.github.io/helm-charts/

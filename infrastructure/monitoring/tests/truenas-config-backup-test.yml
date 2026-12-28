@@ -1,0 +1,94 @@
+# promtool unit tests for the TrueNAS config backup alerts. Label sets mirror
+# the sibling memory_sync series on 2026-12-08: job="vm-node-exporter",
+# instance="command-center1", target_address="192.168.1.88:9100".
+#
+# Each firing case is paired with a quiet one, because a rule that can never
+# fire looks identical to a correct one from the outside. promtool's clock
+# starts at the epoch, so a series advancing 60 per 1m step reads as fresh.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: a failed run warns after 5m
+    input_series:
+      - series: 'truenas_config_backup_success{job="vm-node-exporter", instance="command-center1", target_address="192.168.1.88:9100"}'
+        values: '0x20'
+      - series: 'truenas_config_backup_last_run_timestamp_seconds{job="vm-node-exporter", instance="command-center1", target_address="192.168.1.88:9100"}'
+        values: '0+60x20'
+      - series: 'truenas_config_backup_last_success_timestamp_seconds{job="vm-node-exporter", instance="command-center1", target_address="192.168.1.88:9100"}'
+        values: '0+60x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: TrueNASConfigBackupFailed
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: TrueNASConfigBackupFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+              target_address: 192.168.1.88:9100
+            exp_annotations:
+              summary: "TrueNAS config backup failed on command-center1"
+              description: "The last truenas-config-backup run on command-center1 did not confirm the TrueNAS config reached origin/main, so the latest NAS config exists at most on that disk. Check `journalctl -u truenas-config-backup.service -n 50` and `git -C ~/code/truenas-config-backup status -sb`."
+
+  - interval: 1m
+    name: a successful run stays quiet
+    input_series:
+      - series: 'truenas_config_backup_success{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x20'
+      - series: 'truenas_config_backup_last_run_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x20'
+      - series: 'truenas_config_backup_last_success_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: TrueNASConfigBackupFailed
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: TrueNASConfigBackupStale
+        exp_alerts: []
+
+  - interval: 10m
+    name: no confirmed success fires after 26h plus 30m, and not before
+    input_series:
+      # Last success at t=0; the job keeps running and failing.
+      - series: 'truenas_config_backup_last_success_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+0x200'
+      - series: 'truenas_config_backup_last_run_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+600x200'
+    alert_rule_test:
+      - eval_time: 26h
+        alertname: TrueNASConfigBackupStale
+        exp_alerts: []
+      - eval_time: 27h
+        alertname: TrueNASConfigBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "No confirmed TrueNAS config backup for over 26h"
+              description: "truenas-config-backup has not confirmed a snapshot on origin/main for over 26 hours, or has stopped reporting. Check `systemctl status truenas-config-backup.timer truenas-config-backup.service` on command-center1."
+
+  - interval: 1m
+    name: no heartbeat at all warns
+    input_series:
+      - series: 'up{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x90'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: TrueNASConfigBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "No confirmed TrueNAS config backup for over 26h"
+              description: "truenas-config-backup has not confirmed a snapshot on origin/main for over 26 hours, or has stopped reporting. Check `systemctl status truenas-config-backup.timer truenas-config-backup.service` on command-center1."
