@@ -26,6 +26,7 @@ lsdb-cluster-scheduler
 media-exporters
 monitoring/loki
 npm-vector
+opnsense-node
 postgresql
 proxmox
 pve-vector

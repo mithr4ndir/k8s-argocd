@@ -47,9 +47,7 @@ kube-prometheus-stack:
               refresh_interval: 1m
         # node_exporter on the OPNsense router (os-node_exporter plugin, bound
         # to the LAN address only), configured by ansible-quasarlab
-        # roles/opnsense. pfSense had no Prometheus target at all. Merge this
-        # after the cut-over (docs/upgrades/opnsense-migration.md), otherwise
-        # RouterExporterDown fires against pfSense, which has no exporter.
+        # roles/opnsense.
         - job_name: 'opnsense-node'
           static_configs:
             - targets:
