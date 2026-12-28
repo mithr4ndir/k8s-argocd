@@ -1,0 +1,148 @@
+# promtool unit tests for the linode-gpu alerts. Label sets mirror the live
+# series on 2026-12-28: instance="command-center1", job="vm-node-exporter".
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: idle and healthy stays quiet
+    input_series:
+      - series: 'linode_gpu_orphan_vms{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x120'
+      - series: 'linode_gpu_expired_vms{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x120'
+      - series: 'linode_gpu_watch_success{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x120'
+      - series: 'linode_gpu_watch_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x120'
+    alert_rule_test:
+      - eval_time: 100m
+        alertname: LinodeGpuVmOrphaned
+        exp_alerts: []
+      - eval_time: 100m
+        alertname: LinodeGpuVmExpired
+        exp_alerts: []
+      - eval_time: 100m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts: []
+
+  - interval: 1m
+    name: a VM with no job warns after 6m
+    input_series:
+      - series: 'linode_gpu_orphan_vms{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x5 1x60'
+      - series: 'linode_gpu_watch_success{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x120'
+      - series: 'linode_gpu_watch_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x120'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: LinodeGpuVmOrphaned
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: LinodeGpuVmOrphaned
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "1 Linode job VM(s) left running with no job"
+              description: "A VM made by linode_gpu_job.py is still billing but no job is running on command-center1. Check with `linode_gpu_job.py list` in ~/linode-gpu, then remove it with `linode_gpu_job.py reap --all`."
+
+  - interval: 1m
+    name: a brief mismatch while a job is deleting its VM stays quiet
+    input_series:
+      - series: 'linode_gpu_orphan_vms{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x5 1x4 0x60'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: LinodeGpuVmOrphaned
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: LinodeGpuVmOrphaned
+        exp_alerts: []
+
+  - interval: 1m
+    name: a VM past its delete-by time is critical after 20m
+    input_series:
+      - series: 'linode_gpu_expired_vms{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: LinodeGpuVmExpired
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: LinodeGpuVmExpired
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "1 Linode job VM(s) past the delete-by time"
+              description: "The VM should have been deleted already and is still billing. Delete it now with `linode_gpu_job.py reap` in ~/linode-gpu on command-center1, or at https://cloud.linode.com/linodes."
+
+  - interval: 1m
+    name: a failing check warns after 30m
+    input_series:
+      - series: 'linode_gpu_watch_success{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x120'
+      - series: 'linode_gpu_watch_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x120'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "The check for forgotten Linode job VMs is not working"
+              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. A Linode API outage or an expired token also causes this."
+
+  - interval: 1m
+    name: a check that stopped updating warns
+    input_series:
+      - series: 'linode_gpu_watch_success{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x120'
+      - series: 'linode_gpu_watch_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x120'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts: []
+      - eval_time: 50m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "The check for forgotten Linode job VMs is not working"
+              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. A Linode API outage or an expired token also causes this."
+
+  - interval: 1m
+    name: a check that never ran warns
+    input_series: []
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "The check for forgotten Linode job VMs is not working"
+              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. A Linode API outage or an expired token also causes this."
