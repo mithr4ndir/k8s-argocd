@@ -32,7 +32,7 @@ data:
                 Loki has received nothing matching {{ .label }}={{ .value }} for
                 about an hour. If many sources are silent at once, suspect Loki
                 or the network. For one host, check that it is up and that
-                vector.service is running; pfSense and TrueNAS send syslog to
+                vector.service is running; the routers and TrueNAS send syslog to
                 the Vector aggregator at 192.168.1.232:5514 instead. If the host
                 was retired, remove it from logSources in the Loki values.
               {{- with .runbook }}

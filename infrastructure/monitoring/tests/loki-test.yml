@@ -121,7 +121,7 @@ tests:
               endpoint: vector-aggregator-external-udp
             exp_annotations:
               summary: "vector-aggregator-external-udp has no ready pod, syslog to 192.168.1.232 is refused"
-              description: "Service monitoring/vector-aggregator-external-udp has had no ready endpoint for 1 minute. Syslog from pfSense, TrueNAS and the Vector agents is being refused or dropped. Check `kubectl -n monitoring get pods -l app.kubernetes.io/instance=vector-aggregator -o wide`. Once it is back, pfSense usually needs its syslogd restarted: see the runbook on LogSourceSilent for core.home.arpa."
+              description: "Service monitoring/vector-aggregator-external-udp has had no ready endpoint for 1 minute. Syslog from the routers, TrueNAS and the Vector agents is being refused or dropped. Check `kubectl -n monitoring get pods -l app.kubernetes.io/instance=vector-aggregator -o wide`."
 
   - interval: 1m
     name: two ready aggregator pods, one rebooting, does not fire

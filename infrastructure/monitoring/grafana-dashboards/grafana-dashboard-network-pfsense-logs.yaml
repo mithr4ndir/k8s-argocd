@@ -16,7 +16,7 @@ data:
       "annotations": {
         "list": []
       },
-      "description": "pfSense (core.home.arpa) syslog shipped over UDP 5514 to vector-aggregator and stored in Loki. Keep the time range short: the firewall alone emits about 50 lines a minute and every parsed panel re-reads them.",
+      "description": "Syslog of both routers, shipped over TCP 5514 to vector-aggregator and stored in Loki. Keep the time range short: the firewall alone emits about 50 lines a minute and every parsed panel re-reads them.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -40,7 +40,7 @@ data:
             "type": "loki",
             "uid": "${datasource}"
           },
-          "description": "All pfSense syslog lines reaching Loki. About 50/min is normal; 0 means remote logging stopped.",
+          "description": "All syslog lines of the routers reaching Loki. About 50/min is normal; 0 means remote logging stopped.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -60,7 +60,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -95,7 +95,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(rate({host=\"core.home.arpa\"} [1m])) * 60",
+              "expr": "sum(rate({host=~\"core2?.home.arpa\"} [1m])) * 60",
               "refId": "A",
               "legendFormat": "Lines / min",
               "queryType": "range"
@@ -129,7 +129,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%5C%22filterlog%5C%22%20%7C%3D%20%5C%22%2Cblock%2C%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%3D%20%5C%22filterlog%5C%22%20%7C%3D%20%5C%22%2Cblock%2C%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -164,7 +164,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(rate({host=\"core.home.arpa\"} |= \"filterlog\" |= \",block,\" [1m])) * 60",
+              "expr": "sum(rate({host=~\"core2?.home.arpa\"} |= \"filterlog\" |= \",block,\" [1m])) * 60",
               "refId": "A",
               "legendFormat": "Blocks / min",
               "queryType": "range"
@@ -178,7 +178,7 @@ data:
             "type": "loki",
             "uid": "${datasource}"
           },
-          "description": "dpinger / rc.gateway_alarm events in the selected range. Any non-zero value means a WAN went down or flapped.",
+          "description": "How often a router took charge in the selected range. A restart of the first router counts twice: away and back.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -198,7 +198,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%5C%22rc.gateway_alarm%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%3D%20%5C%22rc.gateway_alarm%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -233,13 +233,13 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(count_over_time({host=\"core.home.arpa\"} |= \"rc.gateway_alarm\" [$__range]))",
+              "expr": "sum(count_over_time({host=~\"core2?.home.arpa\"} |~ \"carp: .*-> MASTER\" [$__range]))",
               "refId": "A",
-              "legendFormat": "Gateway alarms",
+              "legendFormat": "Takeovers",
               "queryType": "range"
             }
           ],
-          "title": "Gateway alarms",
+          "title": "Takeovers",
           "type": "stat"
         },
         {
@@ -247,7 +247,7 @@ data:
             "type": "loki",
             "uid": "${datasource}"
           },
-          "description": "sshguard attack / block lines in the selected range. A failed API call (401) counts as an attack.",
+          "description": "Failed sign-ins on either router in the selected range.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -267,7 +267,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%60%5C%22appname%5C%22%3A%5C%22sshguard%5C%22%60%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%3D%20%60%5C%22appname%5C%22%3A%5C%22sshguard%5C%22%60%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -302,13 +302,13 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(count_over_time({host=\"core.home.arpa\"} |= `\"appname\":\"sshguard\"` [$__range]))",
+              "expr": "sum(count_over_time({host=~\"core2?.home.arpa\"} |~ `(?i)failed password|could not authenticate|authentication fail` [$__range]))",
               "refId": "A",
-              "legendFormat": "sshguard events",
+              "legendFormat": "Failed logins",
               "queryType": "range"
             }
           ],
-          "title": "sshguard events",
+          "title": "Failed logins",
           "type": "stat"
         },
         {
@@ -316,7 +316,7 @@ data:
             "type": "loki",
             "uid": "${datasource}"
           },
-          "description": "Which pfSense daemons are talking. filterlog dominates by design.",
+          "description": "Which router daemons are talking. filterlog dominates by design.",
           "interval": "1m",
           "fieldConfig": {
             "defaults": {
@@ -343,7 +343,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D~%5C%22${appname:pipe}%5C%22%20%7C%20appname%3D%5C%22${__field.labels.appname}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D~%5C%22${appname:pipe}%5C%22%20%7C%20appname%3D%5C%22${__field.labels.appname}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -376,7 +376,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (appname) (count_over_time({host=\"core.home.arpa\"} | json | appname=~\"$appname\" [$__interval]))",
+              "expr": "sum by (appname) (count_over_time({host=~\"core2?.home.arpa\"} | json | appname=~\"$appname\" [$__interval]))",
               "refId": "A",
               "legendFormat": "{{appname}}",
               "queryType": "range"
@@ -417,7 +417,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20iface%3D%5C%22${__field.labels.iface}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20iface%3D%5C%22${__field.labels.iface}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -450,7 +450,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (iface) (count_over_time({host=\"core.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<rest>\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" [$__interval]))",
+              "expr": "sum by (iface) (count_over_time({host=~\"core2?.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<rest>\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" [$__interval]))",
               "refId": "A",
               "legendFormat": "{{iface}}",
               "queryType": "range"
@@ -495,7 +495,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Csport%3E%2C%3Cdport%3E%2C%3C_%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20proto%3D~%5C%22tcp%7Cudp%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20dport%3D~%5C%22${dport}%5C%22%20%7C%20dport%3D%5C%22${__field.labels.dport}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Csport%3E%2C%3Cdport%3E%2C%3C_%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20proto%3D~%5C%22tcp%7Cudp%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20dport%3D~%5C%22${dport}%5C%22%20%7C%20dport%3D%5C%22${__field.labels.dport}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -532,7 +532,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "topk(10, sum by (dport) (count_over_time({host=\"core.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<sport>,<dport>,<_>\" | ipver=\"4\" | proto=~\"tcp|udp\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" | dport=~\"$dport\" [$__range])))",
+              "expr": "topk(10, sum by (dport) (count_over_time({host=~\"core2?.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<sport>,<dport>,<_>\" | ipver=\"4\" | proto=~\"tcp|udp\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" | dport=~\"$dport\" [$__range])))",
               "refId": "A",
               "legendFormat": "{{dport}}",
               "queryType": "instant",
@@ -567,7 +567,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20src%3D%5C%22${__field.labels.src}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20src%3D%5C%22${__field.labels.src}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -604,7 +604,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "topk(10, sum by (src) (count_over_time({host=\"core.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<rest>\" | ipver=\"4\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" [$__range])))",
+              "expr": "topk(10, sum by (src) (count_over_time({host=~\"core2?.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<rest>\" | ipver=\"4\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" [$__range])))",
               "refId": "A",
               "legendFormat": "{{src}}",
               "queryType": "instant",
@@ -639,7 +639,7 @@ data:
               "links": [
                 {
                   "title": "The log lines behind this",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20proto%3D%5C%22${__field.labels.proto}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Crest%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20proto%3D%5C%22${__field.labels.proto}%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -676,7 +676,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (proto) (count_over_time({host=\"core.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<rest>\" | ipver=\"4\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" [$__range]))",
+              "expr": "sum by (proto) (count_over_time({host=~\"core2?.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<rest>\" | ipver=\"4\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" [$__range]))",
               "refId": "A",
               "legendFormat": "{{proto}}",
               "queryType": "instant",
@@ -716,7 +716,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "{host=\"core.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<sport>,<dport>,<_>\" | ipver=\"4\" | proto=~\"tcp|udp\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" | dport=~\"$dport\" | line_format \"{{.action}} {{.dir}} {{.iface}} {{.proto}} {{.src}}:{{.sport}} to {{.dst}}:{{.dport}} rule {{.rule}}\"",
+              "expr": "{host=~\"core2?.home.arpa\"} | json | appname=\"filterlog\" | line_format \"{{.message}}\" | pattern \"<_>,<_>,<_>,<rule>,<iface>,<_>,<action>,<dir>,<ipver>,<_>,<_>,<_>,<_>,<_>,<_>,<_>,<proto>,<_>,<src>,<dst>,<sport>,<dport>,<_>\" | ipver=\"4\" | proto=~\"tcp|udp\" | iface=~\"$iface\" | action=~\"$action\" | src=~\"$src\" | dport=~\"$dport\" | line_format \"{{.action}} {{.dir}} {{.iface}} {{.proto}} {{.src}}:{{.sport}} to {{.dst}}:{{.dport}} rule {{.rule}}\"",
               "refId": "A",
               "legendFormat": "",
               "queryType": "range"
@@ -727,7 +727,7 @@ data:
           "links": [
             {
               "title": "Open these log lines in Explore",
-              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Csport%3E%2C%3Cdport%3E%2C%3C_%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20proto%3D~%5C%22tcp%7Cudp%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20dport%3D~%5C%22${dport}%5C%22%20%7C%20line_format%20%5C%22%7B%7B.action%7D%7D%20%7B%7B.dir%7D%7D%20%7B%7B.iface%7D%7D%20%7B%7B.proto%7D%7D%20%7B%7B.src%7D%7D%3A%7B%7B.sport%7D%7D%20to%20%7B%7B.dst%7D%7D%3A%7B%7B.dport%7D%7D%20rule%20%7B%7B.rule%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%3D%5C%22filterlog%5C%22%20%7C%20line_format%20%5C%22%7B%7B.message%7D%7D%5C%22%20%7C%20pattern%20%5C%22%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Crule%3E%2C%3Ciface%3E%2C%3C_%3E%2C%3Caction%3E%2C%3Cdir%3E%2C%3Cipver%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3C_%3E%2C%3Cproto%3E%2C%3C_%3E%2C%3Csrc%3E%2C%3Cdst%3E%2C%3Csport%3E%2C%3Cdport%3E%2C%3C_%3E%5C%22%20%7C%20ipver%3D%5C%224%5C%22%20%7C%20proto%3D~%5C%22tcp%7Cudp%5C%22%20%7C%20iface%3D~%5C%22${iface:pipe}%5C%22%20%7C%20action%3D~%5C%22${action:pipe}%5C%22%20%7C%20src%3D~%5C%22${src}%5C%22%20%7C%20dport%3D~%5C%22${dport}%5C%22%20%7C%20line_format%20%5C%22%7B%7B.action%7D%7D%20%7B%7B.dir%7D%7D%20%7B%7B.iface%7D%7D%20%7B%7B.proto%7D%7D%20%7B%7B.src%7D%7D%3A%7B%7B.sport%7D%7D%20to%20%7B%7B.dst%7D%7D%3A%7B%7B.dport%7D%7D%20rule%20%7B%7B.rule%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
               "targetBlank": true
             }
           ]
@@ -749,7 +749,7 @@ data:
             "type": "loki",
             "uid": "${datasource}"
           },
-          "description": "DHCP, OpenVPN, gateway alarms, sshguard, cron, php. Filter with the Daemon selector and Search box.",
+          "description": "DHCP, VPN, SSH, takeovers, cron. Filter with the Daemon selector and Search box.",
           "gridPos": {
             "h": 14,
             "w": 24,
@@ -773,7 +773,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "{host=\"core.home.arpa\"} | json | appname != \"filterlog\" | appname=~\"$appname\" |= `$search` | line_format \"{{.appname}}[{{.procid}}] {{.message}}\"",
+              "expr": "{host=~\"core2?.home.arpa\"} | json | appname != \"filterlog\" | appname=~\"$appname\" |= `$search` | line_format \"{{.appname}}[{{.procid}}] {{.message}}\"",
               "refId": "A",
               "legendFormat": "",
               "queryType": "range"
@@ -784,7 +784,7 @@ data:
           "links": [
             {
               "title": "Open these log lines in Explore",
-              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%20%21%3D%20%5C%22filterlog%5C%22%20%7C%20appname%3D~%5C%22${appname:pipe}%5C%22%20%7C%3D%20%60${search}%60%20%7C%20line_format%20%5C%22%7B%7B.appname%7D%7D%5B%7B%7B.procid%7D%7D%5D%20%7B%7B.message%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%20json%20%7C%20appname%20%21%3D%20%5C%22filterlog%5C%22%20%7C%20appname%3D~%5C%22${appname:pipe}%5C%22%20%7C%3D%20%60${search}%60%20%7C%20line_format%20%5C%22%7B%7B.appname%7D%7D%5B%7B%7B.procid%7D%7D%5D%20%7B%7B.message%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
               "targetBlank": true
             }
           ]
@@ -818,18 +818,18 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "{host=\"core.home.arpa\"} |= `$search` | json | line_format \"{{.appname}}[{{.procid}}] {{.message}}\"",
+              "expr": "{host=~\"core2?.home.arpa\"} |= `$search` | json | line_format \"{{.appname}}[{{.procid}}] {{.message}}\"",
               "refId": "A",
               "legendFormat": "",
               "queryType": "range"
             }
           ],
-          "title": "Raw pfSense log (all lines)",
+          "title": "Raw router log (all lines)",
           "type": "logs",
           "links": [
             {
               "title": "Open these log lines in Explore",
-              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D%5C%22core.home.arpa%5C%22%7D%20%7C%3D%20%60${search}%60%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.appname%7D%7D%5B%7B%7B.procid%7D%7D%5D%20%7B%7B.message%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22P8E80F9AEF21F6940%22%7D%2C%22expr%22%3A%22%7Bhost%3D~%5C%22core2%3F.home.arpa%5C%22%7D%20%7C%3D%20%60${search}%60%20%7C%20json%20%7C%20line_format%20%5C%22%7B%7B.appname%7D%7D%5B%7B%7B.procid%7D%7D%5D%20%7B%7B.message%7D%7D%5C%22%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
               "targetBlank": true
             }
           ]
@@ -872,7 +872,7 @@ data:
             "multi": true,
             "name": "appname",
             "options": [],
-            "query": "filterlog,dhcpd,dhclient,openvpn,dpinger,rc.gateway_alarm,sshguard,php,php-fpm,check_reload_status,syslogd,kernel,/usr/sbin/cron",
+            "query": "filterlog,dnsmasq-dhcp,dhclient,openvpn_server1,wireguard,configd.py,config,audit,sshd-session,kernel,devd,ntpd,syslog-ng,pair-sync,/usr/sbin/cron",
             "type": "custom"
           },
           {
@@ -888,7 +888,7 @@ data:
             "multi": true,
             "name": "iface",
             "options": [],
-            "query": "igb0,igb1,igb2,tun_wg0",
+            "query": "igb0,igb1,igb2,igb3,wg0,ovpns1",
             "type": "custom"
           },
           {
@@ -972,7 +972,7 @@ data:
       },
       "timepicker": {},
       "timezone": "browser",
-      "title": "Platform / pfSense firewall logs",
+      "title": "Platform / Router firewall logs",
       "uid": "pfsense-firewall-logs",
       "version": 3
     }
