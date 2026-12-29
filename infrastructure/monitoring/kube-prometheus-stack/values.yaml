@@ -1596,6 +1596,71 @@ kube-prometheus-stack:
                 summary: "Security enforcement hasn't run in over 1 hour on {{ $labels.instance }}"
                 description: "Last security timer run was {{ $value | humanizeDuration }} ago on {{ $labels.instance }}. Wazuh/CrowdSec config enforcement is not converging."
 
+    # Merges to ansible-quasarlab, deployed by deploy-on-merge.service on the
+    # command center (roles/deploy_on_merge, docs/deploy-on-merge.md there).
+    deploy-on-merge-alerts:
+      groups:
+        - name: deploy-on-merge
+          rules:
+            - alert: MergeDeployFailed
+              expr: deploy_on_merge_failed{job="vm-node-exporter"} == 1
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The merged change to {{ $labels.playbook }} did not deploy"
+                description: "{{ $labels.playbook }} failed twice after a merge, so the machines may still run the old version. See why in ARA (http://192.168.1.88:8000). To try again, merge a fix or press Run workflow on deploy-ready in GitHub."
+            # Above the longest normal wait: a busy playbook lock plus a
+            # maintenance window. Also the 1Password kill switch, which makes
+            # runs skip without failing.
+            - alert: MergeNotDeployed
+              expr: |
+                time() - deploy_on_merge_pending_since_timestamp_seconds{job="vm-node-exporter"} > 7200
+                unless on (instance, playbook) deploy_on_merge_failed{job="vm-node-exporter"} == 1
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "A merged change to {{ $labels.playbook }} has waited over 2 hours"
+                description: "It did not fail, it has not run. Usual causes: the 1Password kill switch or a long maintenance window. Check: journalctl -u deploy-on-merge."
+            - alert: MergeNeedsManualRun
+              expr: deploy_on_merge_manual_since_timestamp_seconds{job="vm-node-exporter"} > 0
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "A merged change to {{ $labels.playbook }} waits for you to run it"
+                description: "{{ $labels.playbook }} never runs by itself. Run it when it suits you, then on the command center: deploy-on-merge ack {{ $labels.playbook }}"
+            - alert: MergeDeploysHalted
+              expr: deploy_on_merge_halted{job="vm-node-exporter"} == 1
+              for: 1m
+              labels:
+                severity: critical
+              annotations:
+                summary: "Deploys stopped: the history of main was rewritten"
+                description: "The commit that is deployed is no longer on main. If you did this on purpose, run on the command center: deploy-on-merge resume. If not, find out who pushed to main first."
+            # The checks on main take up to 11 minutes, so 45 is not a slow run.
+            - alert: MergeNotMarkedReady
+              expr: |
+                deploy_on_merge_unmarked_since_timestamp_seconds{job="vm-node-exporter"} > 0
+                and time() - deploy_on_merge_unmarked_since_timestamp_seconds{job="vm-node-exporter"} > 2700
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The newest commit on main was not marked ready to deploy"
+                description: "Its checks failed, or GitHub Actions did not run. See the deploy-ready workflow in ansible-quasarlab."
+            # A single playbook may run for up to an hour, and the service does
+            # not poll meanwhile.
+            - alert: MergeDeployerSilent
+              expr: time() - deploy_on_merge_last_poll_timestamp_seconds{job="vm-node-exporter"} > 5400
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Merges are not being picked up"
+                description: "The deploy service has not reached GitHub for 90 minutes. The timers still run. Check: systemctl status deploy-on-merge on the command center."
+
     lab-scout-alerts:
       groups:
         - name: lab-scout
