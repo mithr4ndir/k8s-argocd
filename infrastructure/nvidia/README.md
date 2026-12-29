@@ -1,5 +1,11 @@
 # NVIDIA GPU Support for Kubernetes
 
+> **Not deployed.** No cluster node has a GPU, and `environments/dev` does not include this
+> directory. Jellyfin runs on its own VM and transcodes on the CPU. The steps below are kept
+> for a future GPU node. To use them, install the driver and toolkit on the node, enable
+> `device-plugin.yaml` in `kustomization.yaml`, and add this directory to
+> `environments/dev/kustomization.yaml`.
+
 This directory contains the Kubernetes manifests for NVIDIA GPU support, enabling hardware transcoding in Jellyfin.
 
 ## Prerequisites (Node-Level Setup)
@@ -75,10 +81,9 @@ If using the NVIDIA runtime class:
 
 Once prerequisites are met:
 
-```bash
-# Apply NVIDIA infrastructure
-kubectl apply -k infrastructure/nvidia/
+Merge the change to `environments/dev/kustomization.yaml` and let ArgoCD sync it. Then:
 
+```bash
 # Verify GPU is available
 kubectl describe nodes | grep nvidia.com/gpu
 # Should show:
@@ -92,7 +97,7 @@ After GPU is available, Jellyfin needs:
 1. GPU resource request in deployment
 2. Proper environment variables for NVENC
 
-See `apps/media/jellyfin/` for the updated configuration.
+`apps/media/jellyfin/` has the old configuration. It is not deployed.
 
 ## Verification
 

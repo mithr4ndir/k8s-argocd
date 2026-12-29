@@ -1,6 +1,6 @@
 # Runbook: 1Password Quota Alerts
 
-Applies to: `OnePasswordQuotaBurnRateHigh`, `OnePasswordQuotaHalfConsumed`, `OnePasswordQuotaLow`, `OnePasswordQuotaCritical`, `OnePasswordQuotaExhausted`, `OnePasswordQuotaCollectorStale`.
+Applies to: `OnePasswordQuotaBurnRateHigh`, `OnePasswordQuotaHalfConsumed`, `OnePasswordQuotaLow`, `OnePasswordQuotaCritical`, `OnePasswordQuotaExhausted`, `OnePasswordQuotaCollectorStale`, `OnePasswordTokenReadHourlyLow`, `OnePasswordTokenWriteHourlyLow`.
 
 ## Why you were paged
 
@@ -11,7 +11,7 @@ Applies to: `OnePasswordQuotaBurnRateHigh`, `OnePasswordQuotaHalfConsumed`, `One
 | Per service account, hourly | Each SA token | 1000 reads/hr, 100 writes/hr | Runaway loop or cache miss storm |
 | **Per account, daily** | **Across all SAs in the 1P account** | **1000 read_write/24h** | **Normal operation over weeks accumulates, ESO retry loop, interactive `op` testing** |
 
-The alerts in this group watch the **daily account cap** because that is the one that causes cluster-wide outages. The 2026-04-18 incident pinned it for 24h and silently broke every `ExternalSecret` sync plus every ansible play that needed a secret.
+The two `OnePasswordToken*` alerts watch the hourly limits. The others watch the **daily account cap** because that is the one that causes cluster-wide outages. The 2026-04-18 incident pinned it for 24h and silently broke every `ExternalSecret` sync plus every ansible play that needed a secret.
 
 ## Confirm current state
 
@@ -38,7 +38,9 @@ The `account read_write` row is what the alerts watch. `RESET` tells you when th
 
 ### 1. Trip the kill switch to stop bleeding
 
-The kill switch pauses every `op` caller in our fleet (ansible wrappers, ESO via the token, the quota collector itself). This prevents further consumption while you investigate.
+The kill switch pauses the ansible wrappers and other scheduled `op` callers on command-center1. It does not reach ESO, which runs in the cluster (step 2).
+
+It only holds while the quota is low: the first caller that sees more than 200 account reads left removes the lock. The lock also expires after 24 hours. While the quota is still healthy, stop the caller itself instead.
 
 ```bash
 ssh command-center1 'sudo touch /var/lib/ansible-quasarlab/1p-killswitch'
@@ -50,27 +52,28 @@ Verify:
 ssh command-center1 'ls -la /var/lib/ansible-quasarlab/1p-killswitch'
 ```
 
-The next op-quota-collector firing will see `success=0` with reason `killswitch` and stop calling `op` until the file is removed.
+The quota collector keeps running, because its call is free, so the dashboard stays up to date.
 
 ### 2. Scale ESO to zero if the cap is exhausted or critical
 
-ESO retries silently on 429 with a ~6-minute backoff, which burns 10 requests/hour per ExternalSecret. With ~10 ExternalSecrets, that is ~100 reqs/hr of pure retry churn that prevents the window from draining cleanly. Stop it entirely:
+ESO retries silently on 429 with a ~6-minute backoff, which burns 10 requests/hour per ExternalSecret. With 11 ExternalSecrets on 1Password (2026-12-29), that is ~110 reqs/hr of pure retry churn that prevents the window from draining cleanly. Stop the controller.
 
-```bash
-kubectl scale deploy external-secrets -n external-secrets --replicas=0
-kubectl scale deploy external-secrets-webhook -n external-secrets --replicas=0
-kubectl scale deploy external-secrets-cert-controller -n external-secrets --replicas=0
+`kubectl scale` does not hold: ArgoCD self-heal puts the replicas back. Scale through git, in `infrastructure/external-secrets/external-secrets/values.yaml`, with a pull request:
+
+```yaml
+external-secrets:
+  replicaCount: 0
 ```
 
-Leave ESO down until the `RESET` window in step 1 passes AND `remaining` climbs back to 1000. Then scale back to 1 replica each.
+Add the key to the block that is already there. Only the controller reads 1Password, so leave the webhook and the cert controller running: the API server calls the webhook when an ExternalSecret changes. Leave ESO down until the `RESET` window passes AND `remaining` climbs back to 1000. Then revert the pull request.
 
 ### 3. Identify the top consumer
 
 The collector itself costs nothing: `op-quota-collector.timer` fires every 5 minutes (`OnCalendar=*:0/5`, 288 runs/day), and the only call it makes, `op service-account ratelimit`, does not count against the quota (see Confirm current state above). ESO contributes the largest variable share. Interactive `op` testing during an outage adds a spike. If this fires outside of a post-incident period, something changed.
 
-Look at Grafana **1Password Quota** dashboard, "24h account usage" panel for the rate-of-change slope. Correlate spikes against:
+Look at the Grafana **Operations / 1Password quota** dashboard, "Rate-Limit Consumption (24h)" panel, for the rate-of-change slope. Correlate spikes against:
 
-- **ESO refresh interval**: should be `24h` on all 4 ExternalSecrets. Check [infrastructure/external-secrets/](/home/ladino/code/k8s-argocd/infrastructure/external-secrets/); see the refreshInterval history in PR #131.
+- **ESO refresh interval**: should be `24h` on every ExternalSecret that reads 1Password. Check with `kubectl get externalsecret -A`; see the refreshInterval history in PR #131.
 - **Ansible playbook runs**: each one pulls 1-4 secrets via `op` wrappers. Frequent reruns during a debugging session are the #1 non-automation cause.
 - **New service accounts**: when you add a new SA, ESO may kick off full sync of all referenced items, consuming N requests immediately.
 
@@ -78,9 +81,9 @@ Look at Grafana **1Password Quota** dashboard, "24h account usage" panel for the
 
 1. Wait for `RESET` window to elapse. Re-probe with the single `op` call above.
 2. Confirm `remaining` is back at 1000.
-3. Remove kill switch: `ssh command-center1 'sudo rm /var/lib/ansible-quasarlab/1p-killswitch'`.
-4. Scale ESO back up: `kubectl scale deploy external-secrets -n external-secrets --replicas=1` (and the two other deployments).
-5. Watch the 1Password Quota dashboard for the first hour. Usage should rise slowly, not in a vertical spike.
+3. Remove the kill switch if it is still there: `ssh command-center1 'sudo rm /var/lib/ansible-quasarlab/1p-killswitch'`.
+4. Scale ESO back up by reverting the pull request from step 2.
+5. Watch the Operations / 1Password quota dashboard for the first hour. Usage should rise slowly, not in a vertical spike.
 
 ## Root-cause patterns
 
@@ -88,7 +91,7 @@ Look at Grafana **1Password Quota** dashboard, "24h account usage" panel for the
 |---|---|---|
 | `Exhausted` fires once a day, same hour | ESO retry loop on a bad ExternalSecret reference | Fix the broken reference, don't blame the cap |
 | `Exhausted` fires out of the blue | Interactive `op` testing without caching | Use the wrappers in [scripts/lib/op-secret-cache.sh](https://github.com/mithr4ndir/ansible-quasarlab/blob/main/scripts/lib/op-secret-cache.sh), not raw `op` loops |
-| `CollectorStale` alone (no quota alert) | Collector script itself failed. Token unreadable, `op` missing, kill switch tripped but not cleared | `journalctl -t op-quota-collector -n 50` |
+| `CollectorStale` alone (no quota alert) | Collector script itself failed. Token unreadable, `op` missing, kill switch library missing | `journalctl -t op-quota-collector -n 50` |
 | `QuotaLow` but `reset` says 23 hours | Someone just started the window with a burst. Will resolve as the window slides or when they stop | Watch for 1 hour. If slope stays flat/decreasing, ignore |
 
 ## Burn Rate Alert
@@ -128,14 +131,14 @@ Typical latency is about half of each variable stage plus the fixed 30s grouping
 
 ### Collector cadence
 
-The 5 minute collector interval is the dominant term above. Moving `op-quota-collector.timer` to every minute (`OnCalendar=*:*:00`, `AccuracySec=5s`) cuts the worst case to 60 + 5 + 30 + 60 + 30 + 30 = 215s, and shrinks the pre-reset blind spot from 5 minutes to 1. The cost is not quota, since the ratelimit call is free: it is 1440 instead of 288 short `op` runs a day on command-center1, with their journal lines shipped by vector. Prometheus sample volume does not change, because node-exporter is scraped every 30s whether or not the textfile changed. The timer is defined in ansible-quasarlab (`roles/op_quota_collector`), so the change belongs there, and it should be watched for `onepassword_ratelimit_collector_success` dropping in case 1Password throttles the control-plane endpoint at that rate.
+The 5 minute collector interval is the dominant term above. Moving `op-quota-collector.timer` to every minute (`OnCalendar=*:*:00`, `AccuracySec=5s`) cuts the worst case to 60 + 5 + 30 + 60 + 30 + 30 = 215s, and shrinks the pre-reset blind spot from 5 minutes to 1. The cost is not quota, since the ratelimit call is free: it is 1440 instead of 288 short `op` runs a day on command-center1, with their journal lines shipped by vector. Prometheus sample volume does not change, because node-exporter is scraped every 30s whether or not the textfile changed. The timer is defined in ansible-quasarlab (`roles/op_ratelimit_collector`), so the change belongs there, and it should be watched for `onepassword_ratelimit_collector_success` dropping in case 1Password throttles the control-plane endpoint at that rate.
 
 ### Triage
 
-1. Open the Grafana **1Password Quota** dashboard, "Account Burn Rate" panel, and note when the climb started.
-2. On command-center1: `journalctl -t op-wrapper --since -1h` to find the caller.
+1. Open the Grafana **Operations / 1Password quota** dashboard, "Account Burn Rate" panel, and note when the climb started.
+2. On command-center1: `tail -50 /var/log/op-shim/op-invocations.log` to find the caller. It has one line per `op` call.
 3. Usual suspects: an ansible run that resolved the dynamic Proxmox inventory, a playbook rerun loop, or an ESO retry loop (check `ExternalSecretSyncErrorBurst`).
-4. If the burst is ongoing and the cause is not obvious, trip the kill switch (step 1 above) before the daily cap drains.
+4. If the burst is ongoing and the cause is not obvious, stop the caller (its systemd timer or your own loop) before the daily cap drains. The kill switch does not hold while more than 200 reads are left.
 
 ## ExternalSecret Retry Alerts
 
@@ -164,7 +167,7 @@ OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/service-account-token)" \
 | `item not found` in ESO logs | Referenced 1P item was deleted or moved vaults | Update the `remoteRef.key` in the ES spec, or recreate the item |
 | `field not found` | Field renamed in the 1P item | Update `remoteRef.property` to match the current field name |
 | `unauthorized` / `401` | Service account lost access to the vault | Re-grant vault access to the SA in 1P admin, or rotate the token |
-| `429 Too Many Requests` in logs, condition flaps | 1P cap is already exhausted AND ESO is looping | Trip the kill switch (above), scale ESO to 0, wait for reset |
+| `429 Too Many Requests` in logs, condition flaps | 1P cap is already exhausted AND ESO is looping | Scale ESO to 0 through git (step 2 above), wait for reset |
 | `wasm error: out of bounds memory access` on every ES backed by the store, store still `Valid` | 1Password SDK WASM core wedged after a transient network error (see below) | Replace the controller pod, see "WASM wedge" below |
 
 ### WASM wedge in the 1Password SDK provider
@@ -183,23 +186,12 @@ Recovery: delete the controller pod once DNS is healthy (`kubectl -n external-se
 
 ### Immediate containment if you can't fix the reference right now
 
-Stop the retry loop by disabling the failing ES until you can fix it:
-
-```bash
-# Annotate to prevent reconcile (ESO respects this)
-kubectl annotate externalsecret -n "$NS" "$NAME" \
-  external-secrets.io/reconcile-paused="true" --overwrite
-
-# Or delete the target Secret so at least the downstream workload fails loudly
-kubectl delete secret -n "$NS" "$TARGET_SECRET_NAME"
-```
-
-Un-pause with `kubectl annotate ... external-secrets.io/reconcile-paused-` once fixed.
+ESO has no annotation that pauses one ExternalSecret. Take the failing one out of its `kustomization.yaml` with a pull request, and ArgoCD removes it. With `creationPolicy: Owner` its target Secret goes too, so the workload that uses it fails at its next restart. If that is not acceptable, scale ESO to 0 (step 2 above) instead.
 
 ## Related
 
 - RCA: `k8s-argocd/2026-04-18_etcd_instability_rca.md` (memory bank) includes the parallel 1P incident.
 - Daily cap finding: `k8s-argocd/1password-daily-rate-limit.md` (memory bank).
-- Collector role: [ansible-quasarlab/roles/op_quota_collector](https://github.com/mithr4ndir/ansible-quasarlab/tree/main/roles/op_quota_collector).
+- Collector role: [ansible-quasarlab/roles/op_ratelimit_collector](https://github.com/mithr4ndir/ansible-quasarlab/tree/main/roles/op_ratelimit_collector).
 - Kill-switch library: [scripts/lib/op-killswitch.sh](https://github.com/mithr4ndir/ansible-quasarlab/blob/main/scripts/lib/op-killswitch.sh).
 - Defense-in-depth PRs: #104 (kill switch), #105/#106 (secret caching), #131 (ESO 24h refresh).

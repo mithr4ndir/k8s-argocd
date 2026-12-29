@@ -1,0 +1,6 @@
+dependencies:
+- name: prometheus-blackbox-exporter
+  repository: https://prometheus-community.github.io/helm-charts
+  version: 13.0.1
+digest: sha256:0d9f0c9c92105df3a949c1ab550fce6e59dc33105fa54473c3f74858f2eb5dd6
+generated: "2026-12-29T17:18:32.435021478Z"

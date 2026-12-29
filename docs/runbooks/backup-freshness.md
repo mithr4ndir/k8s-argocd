@@ -64,7 +64,7 @@ alerting is lost redundancy. All of them alerting means there is no recent
 etcd backup.
 
 `EtcdSnapshotMetricsMissing` on every node usually means the role is not
-enabled: it installs nothing until `etcd_snapshot_recipient_cert` is set.
+enabled: it installs nothing until `k8s_etcd_snapshot_recipient_cert` is set.
 
 Retry once the cause is fixed:
 

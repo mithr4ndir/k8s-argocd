@@ -19,7 +19,7 @@ reboot while a file is open.
 
 | What you are doing | Use |
 |---|---|
-| Reboot or patch Kubernetes nodes | `playbooks/k8s_rolling_reboot.yml` in ansible-quasarlab. It stops and restarts the media apps itself. It does not cover goatcounter. |
+| Reboot or patch Kubernetes nodes | `playbooks/k8s_rolling_reboot.yml` in ansible-quasarlab. It stops and restarts all of these apps itself. |
 | Reboot the NAS, shut the lab down, or drain a node by hand | The steps below |
 | Update an image or chart through git | Nothing extra. The Deployments use `Recreate`, so Kubernetes waits for the old pod to go before it starts the new one. |
 

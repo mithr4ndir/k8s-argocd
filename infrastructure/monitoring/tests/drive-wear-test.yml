@@ -156,6 +156,8 @@ tests:
         values: '50x5 67x9 50x80'
       - series: 'drive_temperature_limit_celsius{job="vm-node-exporter", instance="pve", device="nvme0n1", model="WDC WDS100T2B0C-00PXH0", serial="spike"}'
         values: '70x90'
+      - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="truenas", device="sdb", model="Inland SATA SSD", serial="i"}'
+        values: '40x90'
       - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="pve4", device="sdz", model="New Drive", serial="new"}'
         values: '30x90'
     alert_rule_test:
@@ -187,3 +189,67 @@ tests:
             exp_annotations:
               summary: "No temperature limit on file for New Drive on pve4"
               description: "Drive sdz (New Drive) on pve4 has no temperature limit, so it cannot alert when it is hot. Take the maximum operating temperature from its datasheet and add it to TEMP_LIMITS in roles/monitoring/drive_wear (ansible-quasarlab)."
+  - interval: 5m
+    name: a failing drive, new bad sectors and new cable errors in a Proxmox host warn, old counts do not
+    input_series:
+      - series: 'drive_health_passed{job="vm-node-exporter", instance="pve2", device="sda", model="TestDrive", serial="S1"}'
+        values: '1x299 0x20'
+      - series: 'drive_reallocated_sectors{job="vm-node-exporter", instance="pve2", device="sda", model="TestDrive", serial="S1"}'
+        values: '3x299 5x20'
+      - series: 'drive_crc_errors_total{job="vm-node-exporter", instance="pve2", device="sda", model="TestDrive", serial="S1"}'
+        values: '682x299 690x20'
+      - series: 'drive_health_passed{job="vm-node-exporter", instance="truenas", device="sda", model="TestDrive", serial="S1"}'
+        values: '1x299 0x20'
+      - series: 'drive_reallocated_sectors{job="vm-node-exporter", instance="truenas", device="sda", model="TestDrive", serial="S1"}'
+        values: '3x299 5x20'
+      - series: 'drive_crc_errors_total{job="vm-node-exporter", instance="truenas", device="sda", model="TestDrive", serial="S1"}'
+        values: '682x299 690x20'
+    alert_rule_test:
+      - eval_time: 1400m
+        alertname: DriveFailing
+        exp_alerts: []
+      - eval_time: 1400m
+        alertname: DriveNewBadSectors
+        exp_alerts: []
+      - eval_time: 1400m
+        alertname: DriveNewCableErrors
+        exp_alerts: []
+      - eval_time: 1540m
+        alertname: DriveFailing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: vm-node-exporter
+              instance: pve2
+              device: sda
+              model: TestDrive
+              serial: S1
+            exp_annotations:
+              summary: "TestDrive sda on pve2 says it is failing"
+              description: "The health check of drive sda (TestDrive, serial S1) on pve2 no longer passes. Move its data and replace it."
+      - eval_time: 1540m
+        alertname: DriveNewBadSectors
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: pve2
+              device: sda
+              model: TestDrive
+              serial: S1
+            exp_annotations:
+              summary: "TestDrive sda on pve2 has new bad sectors"
+              description: "Drive sda (serial S1) on pve2 replaced sectors in the last 24 hours. Once is worth watching, a growing number means replace it."
+      - eval_time: 1540m
+        alertname: DriveNewCableErrors
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: pve2
+              device: sda
+              model: TestDrive
+              serial: S1
+            exp_annotations:
+              summary: "New cable errors on sda in pve2"
+              description: "Data was damaged between sda (serial S1) and the mainboard of pve2 and sent again. Reseat or replace the SATA cable."
