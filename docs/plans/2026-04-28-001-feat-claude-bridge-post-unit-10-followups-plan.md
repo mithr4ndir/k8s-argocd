@@ -6,6 +6,8 @@ date: 2026-04-28
 parent: docs/plans/2026-04-26-001-feat-claude-bridge-hitl-discord-plan.md
 ---
 
+> Superseded: the claude-bridge project was retired on 2026-09-14. Kept as a record.
+
 # feat: claude-bridge post-Unit-10 follow-ups (deploy hardening + deferred work)
 
 **Target repos:**

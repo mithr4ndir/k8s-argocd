@@ -1,6 +1,6 @@
 # MetalLB (Layer 2) – GitOps Deployment
 
-This folder contains the declarative manifests and automation logic for deploying [MetalLB](https://metallb.universe.tf/) in Layer 2 mode using Helm and Kustomize. All files are managed via `Makefile` automation and are designed for GitOps-friendly workflows (e.g., ArgoCD or Flux).
+This folder contains the declarative manifests and automation logic for deploying [MetalLB](https://metallb.universe.tf/) in Layer 2 mode using Helm and Kustomize. All files are managed via `makefile` automation and are designed for GitOps-friendly workflows (e.g., ArgoCD or Flux).
 
 ---
 
@@ -16,10 +16,12 @@ This folder contains the declarative manifests and automation logic for deployin
 | `webhooks.yaml`          | Webhook-related resources |
 | `crds.yaml`              | MetalLB CRDs |
 | `metallb-namespace.yaml` | Namespace manifest (`metallb-system`) |
+| `exclude-l2-config.yaml` | Interfaces the speakers must not announce on, rendered from the Helm chart |
+| `memberlist-externalsecret.yaml` | Key for speaker failover. Hand-written, not rendered |
 | `ipaddresspool.yaml`     | Custom Layer 2 IP pool definition |
 | `l2advertisement.yaml`   | L2Advertisement to enable IP broadcasting |
 | `kustomization.yaml`     | Auto-generated list of manifests for Kustomize |
-| `Makefile`               | Declarative rendering, cleanup, and automation logic |
+| `makefile`               | Declarative rendering, cleanup, and automation logic |
 
 ---
 
@@ -44,10 +46,11 @@ This will:
 
 ### 🧹 Clean Generated Files
 
-To remove all rendered `.yaml` files except for `values.yaml` and `kustomization.yaml`:
+This removes every `.yaml` file except `values.yaml` and `kustomization.yaml`. That includes the hand-written `memberlist-externalsecret.yaml`, so restore it afterwards:
 
 ```bash
 make clean
+git checkout memberlist-externalsecret.yaml
 ```
 
 ---
@@ -55,7 +58,7 @@ make clean
 ## 📐 Best Practices
 
 - Use `make all` after modifying `values.yaml`
-- Do **not** hand-edit `kustomization.yaml` — it is dynamically generated
+- Do **not** hand-edit `kustomization.yaml`: it is dynamically generated
 - Keep `values.yaml` minimal and Layer 2 focused unless BGP is required
 - ArgoCD/Flux should point to this folder and track `kustomization.yaml`
 
