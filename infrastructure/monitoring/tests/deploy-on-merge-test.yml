@@ -1,0 +1,174 @@
+# promtool unit tests for the deploy-on-merge alerts. The metrics are written by
+# write_metrics in ansible-quasarlab roles/deploy_on_merge/files/deploy_on_merge.py.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: a failed deploy fires
+    input_series:
+      - series: 'deploy_on_merge_failed{job="vm-node-exporter", instance="command-center1:9100", playbook="monitoring.yml"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: MergeDeployFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              playbook: monitoring.yml
+            exp_annotations:
+              summary: "The merged change to monitoring.yml did not deploy"
+              description: "monitoring.yml failed twice after a merge, so the machines may still run the old version. See why in ARA (http://192.168.1.88:8000). To try again, merge a fix or press Run workflow on deploy-ready in GitHub."
+
+  - interval: 1m
+    name: a deploy that never ran fires after two hours
+    input_series:
+      - series: 'deploy_on_merge_pending_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100", playbook="monitoring.yml"}'
+        values: '0x200'
+    alert_rule_test:
+      - eval_time: 130m
+        alertname: MergeNotDeployed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              playbook: monitoring.yml
+            exp_annotations:
+              summary: "A merged change to monitoring.yml has waited over 2 hours"
+              description: "It did not fail, it has not run. Usual causes: the 1Password kill switch or a long maintenance window. Check: journalctl -u deploy-on-merge."
+
+  - interval: 1m
+    name: a deploy that waits for an hour is normal
+    input_series:
+      - series: 'deploy_on_merge_pending_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100", playbook="monitoring.yml"}'
+        values: '0x200'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: MergeNotDeployed
+        exp_alerts: []
+
+  - interval: 1m
+    name: a failed deploy is not also reported as waiting
+    input_series:
+      - series: 'deploy_on_merge_pending_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100", playbook="monitoring.yml"}'
+        values: '0x200'
+      - series: 'deploy_on_merge_failed{job="vm-node-exporter", instance="command-center1:9100", playbook="monitoring.yml"}'
+        values: '1x200'
+    alert_rule_test:
+      - eval_time: 130m
+        alertname: MergeNotDeployed
+        exp_alerts: []
+
+  - interval: 1m
+    name: a manual playbook asks for a run
+    input_series:
+      - series: 'deploy_on_merge_manual_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100", playbook="llm.yml"}'
+        values: '60x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: MergeNeedsManualRun
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              playbook: llm.yml
+            exp_annotations:
+              summary: "A merged change to llm.yml waits for you to run it"
+              description: "llm.yml never runs by itself. Run it when it suits you, then on the command center: deploy-on-merge ack llm.yml"
+
+  - interval: 1m
+    name: a rewritten main fires
+    input_series:
+      - series: 'deploy_on_merge_halted{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: MergeDeploysHalted
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: vm-node-exporter
+              instance: command-center1:9100
+            exp_annotations:
+              summary: "Deploys stopped: the history of main was rewritten"
+              description: "The commit that is deployed is no longer on main. If you did this on purpose, run on the command center: deploy-on-merge resume. If not, find out who pushed to main first."
+
+  - interval: 1m
+    name: normal operation does not halt
+    input_series:
+      - series: 'deploy_on_merge_halted{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: MergeDeploysHalted
+        exp_alerts: []
+
+  - interval: 1m
+    name: a commit that is never marked ready fires
+    input_series:
+      - series: 'deploy_on_merge_unmarked_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '60x100'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: MergeNotMarkedReady
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+            exp_annotations:
+              summary: "The newest commit on main was not marked ready to deploy"
+              description: "Its checks failed, or GitHub Actions did not run. See the deploy-ready workflow in ansible-quasarlab."
+
+  - interval: 1m
+    name: checks that still run are normal
+    input_series:
+      - series: 'deploy_on_merge_unmarked_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '60x100'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: MergeNotMarkedReady
+        exp_alerts: []
+
+  - interval: 1m
+    name: nothing unmarked is written as zero and stays quiet
+    input_series:
+      - series: 'deploy_on_merge_unmarked_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '0x100'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: MergeNotMarkedReady
+        exp_alerts: []
+
+  - interval: 1m
+    name: a silent service fires
+    input_series:
+      - series: 'deploy_on_merge_last_poll_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '60x200'
+    alert_rule_test:
+      - eval_time: 100m
+        alertname: MergeDeployerSilent
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+            exp_annotations:
+              summary: "Merges are not being picked up"
+              description: "The deploy service has not reached GitHub for 90 minutes. The timers still run. Check: systemctl status deploy-on-merge on the command center."
+
+  - interval: 1m
+    name: a service that polls is quiet
+    input_series:
+      - series: 'deploy_on_merge_last_poll_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '0+60x200'
+    alert_rule_test:
+      - eval_time: 150m
+        alertname: MergeDeployerSilent
+        exp_alerts: []
