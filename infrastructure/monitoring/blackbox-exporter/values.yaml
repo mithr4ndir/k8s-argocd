@@ -1,0 +1,28 @@
+prometheus-blackbox-exporter:
+  replicas: 1
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 24Mi
+    limits:
+      memory: 64Mi
+
+  serviceMonitor:
+    enabled: false
+
+  # SECURITY: whoever can reach this service can make it connect to any address
+  # it can reach. It therefore only opens a TCP connection: no HTTP module, so
+  # it cannot fetch pages, and no ICMP, so it needs no extra capability.
+  config:
+    modules:
+      http_2xx: null
+      tcp_connect:
+        prober: tcp
+        timeout: 5s
+        tcp:
+          preferred_ip_protocol: ip4
+
+  networkPolicy:
+    enabled: true
+    allowMonitoringNamespace: true

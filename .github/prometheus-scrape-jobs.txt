@@ -10,6 +10,7 @@ argocd-notifications-controller-metrics
 argocd-repo-server
 argocd-server-metrics
 authentik
+blackbox-tcp
 coredns
 external-secrets-cert-controller-metrics
 external-secrets-metrics

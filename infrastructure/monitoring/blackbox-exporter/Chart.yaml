@@ -1,0 +1,8 @@
+apiVersion: v2
+name: blackbox-exporter
+version: 1.0.0
+description: Checks from outside whether devices that run no exporter of their own still answer
+dependencies:
+  - name: prometheus-blackbox-exporter
+    version: "13.0.1"
+    repository: https://prometheus-community.github.io/helm-charts

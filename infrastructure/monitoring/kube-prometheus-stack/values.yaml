@@ -80,6 +80,22 @@ kube-prometheus-stack:
               target_label: instance
             - target_label: __address__
               replacement: snmp-exporter-prometheus-snmp-exporter.monitoring.svc.cluster.local:9116
+        # Devices without an exporter: does the port answer? The address is
+        # reserved in the router's DHCP.
+        - job_name: 'blackbox-tcp'
+          metrics_path: /probe
+          params:
+            module: [tcp_connect]
+          static_configs:
+            - targets:
+                - '192.168.1.159:443'
+              labels:
+                instance: kvm
+          relabel_configs:
+            - source_labels: [__address__]
+              target_label: __param_target
+            - target_label: __address__
+              replacement: blackbox-exporter-prometheus-blackbox-exporter.monitoring.svc.cluster.local:9115
       volumes:
         - name: file-sd-targets
           configMap:
@@ -2359,6 +2375,15 @@ kube-prometheus-stack:
               annotations:
                 summary: "The standby router is not getting settings from {{ $labels.instance }}"
                 description: "No successful pair-sync for more than 3 hours, so a takeover would use old settings. Run /usr/local/sbin/pair-sync on the router in charge to see the error."
+            # Needed exactly when something else is broken and nobody is there.
+            - alert: KvmUnreachable
+              expr: probe_success{job="blackbox-tcp", instance="kvm"} == 0
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The KVM does not answer"
+                description: "The remote console has not answered for 30 minutes, so a machine that fails to boot cannot be reached from outside. Check its power and network cable."
             - alert: RouterSettingsDrift
               expr: opnsense_pair_sync_drift_sections > 0
               for: 3h
@@ -2801,6 +2826,30 @@ kube-prometheus-stack:
               annotations:
                 summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} has {{ $value }} media errors"
                 description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} has reported {{ $value }} unrecovered media errors. Check zpool status for checksum errors on that device and smartctl -a for the error log."
+            # The NAS has the same three from zfs-smart-textfile.sh, hence the
+            # exclusion: one drive must not page twice.
+            - alert: DriveFailing
+              expr: drive_health_passed{job="vm-node-exporter", instance!="truenas"} == 0
+              for: 15m
+              labels:
+                severity: critical
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} says it is failing"
+                description: "The health check of drive {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} no longer passes. Move its data and replace it."
+            - alert: DriveNewBadSectors
+              expr: delta(drive_reallocated_sectors{job="vm-node-exporter", instance!="truenas"}[24h]) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} has new bad sectors"
+                description: "Drive {{ $labels.device }} (serial {{ $labels.serial }}) on {{ $labels.instance }} replaced sectors in the last 24 hours. Once is worth watching, a growing number means replace it."
+            - alert: DriveNewCableErrors
+              expr: increase(drive_crc_errors_total{job="vm-node-exporter", instance!="truenas"}[6h]) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: "New cable errors on {{ $labels.device }} in {{ $labels.instance }}"
+                description: "Data was damaged between {{ $labels.device }} (serial {{ $labels.serial }}) and the mainboard of {{ $labels.instance }} and sent again. Reseat or replace the SATA cable."
             # The rules above are only as good as the collector. A host whose
             # node_exporter is up but whose drive_wear.prom is missing or
             # stale would make them silent, which looks exactly like healthy.
