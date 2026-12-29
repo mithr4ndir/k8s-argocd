@@ -339,7 +339,7 @@ data:
                 },
                 {
                   "title": "Every series behind this instance",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_systemd_unit_state%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20name%3D~%5C%22truenas-plugin-broker.service%7Ciscsid.service%7Cmultipathd.service%5C%22%2C%20state%3D%5C%22active%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28node_systemd_unit_state%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20name%3D~%5C%22truenas-plugin-broker.service%7Ciscsid.service%7Cmultipathd.service%5C%22%2C%20state%3D%5C%22active%5C%22%7D%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -348,7 +348,7 @@ data:
           },
           "targets": [
             {
-              "expr": "max by (instance, name) (node_systemd_unit_state{job=\"vm-node-exporter\", instance=~\"pve|pve2\", name=~\"truenas-plugin-broker.service|iscsid.service|multipathd.service\", state=\"active\"})",
+              "expr": "max by (instance, name) (node_systemd_unit_state{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", name=~\"truenas-plugin-broker.service|iscsid.service|multipathd.service\", state=\"active\"})",
               "legendFormat": "{{instance}} {{name}}",
               "refId": "A",
               "datasource": {
@@ -426,7 +426,7 @@ data:
                 },
                 {
                   "title": "Open this query in Explore",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28host%29%20%28increase%28host_storage_kernel_errors_total%7Bjob%3D%5C%22pve-vector%5C%22%7D%5B24h%5D%29%29%20or%20on%20%28host%29%20label_replace%280%20%2A%20group%20by%20%28instance%29%20%28up%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%29%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28host%29%20%28increase%28host_storage_kernel_errors_total%7Bjob%3D%5C%22pve-vector%5C%22%7D%5B24h%5D%29%29%20or%20on%20%28host%29%20label_replace%280%20%2A%20group%20by%20%28instance%29%20%28up%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%29%2C%20%5C%22host%5C%22%2C%20%5C%22%241%5C%22%2C%20%5C%22instance%5C%22%2C%20%5C%22%28.%2A%29%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -435,7 +435,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (host) (increase(host_storage_kernel_errors_total{job=\"pve-vector\"}[24h])) or on (host) label_replace(0 * group by (instance) (up{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}), \"host\", \"$1\", \"instance\", \"(.*)\")",
+              "expr": "sum by (host) (increase(host_storage_kernel_errors_total{job=\"pve-vector\"}[24h])) or on (host) label_replace(0 * group by (instance) (up{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}), \"host\", \"$1\", \"instance\", \"(.*)\")",
               "legendFormat": "{{host}}",
               "refId": "A",
               "datasource": {
@@ -2131,6 +2131,36 @@ data:
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve3.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0a030"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve4.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#4c9be8"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -2247,6 +2277,36 @@ data:
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve3.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0a030"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve4.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#4c9be8"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -2360,6 +2420,36 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#9887ef"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve3.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0a030"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve4.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#4c9be8"
                     }
                   }
                 ]
@@ -2558,7 +2648,7 @@ data:
                 },
                 {
                   "title": "Open this query in Explore",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28max_over_time%28%28sum%20by%20%28instance%29%20%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B2m%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%5B24h%3A1m%5D%29%29%20%2F%20%281113%20%2A%201024%20%2A%201024%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22max%28max_over_time%28%28sum%20by%20%28instance%29%20%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B2m%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%5B24h%3A1m%5D%29%29%20%2F%20%281113%20%2A%201024%20%2A%201024%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -2567,7 +2657,7 @@ data:
           },
           "targets": [
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / (1113 * 1024 * 1024)",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / (1113 * 1024 * 1024)",
               "legendFormat": "Read throughput (of 1113 MiB/s)",
               "refId": "A",
               "datasource": {
@@ -2578,7 +2668,7 @@ data:
               "range": false
             },
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / (964 * 1024 * 1024)",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / (964 * 1024 * 1024)",
               "legendFormat": "Write throughput (of 964 MiB/s)",
               "refId": "B",
               "datasource": {
@@ -2589,7 +2679,7 @@ data:
               "range": false
             },
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / 55900",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / 55900",
               "legendFormat": "Read IOPS (of 55.9k)",
               "refId": "C",
               "datasource": {
@@ -2600,7 +2690,7 @@ data:
               "range": false
             },
             {
-              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / 23900",
+              "expr": "max(max_over_time((sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[2m]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})))[24h:1m])) / 23900",
               "legendFormat": "Write IOPS (of 23.9k)",
               "refId": "D",
               "datasource": {
@@ -2677,7 +2767,7 @@ data:
                 },
                 {
                   "title": "Every series behind this instance",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -2709,6 +2799,36 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#9887ef"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve3.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0a030"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve4.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#4c9be8"
                     }
                   }
                 ]
@@ -2758,7 +2878,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} read",
               "refId": "A",
               "datasource": {
@@ -2768,7 +2888,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} write",
               "refId": "B",
               "datasource": {
@@ -2863,7 +2983,7 @@ data:
                 },
                 {
                   "title": "Every series behind this instance",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20and%20on%20%28instance%29%20label_replace%28vector%281%29%2C%20%5C%22instance%5C%22%2C%20%5C%22${__field.labels.instance}%5C%22%2C%20%5C%22%5C%22%2C%20%5C%22%5C%22%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -2895,6 +3015,36 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#9887ef"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve3.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0a030"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve4.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#4c9be8"
                     }
                   }
                 ]
@@ -2944,7 +3094,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} read",
               "refId": "A",
               "datasource": {
@@ -2954,7 +3104,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
+              "expr": "sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))",
               "legendFormat": "{{instance}} write",
               "refId": "B",
               "datasource": {
@@ -3049,7 +3199,7 @@ data:
                 },
                 {
                   "title": "Open this query in Explore",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28instance%29%20%28rate%28node_disk_read_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20%2F%20clamp_min%28sum%20by%20%28instance%29%20%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%20by%20%28instance%29%20%28rate%28node_disk_read_time_seconds_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%20%2F%20clamp_min%28sum%20by%20%28instance%29%20%28rate%28node_disk_reads_completed_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%2C%201e-9%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -3081,6 +3231,36 @@ data:
                     "value": {
                       "mode": "fixed",
                       "fixedColor": "#9887ef"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve3.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#e0a030"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^pve4.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#4c9be8"
                     }
                   }
                 ]
@@ -3130,7 +3310,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
+              "expr": "sum by (instance) (rate(node_disk_read_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_reads_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
               "legendFormat": "{{instance}} read",
               "refId": "A",
               "datasource": {
@@ -3140,7 +3320,7 @@ data:
               "range": true
             },
             {
-              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
+              "expr": "sum by (instance) (rate(node_disk_write_time_seconds_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})) / clamp_min(sum by (instance) (rate(node_disk_writes_completed_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"})), 1e-9)",
               "legendFormat": "{{instance}} write",
               "refId": "B",
               "datasource": {
@@ -3235,7 +3415,7 @@ data:
                 },
                 {
                   "title": "Open this query in Explore",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22topk%285%2C%20%28label_replace%28%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28vmid%2C%20volume%29%20max%20by%20%28instance%2C%20device%2C%20vmid%2C%20volume%29%20%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20target%3D%5C%22proxmox-plugin%5C%22%7D%29%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2B%29%5C%22%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%20or%20on%20%28instance%2C%20device%29%20%28%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28vmid%2C%20volume%29%20max%20by%20%28instance%2C%20device%2C%20vmid%2C%20volume%29%20%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20target%3D%5C%22proxmox-plugin%5C%22%7D%29%29%20or%20on%20%28instance%2C%20device%29%20%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22topk%285%2C%20%28label_replace%28%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28vmid%2C%20volume%29%20max%20by%20%28instance%2C%20device%2C%20vmid%2C%20volume%29%20%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20target%3D%5C%22proxmox-plugin%5C%22%7D%29%2C%20%5C%22id%5C%22%2C%20%5C%22qemu%2F%241%5C%22%2C%20%5C%22vmid%5C%22%2C%20%5C%22%28.%2B%29%5C%22%29%20%2A%20on%20%28id%29%20group_left%20%28name%29%20max%20by%20%28id%2C%20name%29%20%28pve_guest_info%7Bjob%3D%5C%22proxmox%5C%22%7D%29%29%20or%20on%20%28instance%2C%20device%29%20%28%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28vmid%2C%20volume%29%20max%20by%20%28instance%2C%20device%2C%20vmid%2C%20volume%29%20%28pve_iscsi_lun_device_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20target%3D%5C%22proxmox-plugin%5C%22%7D%29%29%20or%20on%20%28instance%2C%20device%29%20%28sum%20by%20%28instance%2C%20device%29%20%28%28rate%28node_disk_read_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%20%2B%20rate%28node_disk_written_bytes_total%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%7D%5B%24__rate_interval%5D%29%29%20%2A%20on%20%28instance%2C%20device%29%20group_left%20%28%29%20max%20by%20%28instance%2C%20device%29%20%28node_disk_info%7Bjob%3D%5C%22vm-node-exporter%5C%22%2C%20instance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20path%3D~%5C%22.%2A%3Aproxmox-%28plugin%7Cflash%29-lun-%5B0-9%5D%2B%5C%22%7D%29%29%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -3244,7 +3424,7 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(5, (label_replace((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"}), \"id\", \"qemu/$1\", \"vmid\", \"(.+)\") * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})) or on (instance, device) ((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", target=\"proxmox-plugin\"})) or on (instance, device) (sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))))",
+              "expr": "topk(5, (label_replace((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", target=\"proxmox-plugin\"}), \"id\", \"qemu/$1\", \"vmid\", \"(.+)\") * on (id) group_left (name) max by (id, name) (pve_guest_info{job=\"proxmox\"})) or on (instance, device) ((sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))) * on (instance, device) group_left (vmid, volume) max by (instance, device, vmid, volume) (pve_iscsi_lun_device_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", target=\"proxmox-plugin\"})) or on (instance, device) (sum by (instance, device) ((rate(node_disk_read_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval]) + rate(node_disk_written_bytes_total{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\"}[$__rate_interval])) * on (instance, device) group_left () max by (instance, device) (node_disk_info{job=\"vm-node-exporter\", instance=~\"pve|pve2|pve3|pve4\", path=~\".*:proxmox-(plugin|flash)-lun-[0-9]+\"}))))",
               "legendFormat": "{{name}} {{volume}} {{device}} on {{instance}}",
               "refId": "A",
               "datasource": {

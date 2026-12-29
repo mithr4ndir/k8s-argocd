@@ -22,6 +22,8 @@ kube-prometheus-stack:
             - targets:
               - '192.168.1.10:9598'
               - '192.168.1.11:9598'
+              - '192.168.1.12:9598'
+              - '192.168.1.14:9598'
         # CrowdSec agent and bouncer metrics, re-exported by Vector on the NPM host
         # because the agent's own port also serves Go pprof (ansible-quasarlab #272).
         - job_name: 'npm-vector'
@@ -2765,7 +2767,7 @@ kube-prometheus-stack:
             # stale would make them silent, which looks exactly like healthy.
             - alert: DriveWearMetricsMissing
               expr: |
-                up{job="vm-node-exporter", instance=~"truenas|pve|pve2"} == 1
+                up{job="vm-node-exporter", instance=~"truenas|pve[234]?"} == 1
                 unless on (instance)
                 (time() - drive_wear_last_run_timestamp_seconds{job="vm-node-exporter"} < 3600)
               for: 2h
@@ -2953,7 +2955,7 @@ kube-prometheus-stack:
               expr: |
                 (time() - pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter"} > 300)
                 or on (instance)
-                (up{job="vm-node-exporter", instance=~"pve|pve2"} == 1
+                (up{job="vm-node-exporter", instance=~"pve[234]?"} == 1
                   unless on (instance) pve_storage_metrics_last_run_timestamp_seconds{job="vm-node-exporter"})
               for: 15m
               labels:
@@ -2964,7 +2966,7 @@ kube-prometheus-stack:
 
     # Guest configuration inventory (Platform / Proxmox guest configuration).
     # Collector: ansible-quasarlab roles/monitoring/pve_guest_config, a
-    # 5-minute timer on pve and pve2 that writes pve_guest_config_* from
+    # 5-minute timer on every Proxmox node that writes pve_guest_config_* from
     # /etc/pve. Nothing in the fleet acts on these series, so the only alert
     # is the one that says the inventory itself has gone stale: without it a
     # dashboard full of yesterday's values looks exactly like today's.
@@ -2976,7 +2978,7 @@ kube-prometheus-stack:
               expr: |
                 (time() - pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter"} > 1200)
                 or on (instance)
-                (up{job="vm-node-exporter", instance=~"pve|pve2"} == 1
+                (up{job="vm-node-exporter", instance=~"pve[234]?"} == 1
                   unless on (instance) pve_guest_config_last_run_timestamp_seconds{job="vm-node-exporter"})
               for: 10m
               labels:

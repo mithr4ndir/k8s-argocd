@@ -81,6 +81,26 @@ data:
               username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
               password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
               node: pve2
+        - Proxmox (pve3):
+            icon: proxmox.png
+            href: https://192.168.1.12:8006
+            description: VM on the NAS
+            widget:
+              type: proxmox
+              url: https://192.168.1.12:8006
+              username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
+              password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
+              node: pve3
+        - Proxmox (pve4):
+            icon: proxmox.png
+            href: https://192.168.1.14:8006
+            description: NucBox, 32 GB RAM
+            widget:
+              type: proxmox
+              url: https://192.168.1.14:8006
+              username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
+              password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
+              node: pve4
         - TrueNAS SCALE:
             icon: truenas.png
             href: http://192.168.1.15
@@ -298,6 +318,52 @@ data:
                     - level: good
                       when: lt
                       value: 75
+        - pve4:
+            icon: proxmox.png
+            href: http://192.168.1.230:9090/graph?g0.expr=node_hwmon_temp_celsius%7Binstance%3D%22pve4%22%7D
+            description: Hypervisor 4 (AMD, NVMe)
+            widget:
+              type: prometheusmetric
+              url: http://192.168.1.230:9090
+              refreshInterval: 30000
+              metrics:
+                - label: CPU
+                  query: max(node_hwmon_temp_celsius{instance="pve4",chip="pci0000:00_0000:00:18_3",sensor="temp1"})
+                  format:
+                    type: number
+                    suffix: "°C"
+                    options:
+                      maximumFractionDigits: 0
+                - label: NVMe
+                  query: max(node_hwmon_temp_celsius{instance="pve4",chip=~"nvme.*"})
+                  format:
+                    type: number
+                    suffix: "°C"
+                    options:
+                      maximumFractionDigits: 0
+              highlight:
+                CPU:
+                  numeric:
+                    - level: danger
+                      when: gt
+                      value: 80
+                    - level: warn
+                      when: gte
+                      value: 65
+                    - level: good
+                      when: lt
+                      value: 65
+                NVMe:
+                  numeric:
+                    - level: danger
+                      when: gt
+                      value: 70
+                    - level: warn
+                      when: gte
+                      value: 55
+                    - level: good
+                      when: lt
+                      value: 55
         - truenas:
             icon: truenas.png
             href: http://192.168.1.230:9090/graph?g0.expr=node_hwmon_temp_celsius%7Binstance%3D%22truenas%22%7D

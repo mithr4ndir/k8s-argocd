@@ -1084,7 +1084,7 @@ data:
             "x": 0,
             "y": 36
           },
-          "description": "Every NVMe on the NAS (2x WD_BLACK SN850X, YSR128 boot) and on pve and pve2 (WD SN750), from the drive wear collector (ansible-quasarlab roles/monitoring/drive_wear). Percentage used is the vendor estimate of rated endurance consumed: DriveWearHigh warns at 80 and is critical at 90. Spare below its threshold (NvmeSpareBelowThreshold) and any media error (NvmeMediaErrors) alert too.",
+          "description": "Every NVMe on the NAS (2x WD_BLACK SN850X, YSR128 boot) and on the Proxmox hosts, from the drive wear collector (ansible-quasarlab roles/monitoring/drive_wear). Percentage used is the vendor estimate of rated endurance consumed: DriveWearHigh warns at 80 and is critical at 90. Spare below its threshold (NvmeSpareBelowThreshold) and any media error (NvmeMediaErrors) alert too.",
           "targets": [
             {
               "datasource": {
