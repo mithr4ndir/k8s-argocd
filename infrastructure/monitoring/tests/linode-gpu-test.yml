@@ -105,7 +105,7 @@ tests:
               instance: command-center1
             exp_annotations:
               summary: "The check for forgotten Linode job VMs is not working"
-              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. A Linode API outage or an expired token also causes this."
+              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. An expired token also causes this. If Linode itself is down, LinodeApiDown fires instead."
 
   - interval: 1m
     name: a check that stopped updating warns
@@ -127,7 +127,7 @@ tests:
               instance: command-center1
             exp_annotations:
               summary: "The check for forgotten Linode job VMs is not working"
-              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. A Linode API outage or an expired token also causes this."
+              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. An expired token also causes this. If Linode itself is down, LinodeApiDown fires instead."
 
   - interval: 1m
     name: a check that never ran warns
@@ -145,4 +145,45 @@ tests:
               instance: command-center1
             exp_annotations:
               summary: "The check for forgotten Linode job VMs is not working"
-              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. A Linode API outage or an expired token also causes this."
+              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. An expired token also causes this. If Linode itself is down, LinodeApiDown fires instead."
+
+  - interval: 1m
+    name: an outage at Linode is named as such, and only once it lasts
+    input_series:
+      - series: 'linode_gpu_watch_success{job="vm-node-exporter", instance="command-center1"}'
+        values: '0x120'
+      - series: 'linode_gpu_watch_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x120'
+      - series: 'linode_gpu_api_outage{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x60 0x60'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: LinodeApiDown
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: LinodeApiDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "Linode's API is down"
+              description: "Linode answers with server errors, so this is an outage on their side: see https://status.linode.com. Until it is over, forgotten GPU job VMs are neither found nor deleted. If a job was running, check for leftovers afterwards with `linode_gpu_job.py list` in ~/linode-gpu on command-center1."
+      - eval_time: 40m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts: []
+      # Still failing after the outage: now it is our problem.
+      - eval_time: 70m
+        alertname: LinodeApiDown
+        exp_alerts: []
+      - eval_time: 100m
+        alertname: LinodeGpuWatchBroken
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "The check for forgotten Linode job VMs is not working"
+              description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. An expired token also causes this. If Linode itself is down, LinodeApiDown fires instead."

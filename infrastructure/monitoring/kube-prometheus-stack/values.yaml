@@ -2128,10 +2128,24 @@ kube-prometheus-stack:
               annotations:
                 summary: "{{ $value }} Linode job VM(s) past the delete-by time"
                 description: "The VM should have been deleted already and is still billing. Delete it now with `linode_gpu_job.py reap` in ~/linode-gpu on {{ $labels.instance }}, or at https://cloud.linode.com/linodes."
+            - alert: LinodeApiDown
+              # Their fault, not ours. The reaper on uptime-kuma does not count
+              # this as a failure, so ServiceDown stays quiet.
+              expr: linode_gpu_api_outage{job="vm-node-exporter"} == 1
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Linode's API is down"
+                description: "Linode answers with server errors, so this is an outage on their side: see https://status.linode.com. Until it is over, forgotten GPU job VMs are neither found nor deleted. If a job was running, check for leftovers afterwards with `linode_gpu_job.py list` in ~/linode-gpu on command-center1."
             - alert: LinodeGpuWatchBroken
               # Without this, silence could mean the check is broken.
               expr: |
-                linode_gpu_watch_success{job="vm-node-exporter"} == 0
+                (
+                  linode_gpu_watch_success{job="vm-node-exporter"} == 0
+                  unless on (instance)
+                  linode_gpu_api_outage{job="vm-node-exporter"} == 1
+                )
                 or
                 time() - linode_gpu_watch_timestamp_seconds{job="vm-node-exporter"} > 900
                 or
@@ -2141,7 +2155,7 @@ kube-prometheus-stack:
                 severity: warning
               annotations:
                 summary: "The check for forgotten Linode job VMs is not working"
-                description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. A Linode API outage or an expired token also causes this."
+                description: "A leftover GPU VM would go unnoticed. Check `systemctl --user status linode-gpu-watch` and `journalctl --user -u linode-gpu-watch` as ladino on command-center1. An expired token also causes this. If Linode itself is down, LinodeApiDown fires instead."
     truenas-config-backup-alerts:
       groups:
         # truenas-config-backup.timer on command-center1 commits the TrueNAS
