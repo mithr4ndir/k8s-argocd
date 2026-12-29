@@ -21,7 +21,7 @@ data:
         "hardware"
       ],
       "schemaVersion": 39,
-      "version": 1,
+      "version": 2,
       "editable": true,
       "graphTooltip": 1,
       "id": null,
@@ -807,7 +807,7 @@ data:
           },
           "gridPos": {
             "h": 8,
-            "w": 6,
+            "w": 12,
             "x": 12,
             "y": 15
           },
@@ -861,75 +861,6 @@ data:
             {
               "title": "Open this query in Explore",
               "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%20%7B%22datasource%22%3A%20%22prometheus%22%2C%20%22queries%22%3A%20%5B%7B%22refId%22%3A%20%22A%22%2C%20%22expr%22%3A%20%22node_hwmon_fan_rpm%20%3E%200%22%2C%20%22datasource%22%3A%20%7B%22type%22%3A%20%22prometheus%22%2C%20%22uid%22%3A%20%22prometheus%22%7D%7D%5D%2C%20%22range%22%3A%20%7B%22from%22%3A%20%22now-6h%22%2C%20%22to%22%3A%20%22now%22%7D%7D%7D&orgId=1",
-              "targetBlank": false
-            }
-          ]
-        },
-        {
-          "id": 12,
-          "type": "timeseries",
-          "title": "GPU",
-          "description": "Graphics cards in virtual machines. The laptop has its own dashboard.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 6,
-            "x": 18,
-            "y": 15
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "nvidia_gpu_temperature_celsius",
-              "legendFormat": "{{instance}}",
-              "range": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "links": [],
-              "unit": "celsius",
-              "decimals": 0,
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 0,
-                "showPoints": "never",
-                "spanNulls": false
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "links": [
-            {
-              "title": "Laptop",
-              "url": "/d/workstation",
-              "targetBlank": false
-            },
-            {
-              "title": "Open this query in Explore",
-              "url": "/explore?schemaVersion=1&panes=%7B%22a%22%3A%20%7B%22datasource%22%3A%20%22prometheus%22%2C%20%22queries%22%3A%20%5B%7B%22refId%22%3A%20%22A%22%2C%20%22expr%22%3A%20%22nvidia_gpu_temperature_celsius%22%2C%20%22datasource%22%3A%20%7B%22type%22%3A%20%22prometheus%22%2C%20%22uid%22%3A%20%22prometheus%22%7D%7D%5D%2C%20%22range%22%3A%20%7B%22from%22%3A%20%22now-6h%22%2C%20%22to%22%3A%20%22now%22%7D%7D%7D&orgId=1",
               "targetBlank": false
             }
           ]

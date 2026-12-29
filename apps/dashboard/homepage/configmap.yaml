@@ -109,8 +109,8 @@ data:
               type: truenas
               url: http://192.168.1.15
               key: "{{HOMEPAGE_VAR_TRUENAS_KEY}}"
-        - pfSense:
-            icon: pfsense.png
+        - OPNsense:
+            icon: opnsense.png
             href: https://192.168.1.1
             description: Firewall & DNS
         - Lab Switch (lab-sw01):

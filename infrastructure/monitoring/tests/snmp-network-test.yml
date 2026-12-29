@@ -29,7 +29,7 @@ tests:
               ifName: gigabitEthernet 1/0/16
             exp_annotations:
               summary: "Switch uplink gigabitEthernet 1/0/16 on 192.168.1.2 is down"
-              description: "Interface gigabitEthernet 1/0/16 has ifOperStatus != up for 1 minute. The switch's path to pfSense is broken. Check cable and pfSense LAN port status. Discord is unreachable from the lab while this is down, so this may only arrive after recovery."
+              description: "Interface gigabitEthernet 1/0/16 has ifOperStatus != up for 1 minute. The switch's path to the first router is broken. Check the cable and that router. The second router should take over within half a minute, so Discord should keep working."
       - eval_time: 30m
         alertname: SwitchPortDown
         exp_alerts: []

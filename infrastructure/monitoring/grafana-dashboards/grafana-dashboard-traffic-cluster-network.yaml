@@ -961,7 +961,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Queries sent to pfSense, by answer",
+          "title": "Queries sent to the router, by answer",
           "description": "What CoreDNS cannot answer goes to the upstream resolver.",
           "datasource": {
             "type": "prometheus",

@@ -2299,7 +2299,7 @@ kube-prometheus-stack:
             # if_mib exports no ifAlias label here, and ifAdminStatus is its own
             # metric rather than a label, so match on ifName and join.
             - alert: SwitchUplinkDown
-              # Port 16 is the pfSense uplink, identified 2026-12-12 by watching
+              # Port 16 is the first router, identified 2026-12-12 by watching
               # which port's ifHCInOctets rose during a 270 MB internet
               # download. If the cable moves, update it here and in
               # SwitchPortDown; until then this fires, which is the safe way
@@ -2310,7 +2310,7 @@ kube-prometheus-stack:
                 severity: critical
               annotations:
                 summary: "Switch uplink {{ $labels.ifName }} on {{ $labels.instance }} is down"
-                description: "Interface {{ $labels.ifName }} has ifOperStatus != up for 1 minute. The switch's path to pfSense is broken. Check cable and pfSense LAN port status. Discord is unreachable from the lab while this is down, so this may only arrive after recovery."
+                description: "Interface {{ $labels.ifName }} has ifOperStatus != up for 1 minute. The switch's path to the first router is broken. Check the cable and that router. The second router should take over within half a minute, so Discord should keep working."
             - alert: SwitchPortDown
               # Ten ports are unused, so admin-up and oper-down alone would fire
               # for each of them forever. up is 1 and down is 2, so a minimum of
@@ -3203,8 +3203,8 @@ kube-prometheus-stack:
             - alert: LogIngestEndpointsMissing
               # The vector aggregator Services on 192.168.1.232 with no ready
               # pod. For UDP that is worse than lost lines: kube-proxy answers
-              # with port unreachable and pfSense stops forwarding for good
-              # (2026-11-14). kube_endpoint_info exists even with no address,
+              # with port unreachable, and a sender may stop for good (pfSense did,
+              # 2026-11-14). kube_endpoint_info exists even with no address,
               # kube_endpoint_address only for addresses, hence the unless.
               # Blind to outages shorter than a scrape or while
               # kube-state-metrics is down too; LogSourceSilent in Loki covers
@@ -3218,7 +3218,7 @@ kube-prometheus-stack:
                 severity: critical
               annotations:
                 summary: "{{ $labels.endpoint }} has no ready pod, syslog to 192.168.1.232 is refused"
-                description: "Service monitoring/{{ $labels.endpoint }} has had no ready endpoint for 1 minute. Syslog from pfSense, TrueNAS and the Vector agents is being refused or dropped. Check `kubectl -n monitoring get pods -l app.kubernetes.io/instance=vector-aggregator -o wide`. Once it is back, pfSense usually needs its syslogd restarted: see the runbook on LogSourceSilent for core.home.arpa."
+                description: "Service monitoring/{{ $labels.endpoint }} has had no ready endpoint for 1 minute. Syslog from the routers, TrueNAS and the Vector agents is being refused or dropped. Check `kubectl -n monitoring get pods -l app.kubernetes.io/instance=vector-aggregator -o wide`."
 
     # CrowdSec on npm, scraped through Vector (job npm-vector, from #282). On
     # 2026-12-13 the container sat in Exited from 03:01 to 03:09 and nothing
