@@ -172,3 +172,47 @@ tests:
             exp_annotations:
               summary: "The spare way into the lab does not work"
               description: "spare-access has not been connected with its routes approved for 30 minutes. The normal VPN is not affected. On the container: tailscale status. See roles/spare_access/README.md in ansible-quasarlab."
+
+  - interval: 1m
+    name: one failed check of the public names is fine, half an hour is not
+    input_series:
+      - series: 'public_dns_update_ok{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x9 0x9 1x10 0x60'
+      - series: 'public_dns_last_run_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x100'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: PublicDnsNotConfirmed
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: PublicDnsNotConfirmed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "The public DNS names may point at the wrong address"
+              description: "The updater on the command center has not been able to confirm for 30 minutes that the public names point at the home internet address. If the address changed, the VPN and the public sites cannot be reached from outside. Check: journalctl -u public-dns-update."
+
+  - interval: 1m
+    name: an updater that stopped counts as not confirmed
+    input_series:
+      - series: 'public_dns_update_ok{job="vm-node-exporter", instance="command-center1"}'
+        values: '1x120'
+      - series: 'public_dns_last_run_timestamp_seconds{job="vm-node-exporter", instance="command-center1"}'
+        values: '0+60x10 600x110'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: PublicDnsNotConfirmed
+        exp_alerts: []
+      - eval_time: 75m
+        alertname: PublicDnsNotConfirmed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1
+            exp_annotations:
+              summary: "The public DNS names may point at the wrong address"
+              description: "The updater on the command center has not been able to confirm for 30 minutes that the public names point at the home internet address. If the address changed, the VPN and the public sites cannot be reached from outside. Check: journalctl -u public-dns-update."

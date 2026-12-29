@@ -2397,6 +2397,17 @@ kube-prometheus-stack:
               annotations:
                 summary: "The spare way into the lab does not work"
                 description: "{{ $labels.instance }} has not been connected with its routes approved for 30 minutes. The normal VPN is not affected. On the container: tailscale status. See roles/spare_access/README.md in ansible-quasarlab."
+            # Nobody at home notices this: every name still works from inside.
+            - alert: PublicDnsNotConfirmed
+              expr: |
+                public_dns_update_ok{job="vm-node-exporter"} == 0
+                or time() - public_dns_last_run_timestamp_seconds{job="vm-node-exporter"} > 1200
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The public DNS names may point at the wrong address"
+                description: "The updater on the command center has not been able to confirm for 30 minutes that the public names point at the home internet address. If the address changed, the VPN and the public sites cannot be reached from outside. Check: journalctl -u public-dns-update."
             - alert: RouterSettingsDrift
               expr: opnsense_pair_sync_drift_sections > 0
               for: 3h
