@@ -128,3 +128,47 @@ tests:
             exp_annotations:
               summary: "The KVM does not answer"
               description: "The remote console has not answered for 30 minutes, so a machine that fails to boot cannot be reached from outside. Check its power and network cable."
+
+  - interval: 1m
+    name: the spare way in may reconnect, but not stay away
+    input_series:
+      - series: 'spare_access_connected{job="vm-node-exporter", instance="spare-access"}'
+        values: '1x9 0x9 1x10 0x60'
+      - series: 'spare_access_last_run_timestamp_seconds{job="vm-node-exporter", instance="spare-access"}'
+        values: '0+60x100'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: SpareAccessDown
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: SpareAccessDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: spare-access
+            exp_annotations:
+              summary: "The spare way into the lab does not work"
+              description: "spare-access has not been connected with its routes approved for 30 minutes. The normal VPN is not affected. On the container: tailscale status. See roles/spare_access/README.md in ansible-quasarlab."
+
+  - interval: 1m
+    name: a health check that stopped counts as down
+    input_series:
+      - series: 'spare_access_connected{job="vm-node-exporter", instance="spare-access"}'
+        values: '1x100'
+      - series: 'spare_access_last_run_timestamp_seconds{job="vm-node-exporter", instance="spare-access"}'
+        values: '0+60x10 600x90'
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: SpareAccessDown
+        exp_alerts: []
+      - eval_time: 65m
+        alertname: SpareAccessDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: spare-access
+            exp_annotations:
+              summary: "The spare way into the lab does not work"
+              description: "spare-access has not been connected with its routes approved for 30 minutes. The normal VPN is not affected. On the container: tailscale status. See roles/spare_access/README.md in ansible-quasarlab."

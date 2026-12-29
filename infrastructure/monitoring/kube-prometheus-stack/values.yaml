@@ -2384,6 +2384,19 @@ kube-prometheus-stack:
               annotations:
                 summary: "The KVM does not answer"
                 description: "The remote console has not answered for 30 minutes, so a machine that fails to boot cannot be reached from outside. Check its power and network cable."
+            # A spare key found broken on the day it is needed is no spare key.
+            # The timestamp catches a health check that stopped; a container
+            # that is off altogether is NodeDown.
+            - alert: SpareAccessDown
+              expr: |
+                spare_access_connected{job="vm-node-exporter"} == 0
+                or time() - spare_access_last_run_timestamp_seconds{job="vm-node-exporter"} > 900
+              for: 30m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The spare way into the lab does not work"
+                description: "{{ $labels.instance }} has not been connected with its routes approved for 30 minutes. The normal VPN is not affected. On the container: tailscale status. See roles/spare_access/README.md in ansible-quasarlab."
             - alert: RouterSettingsDrift
               expr: opnsense_pair_sync_drift_sections > 0
               for: 3h
