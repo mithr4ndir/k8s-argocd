@@ -910,7 +910,8 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Drive temperature",
+          "title": "Drive temperature (NAS and PVE hosts)",
+          "description": "Maximum operating temperature, from the datasheets: WD Red Plus 12 TB 65 C. WD Blue SA510, WD Blue SN550 and Samsung 850/860/870: 70 C. WD_BLACK SN850X 85 C. No datasheet, so the drive's own warning threshold: YSR128 70 C, NE-512 90 C. Alerts: warning within 5 C of the limit for 15 minutes, critical at the limit.",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -945,7 +946,7 @@ data:
                 },
                 {
                   "title": "Open this query in Explore",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22smart_temperature_celsius%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22drive_temperature_celsius%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
@@ -972,8 +973,8 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "smart_temperature_celsius",
-              "legendFormat": "{{device}}",
+              "expr": "drive_temperature_celsius",
+              "legendFormat": "{{instance}} {{device}} {{model}}",
               "refId": "A"
             }
           ]

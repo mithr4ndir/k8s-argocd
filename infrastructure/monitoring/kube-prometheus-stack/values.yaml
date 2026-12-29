@@ -2762,6 +2762,40 @@ kube-prometheus-stack:
               annotations:
                 summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} has {{ $value }} media errors"
                 description: "NVMe {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} has reported {{ $value }} unrecovered media errors. Check zpool status for checksum errors on that device and smartctl -a for the error log."
+            # The limit is per model, from the manufacturer's datasheet
+            # (TEMP_LIMITS in the drive_wear collector): 65 C for the WD Red
+            # Plus hard drives, 70 to 90 C for the SSDs. Two ranges, so one
+            # drive never pages twice.
+            - alert: DriveTemperatureHigh
+              expr: |
+                drive_temperature_celsius{job="vm-node-exporter"} >= (drive_temperature_limit_celsius{job="vm-node-exporter"} - 5)
+                unless
+                drive_temperature_celsius{job="vm-node-exporter"} >= drive_temperature_limit_celsius{job="vm-node-exporter"}
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} is hot: {{ $value }}C"
+                description: "Drive {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} has been at {{ $value }}C, within 5C of the maximum for this model, for 15 minutes. Check the fans, the airflow and whether a long copy or test is running."
+            - alert: DriveTemperatureHigh
+              expr: |
+                drive_temperature_celsius{job="vm-node-exporter"} >= drive_temperature_limit_celsius{job="vm-node-exporter"}
+              for: 5m
+              labels:
+                severity: critical
+              annotations:
+                summary: "{{ $labels.model }} {{ $labels.device }} on {{ $labels.instance }} is over its temperature limit: {{ $value }}C"
+                description: "Drive {{ $labels.device }} ({{ $labels.model }}, serial {{ $labels.serial }}) on {{ $labels.instance }} is at {{ $value }}C, at or above the manufacturer's maximum operating temperature. Stop heavy work on it and check the fans now."
+            - alert: DriveTemperatureLimitUnknown
+              # A new drive model without a limit would never alert above.
+              expr: |
+                drive_temperature_celsius{job="vm-node-exporter"} unless drive_temperature_limit_celsius{job="vm-node-exporter"}
+              for: 1h
+              labels:
+                severity: warning
+              annotations:
+                summary: "No temperature limit on file for {{ $labels.model }} on {{ $labels.instance }}"
+                description: "Drive {{ $labels.device }} ({{ $labels.model }}) on {{ $labels.instance }} has no temperature limit, so it cannot alert when it is hot. Take the maximum operating temperature from its datasheet and add it to TEMP_LIMITS in roles/monitoring/drive_wear (ansible-quasarlab)."
             # The rules above are only as good as the collector. A host whose
             # node_exporter is up but whose drive_wear.prom is missing or
             # stale would make them silent, which looks exactly like healthy.

@@ -131,3 +131,59 @@ tests:
             exp_annotations:
               summary: "smartctl cannot read sdb on truenas"
               description: "The drive wear collector could not read sdb on truenas for an hour, so its wear is unknown. smartctl -j -a /dev/sdb on the host."
+
+  - interval: 1m
+    name: temperature is judged against each model's own limit
+    input_series:
+      - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="truenas", device="sdc", model="WDC WD120EFGX-68CPHN0", serial="ok"}'
+        values: '54x90'
+      - series: 'drive_temperature_limit_celsius{job="vm-node-exporter", instance="truenas", device="sdc", model="WDC WD120EFGX-68CPHN0", serial="ok"}'
+        values: '65x90'
+      - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="truenas", device="sdd", model="WDC WD120EFGX-68CPHN0", serial="warm"}'
+        values: '60x90'
+      - series: 'drive_temperature_limit_celsius{job="vm-node-exporter", instance="truenas", device="sdd", model="WDC WD120EFGX-68CPHN0", serial="warm"}'
+        values: '65x90'
+      - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="truenas", device="sde", model="WDC WD120EFGX-68CPHN0", serial="hot"}'
+        values: '65x90'
+      - series: 'drive_temperature_limit_celsius{job="vm-node-exporter", instance="truenas", device="sde", model="WDC WD120EFGX-68CPHN0", serial="hot"}'
+        values: '65x90'
+      # 65 C is fine for an SN850X (85), and a 10 minute spike does not page.
+      - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="truenas", device="nvme0n1", model="WD_BLACK SN850X 4000GB", serial="n"}'
+        values: '65x90'
+      - series: 'drive_temperature_limit_celsius{job="vm-node-exporter", instance="truenas", device="nvme0n1", model="WD_BLACK SN850X 4000GB", serial="n"}'
+        values: '85x90'
+      - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="pve", device="nvme0n1", model="WDC WDS100T2B0C-00PXH0", serial="spike"}'
+        values: '50x5 67x9 50x80'
+      - series: 'drive_temperature_limit_celsius{job="vm-node-exporter", instance="pve", device="nvme0n1", model="WDC WDS100T2B0C-00PXH0", serial="spike"}'
+        values: '70x90'
+      - series: 'drive_temperature_celsius{job="vm-node-exporter", instance="pve4", device="sdz", model="New Drive", serial="new"}'
+        values: '30x90'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: DriveTemperatureHigh
+        exp_alerts: []
+      - eval_time: 80m
+        alertname: DriveTemperatureHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: truenas, device: sdd, model: WDC WD120EFGX-68CPHN0, serial: "warm"}
+            exp_annotations:
+              summary: "WDC WD120EFGX-68CPHN0 sdd on truenas is hot: 60C"
+              description: "Drive sdd (WDC WD120EFGX-68CPHN0, serial warm) on truenas has been at 60C, within 5C of the maximum for this model, for 15 minutes. Check the fans, the airflow and whether a long copy or test is running."
+          - exp_labels: {severity: critical, job: vm-node-exporter, instance: truenas, device: sde, model: WDC WD120EFGX-68CPHN0, serial: "hot"}
+            exp_annotations:
+              summary: "WDC WD120EFGX-68CPHN0 sde on truenas is over its temperature limit: 65C"
+              description: "Drive sde (WDC WD120EFGX-68CPHN0, serial hot) on truenas is at 65C, at or above the manufacturer's maximum operating temperature. Stop heavy work on it and check the fans now."
+      - eval_time: 14m
+        alertname: DriveTemperatureHigh
+        exp_alerts:
+          - exp_labels: {severity: critical, job: vm-node-exporter, instance: truenas, device: sde, model: WDC WD120EFGX-68CPHN0, serial: "hot"}
+            exp_annotations:
+              summary: "WDC WD120EFGX-68CPHN0 sde on truenas is over its temperature limit: 65C"
+              description: "Drive sde (WDC WD120EFGX-68CPHN0, serial hot) on truenas is at 65C, at or above the manufacturer's maximum operating temperature. Stop heavy work on it and check the fans now."
+      - eval_time: 80m
+        alertname: DriveTemperatureLimitUnknown
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve4, device: sdz, model: New Drive, serial: "new"}
+            exp_annotations:
+              summary: "No temperature limit on file for New Drive on pve4"
+              description: "Drive sdz (New Drive) on pve4 has no temperature limit, so it cannot alert when it is hot. Take the maximum operating temperature from its datasheet and add it to TEMP_LIMITS in roles/monitoring/drive_wear (ansible-quasarlab)."
