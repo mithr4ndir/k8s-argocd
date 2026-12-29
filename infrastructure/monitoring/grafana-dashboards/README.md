@@ -37,7 +37,7 @@ results and lists sort sensibly (`Kubernetes / Nodes`).
 | Folder | What goes there |
 |---|---|
 | `Overview` | the landing page for the whole lab |
-| `Platform` | Proxmox, VMs, TrueNAS, UPS, switch, pfSense |
+| `Platform` | Proxmox, VMs, TrueNAS, UPS, switch, routers |
 | `Kubernetes` | cluster, nodes, workloads, pods, logs |
 | `Services` | one dashboard per deployed service |
 | `Traffic` | HTTP, ingress, CrowdSec, HAProxy, DNS, MetalLB |

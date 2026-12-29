@@ -21,18 +21,14 @@ NPM terminates TLS. The pod runs plain HTTP inside the cluster.
 ## Operational hazards
 
 - **Never `kubectl rollout restart`** this deployment. SQLite + NFS does not
-  tolerate overlapping writers. To restart safely:
-
-  ```bash
-  kubectl scale deploy goatcounter -n dashboard --replicas=0 \
-    && sleep 5 \
-    && kubectl scale deploy goatcounter -n dashboard --replicas=1
-  ```
+  tolerate overlapping writers. `kubectl scale` does not hold either: ArgoCD
+  self-heal reverts it. To restart safely, scale to 0 and back to 1 through
+  git, as in [SQLite app shutdown](../../../docs/runbooks/sqlite-app-shutdown.md).
 
 - Strategy is `Recreate` for the same reason. Same hazard pattern as the
   *arr apps.
 - Data persistence relies on TrueNAS ZFS snapshots of the
-  `tank/k8s/dashboard-goatcounter-data-*` dataset. Verify snapshot
+  `flash/k8s` dataset (directory `dashboard/goatcounter-data`). Verify snapshot
   retention if you start treating the analytics as load-bearing.
 
 ## First-run bootstrap
@@ -103,6 +99,7 @@ After the manifests sync via ArgoCD and the pod is `Running`, do this once:
 make all
 git add -A
 git commit -m "feat(goatcounter): bump to vX.Y.Z"
+# then open a pull request
 ```
 
 Verify the upstream release notes for breaking schema changes before

@@ -8,6 +8,8 @@ deepened: 2026-04-27
 target_repo: claude-bridge (service code) + k8s-argocd (manifests, this plan)
 ---
 
+> Superseded: the claude-bridge project was retired on 2026-09-14. Kept as a record.
+
 # feat: claude-bridge Phase 1 Unit 6 deepening
 
 ## Overview

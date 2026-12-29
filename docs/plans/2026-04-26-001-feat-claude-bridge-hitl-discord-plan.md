@@ -6,6 +6,8 @@ date: 2026-04-26
 deepened: 2026-04-26
 ---
 
+> Superseded: the claude-bridge project was retired on 2026-09-14. Kept as a record.
+
 # feat: Discord-mediated HITL approval bridge for Claude Code agents (claude-bridge)
 
 **Target repos:**
