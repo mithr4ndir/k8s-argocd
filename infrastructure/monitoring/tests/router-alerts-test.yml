@@ -23,7 +23,7 @@ tests:
               instance: core.home.arpa
             exp_annotations:
               summary: "node_exporter on the router core.home.arpa is not answering"
-              description: "Prometheus has failed to scrape core.home.arpa (192.168.1.1:9100) for 5 minutes. Check Services, Node Exporter on OPNsense, and that it listens on the LAN address. Runbook: ansible-quasarlab docs/upgrades/opnsense-migration.md."
+              description: "Prometheus has failed to scrape core.home.arpa for 5 minutes. If it is core.home.arpa, the standby router has probably taken over. If it is core2.home.arpa, there is no standby right now. If the router is fine, check Services, Node Exporter on OPNsense."
 
   - interval: 1m
     name: other jobs do not trigger it
@@ -34,3 +34,77 @@ tests:
       - eval_time: 20m
         alertname: RouterExporterDown
         exp_alerts: []
+
+  - interval: 1m
+    name: the standby router going away warns too
+    input_series:
+      - series: 'up{job="opnsense-node", instance="core2.home.arpa"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: RouterExporterDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: opnsense-node
+              instance: core2.home.arpa
+            exp_annotations:
+              summary: "node_exporter on the router core2.home.arpa is not answering"
+              description: "Prometheus has failed to scrape core2.home.arpa for 5 minutes. If it is core.home.arpa, the standby router has probably taken over. If it is core2.home.arpa, there is no standby right now. If the router is fine, check Services, Node Exporter on OPNsense."
+
+  - interval: 1m
+    name: settings sync that worked an hour ago is fine, one that stopped is not
+    input_series:
+      - series: 'up{job="opnsense-node", instance="core.home.arpa"}'
+        values: '1x300'
+      - series: 'opnsense_pair_sync_last_success_timestamp_seconds{job="opnsense-node", instance="core.home.arpa"}'
+        values: '0x59 3600x300'
+    alert_rule_test:
+      - eval_time: 120m
+        alertname: RouterSettingsSyncStale
+        exp_alerts: []
+      - eval_time: 260m
+        alertname: RouterSettingsSyncStale
+        exp_alerts: &stale
+          - exp_labels:
+              severity: warning
+              job: opnsense-node
+              instance: core.home.arpa
+            exp_annotations:
+              summary: "The standby router is not getting settings from core.home.arpa"
+              description: "No successful pair-sync for more than 3 hours, so a takeover would use old settings. Run /usr/local/sbin/pair-sync on the router in charge to see the error."
+
+  - interval: 1m
+    name: no sync metric at all warns, unless the router itself is not answering
+    input_series:
+      - series: 'up{job="opnsense-node", instance="core.home.arpa"}'
+        values: '1x30 0x60'
+      - series: 'up{job="opnsense-node", instance="core2.home.arpa"}'
+        values: '1x90'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: RouterSettingsSyncStale
+        exp_alerts: *stale
+      - eval_time: 60m
+        alertname: RouterSettingsSyncStale
+        exp_alerts: []
+
+  - interval: 1m
+    name: lasting drift warns, equal settings do not
+    input_series:
+      - series: 'opnsense_pair_sync_drift_sections{job="opnsense-node", instance="core.home.arpa"}'
+        values: '0x60 2x240'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: RouterSettingsDrift
+        exp_alerts: []
+      - eval_time: 250m
+        alertname: RouterSettingsDrift
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: opnsense-node
+              instance: core.home.arpa
+            exp_annotations:
+              summary: "2 settings section(s) differ between the two routers"
+              description: "pair-sync does not copy these sections, or the routers run different OPNsense versions. Run /usr/local/sbin/pair-sync --dry-run on the router in charge: the names are under drift. Make the same change on both routers."
