@@ -621,7 +621,7 @@ data:
             "x": 21,
             "y": 1
           },
-          "description": "br0 on the NAS bridges the two direct 10G links to pve and pve2.",
+          "description": "br0 on the NAS bridges its two 10G links: one direct to pve, one to the storage switch (pve2 and pve4). pve3 is a VM on the NAS.",
           "targets": [
             {
               "expr": "rate(node_network_receive_bytes_total{instance=\"truenas\", device=\"br0\"}[5m]) * 8",
@@ -999,7 +999,7 @@ data:
           "description": "",
           "targets": [
             {
-              "expr": "rate(node_network_transmit_bytes_total{instance=~\"pve|pve2\", device=\"vmbr1\"}[5m]) * 8",
+              "expr": "rate(node_network_transmit_bytes_total{instance=~\"pve|pve2|pve3|pve4\", device=\"vmbr1\"}[5m]) * 8",
               "legendFormat": "{{instance}} to NAS",
               "range": true,
               "refId": "A",
@@ -1009,7 +1009,7 @@ data:
               }
             },
             {
-              "expr": "-rate(node_network_receive_bytes_total{instance=~\"pve|pve2\", device=\"vmbr1\"}[5m]) * 8",
+              "expr": "-rate(node_network_receive_bytes_total{instance=~\"pve|pve2|pve3|pve4\", device=\"vmbr1\"}[5m]) * 8",
               "legendFormat": "{{instance}} from NAS",
               "range": true,
               "refId": "B",
@@ -1045,7 +1045,7 @@ data:
                 },
                 {
                   "title": "Open this query in Explore",
-                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_network_transmit_bytes_total%7Binstance%3D~%5C%22pve%7Cpve2%5C%22%2C%20device%3D%5C%22vmbr1%5C%22%7D%5B5m%5D%29%20%2A%208%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                  "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22x%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28node_network_transmit_bytes_total%7Binstance%3D~%5C%22pve%7Cpve2%7Cpve3%7Cpve4%5C%22%2C%20device%3D%5C%22vmbr1%5C%22%7D%5B5m%5D%29%20%2A%208%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
                   "targetBlank": true
                 }
               ]
