@@ -84,13 +84,17 @@ After the manifests sync via ArgoCD and the pod is `Running`, do this once:
    `GoatCounter API Key` in the Infrastructure vault. This key is
    what the Homepage `customapi` widget will use (separate PR).
 
-5. **Wire the beacon into the MkDocs site** (separate commit in the
-   `quasarlab-docs` repo). Beacon snippet:
+5. **The beacon** is `docs/javascripts/goatcounter.js` in the `quasarlab-docs`
+   repo. It reports to `https://gc.herro.me/count`, so views appear on the
+   `gc.herro.me` site, not on the `docs.herro.me` one.
 
-   ```html
-   <script data-goatcounter="https://gc.herro.me/count"
-           async src="//gc.herro.me/count.js"></script>
-   ```
+## Access
+
+- The statistics are at `https://gc.herro.me`, from the LAN and VPN only.
+  Everyone else reaches only `/count` and `/count.js`. The rule is
+  `npm_access_log_lan_only_hosts` in the `ansible-quasarlab` repo.
+- From inside, `gc.herro.me` must resolve to NPM (a host override on the
+  router). The public address does not answer from the LAN.
 
 ## Upgrades
 
