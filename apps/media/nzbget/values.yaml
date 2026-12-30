@@ -28,7 +28,7 @@ persistence:
     size: 1Gi
   media:
     enabled: true
-    existingClaim: "jellyfin-media"
+    existingClaim: media-library
     mountPath: "/media"
 
 # These must be TOP-LEVEL for this chart:
