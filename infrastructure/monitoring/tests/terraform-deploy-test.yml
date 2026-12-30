@@ -1,0 +1,192 @@
+# promtool unit tests for the terraform-deploy alerts. The metrics are written by
+# write_metrics in ansible-quasarlab roles/deploy_on_merge/files/terraform_deploy.py.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: a plan that can be approved says how
+    input_series:
+      - series: 'terraform_deploy_waiting_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100", stack="nginx", kind="risky"}'
+        values: '60x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TerraformPlanWaiting
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              stack: nginx
+              kind: risky
+            exp_annotations:
+              summary: "A Terraform plan for nginx waits for you (risky)"
+              description: "Read and approve it on the command center: terraform-deploy approve nginx"
+
+  - interval: 1m
+    name: a manual plan never offers an approval
+    input_series:
+      - series: 'terraform_deploy_waiting_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100", stack="nginx", kind="manual"}'
+        values: '60x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TerraformPlanWaiting
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              stack: nginx
+              kind: manual
+            exp_annotations:
+              summary: "A Terraform plan for nginx waits for you (manual)"
+              description: "This one is never applied by itself. Read it on the command center: terraform-deploy show nginx. Then apply it by hand."
+
+  - interval: 1m
+    name: a failed plan
+    input_series:
+      - series: 'terraform_deploy_failed{job="vm-node-exporter", instance="command-center1:9100", stack="pbs", step="plan"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TerraformDeployFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              stack: pbs
+              step: plan
+            exp_annotations:
+              summary: "The Terraform plan for pbs failed"
+              description: "See why on the command center: terraform-deploy show pbs."
+
+  - interval: 1m
+    name: a failed apply says it may be half done
+    input_series:
+      - series: 'terraform_deploy_failed{job="vm-node-exporter", instance="command-center1:9100", stack="pbs", step="apply"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TerraformDeployFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              stack: pbs
+              step: apply
+            exp_annotations:
+              summary: "The Terraform apply for pbs failed"
+              description: "See why on the command center: terraform-deploy show pbs. Some of the changes may have been made. It is not repeated by itself."
+
+  - interval: 1m
+    name: a stack nobody listed
+    input_series:
+      - series: 'terraform_deploy_unlisted{job="vm-node-exporter", instance="command-center1:9100", stack="new"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TerraformStackNotListed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+              stack: new
+            exp_annotations:
+              summary: "The new Terraform stack new is not being planned"
+              description: "Add it to deploy_on_merge_terraform_stacks in ansible-quasarlab, or to deploy_on_merge_terraform_ignored if it should not be planned."
+
+  - interval: 1m
+    name: a rewritten main
+    input_series:
+      - series: 'terraform_deploy_halted{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TerraformDeploysHalted
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: vm-node-exporter
+              instance: command-center1:9100
+            exp_annotations:
+              summary: "Terraform plans stopped: the history of main was rewritten"
+              description: "If you did this on purpose, run on the command center: terraform-deploy resume. If not, find out who pushed to main first."
+
+  - interval: 1m
+    name: not halted
+    input_series:
+      - series: 'terraform_deploy_halted{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TerraformDeploysHalted
+        exp_alerts: []
+
+  - interval: 1m
+    name: a commit that was never marked
+    input_series:
+      - series: 'terraform_deploy_unmarked_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '60x100'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: TerraformNotMarkedReady
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+            exp_annotations:
+              summary: "The newest Terraform commit on main was not marked ready"
+              description: "Its checks failed, or GitHub Actions did not run. See the deploy-ready workflow in terraform-quasarlab."
+
+  - interval: 1m
+    name: checks that still run are normal
+    input_series:
+      - series: 'terraform_deploy_unmarked_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '60x100'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: TerraformNotMarkedReady
+        exp_alerts: []
+
+  - interval: 1m
+    name: zero means everything is marked
+    input_series:
+      - series: 'terraform_deploy_unmarked_since_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '0x100'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: TerraformNotMarkedReady
+        exp_alerts: []
+
+  - interval: 1m
+    name: a silent service
+    input_series:
+      - series: 'terraform_deploy_last_poll_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '0x200'
+    alert_rule_test:
+      - eval_time: 100m
+        alertname: TerraformDeployerSilent
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: vm-node-exporter
+              instance: command-center1:9100
+            exp_annotations:
+              summary: "Terraform merges are not being picked up"
+              description: "The service has not reached GitHub for 90 minutes. Check: systemctl status terraform-deploy on the command center."
+
+  - interval: 1m
+    name: a long apply is not silence
+    input_series:
+      - series: 'terraform_deploy_last_poll_timestamp_seconds{job="vm-node-exporter", instance="command-center1:9100"}'
+        values: '0x200'
+    alert_rule_test:
+      - eval_time: 70m
+        alertname: TerraformDeployerSilent
+        exp_alerts: []

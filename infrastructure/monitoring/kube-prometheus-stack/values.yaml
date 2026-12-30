@@ -1661,6 +1661,62 @@ kube-prometheus-stack:
                 summary: "Merges are not being picked up"
                 description: "The deploy service has not reached GitHub for 90 minutes. The timers still run. Check: systemctl status deploy-on-merge on the command center."
 
+    terraform-deploy-alerts:
+      groups:
+        - name: terraform-deploy
+          # Written by ansible-quasarlab roles/deploy_on_merge/files/terraform_deploy.py.
+          rules:
+            - alert: TerraformPlanWaiting
+              expr: terraform_deploy_waiting_since_timestamp_seconds{job="vm-node-exporter"} > 0
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "A Terraform plan for {{ $labels.stack }} waits for you ({{ $labels.kind }})"
+                description: "{{ if eq $labels.kind \"manual\" }}This one is never applied by itself. Read it on the command center: terraform-deploy show {{ $labels.stack }}. Then apply it by hand.{{ else }}Read and approve it on the command center: terraform-deploy approve {{ $labels.stack }}{{ end }}"
+            - alert: TerraformDeployFailed
+              expr: terraform_deploy_failed{job="vm-node-exporter"} == 1
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The Terraform {{ $labels.step }} for {{ $labels.stack }} failed"
+                description: "See why on the command center: terraform-deploy show {{ $labels.stack }}.{{ if eq $labels.step \"apply\" }} Some of the changes may have been made. It is not repeated by itself.{{ end }}"
+            - alert: TerraformStackNotListed
+              expr: terraform_deploy_unlisted{job="vm-node-exporter"} == 1
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The new Terraform stack {{ $labels.stack }} is not being planned"
+                description: "Add it to deploy_on_merge_terraform_stacks in ansible-quasarlab, or to deploy_on_merge_terraform_ignored if it should not be planned."
+            - alert: TerraformDeploysHalted
+              expr: terraform_deploy_halted{job="vm-node-exporter"} == 1
+              for: 1m
+              labels:
+                severity: critical
+              annotations:
+                summary: "Terraform plans stopped: the history of main was rewritten"
+                description: "If you did this on purpose, run on the command center: terraform-deploy resume. If not, find out who pushed to main first."
+            - alert: TerraformNotMarkedReady
+              expr: |
+                terraform_deploy_unmarked_since_timestamp_seconds{job="vm-node-exporter"} > 0
+                and time() - terraform_deploy_unmarked_since_timestamp_seconds{job="vm-node-exporter"} > 2700
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The newest Terraform commit on main was not marked ready"
+                description: "Its checks failed, or GitHub Actions did not run. See the deploy-ready workflow in terraform-quasarlab."
+            - alert: TerraformDeployerSilent
+              expr: time() - terraform_deploy_last_poll_timestamp_seconds{job="vm-node-exporter"} > 5400
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Terraform merges are not being picked up"
+                description: "The service has not reached GitHub for 90 minutes. Check: systemctl status terraform-deploy on the command center."
+
     lab-scout-alerts:
       groups:
         - name: lab-scout
