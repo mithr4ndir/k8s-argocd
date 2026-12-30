@@ -59,7 +59,7 @@ metadata:
     helm.sh/chart: nzbget-12.4.2
 spec:
   revisionHistoryLimit: 3
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -139,4 +139,4 @@ spec:
             claimName: release-name-nzbget-config
         - name: media
           persistentVolumeClaim:
-            claimName: jellyfin-media
+            claimName: media-library

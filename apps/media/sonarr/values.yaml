@@ -1,7 +1,7 @@
 controllers:
   main:
     type: deployment
-    replicas: 0
+    replicas: 1
     pod:
       annotations:
         kubectl.kubernetes.io/restartedAt: "2026-01-18T05:30:00Z"
@@ -76,6 +76,6 @@ persistence:
 
   media:
     enabled: true
-    existingClaim: jellyfin-media
+    existingClaim: media-library
     globalMounts:
       - path: /media
