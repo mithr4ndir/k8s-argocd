@@ -13,3 +13,23 @@ spec:
   nfs:
     server: 192.168.1.15
     path: /mnt/tank/media
+---
+# The library on the 12 TB mirror (pool `media`). The NFS path of an existing
+# PV cannot be changed, so this is a second volume. nfs-media above still
+# points at the old copy and stays until that copy is deleted: moving back is
+# a revert of the claim name in the apps.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-media-library
+  labels:
+    app: media
+spec:
+  capacity:
+    storage: 10Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.1.15
+    path: /mnt/media/data
