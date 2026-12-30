@@ -59,7 +59,7 @@ metadata:
     helm.sh/chart: nzbget-12.4.2
 spec:
   revisionHistoryLimit: 3
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:

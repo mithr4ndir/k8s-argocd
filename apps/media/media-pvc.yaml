@@ -11,3 +11,18 @@ spec:
   resources:
     requests:
       storage: "500Gi"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-library
+  labels:
+    app: media
+spec:
+  accessModes:
+    - "ReadWriteMany"
+  storageClassName: ""
+  volumeName: nfs-media-library
+  resources:
+    requests:
+      storage: "10Ti"
