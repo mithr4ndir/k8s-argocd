@@ -1,0 +1,76 @@
+# Somebody is signed in from a network that has not been used before. Failed
+# logins have their own rules (authentik-rules.yaml), these are the ones that
+# worked: a stolen password or session looks like a normal login otherwise.
+# See jellyseerr-rules.yaml for how the sidecar and the "fake" tenant work.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loki-rules-login-network
+  namespace: monitoring
+  labels:
+    loki_rule: "1"
+  annotations:
+    k8s-sidecar-target-directory: /rules/fake
+data:
+  login-network.yaml: |
+    groups:
+      - name: login-network
+        # Each run reads 28 days of two proxy sites (about 7 MB a day).
+        interval: 5m
+        rules:
+          - alert: MediaSessionFromNewNetwork
+            # Both paths answer 200 or 304 only to somebody who is signed in, and
+            # the web page and the apps ask for them at every start. Without a
+            # session they answer 401 (checked 2026-12-30), so scanners do not match. The login
+            # request itself is no use: sessions last for months.
+            # Compared by network (the first two parts of the address), because a
+            # phone gets a new address all the time. The price: a stranger inside
+            # a network the household already uses does not raise this.
+            # Not longer than 28 days: Loki keeps 30.
+            expr: |
+              sum by (client, net) (
+                count_over_time({host="npm", log_type="access", site=~"jelly.herro.me|jellysee.herro.me"}
+                  |= `"client_net":"internet"`
+                  |~ `"path":"(/System/Info|/api/v1/auth/me)"`
+                  | json client="client", status="status"
+                  | status=~"200|304"
+                  | regexp `"client":"(?P<net>[0-9]+\.[0-9]+|[0-9a-f]+:[0-9a-f]+)` [15m])
+              )
+              unless on (net)
+              sum by (net) (
+                count_over_time({host="npm", log_type="access", site=~"jelly.herro.me|jellysee.herro.me"}
+                  |= `"client_net":"internet"`
+                  |~ `"path":"(/System/Info|/api/v1/auth/me)"`
+                  | json client="client", status="status"
+                  | status=~"200|304"
+                  | regexp `"client":"(?P<net>[0-9]+\.[0-9]+|[0-9a-f]+:[0-9a-f]+)` [28d] offset 15m)
+              )
+            labels:
+              severity: warning
+            annotations:
+              summary: 'Jellyfin or Jellyseerr used from a new network: {{ "{{ $labels.client }}" }}'
+              description: >-
+                Somebody is signed in from {{ "{{ $labels.client }}" }}, and nobody used that
+                network in the last 28 days. Normal when a user travels or changes
+                provider. The proxy does not know the account: look in Jellyfin under
+                Dashboard, Activity and Devices. If nobody knows the address, remove the
+                device there and change that user's password.
+          - alert: AuthentikLoginFromNewNetwork
+            # Here the event has the name of the provider, so that is compared.
+            expr: |
+              sum by (client, country, network) (
+                count_over_time({host="authentik", app="authentik-events"} | json | action="login" | client!~"(10|127|192\\.168|172\\.(1[6-9]|2[0-9]|3[01]))\\..*" [15m])
+              )
+              unless on (country, network)
+              sum by (country, network) (
+                count_over_time({host="authentik", app="authentik-events"} | json | action="login" | client!~"(10|127|192\\.168|172\\.(1[6-9]|2[0-9]|3[01]))\\..*" [28d] offset 15m)
+              )
+            labels:
+              severity: warning
+            annotations:
+              summary: 'SSO login from a new network: {{ "{{ $labels.client }}" }} ({{ "{{ $labels.country }}" }})'
+              description: >-
+                A login at auth.herro.me worked from {{ "{{ $labels.client }}" }}
+                ({{ "{{ $labels.country }}" }}, {{ "{{ $labels.network }}" }}), and nobody logged in through that
+                provider in the last 28 days. If it was not you or somebody you know,
+                end the session in the authentik admin page and change the password.
