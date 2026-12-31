@@ -454,6 +454,20 @@ data:
             icon: mdi-chart-box
             href: https://gc.herro.me
             description: Privacy-friendly analytics for docs.herro.me
+            widget:
+              # Without dates the API returns the last 7 days. Visitors includes clicks.
+              type: customapi
+              url: https://gc.herro.me/api/v0/stats/total
+              refreshInterval: 300000
+              headers:
+                Authorization: "Bearer {{HOMEPAGE_VAR_GOATCOUNTER_KEY}}"
+              mappings:
+                - field: total
+                  label: Visitors (7d)
+                  format: number
+                - field: total_events
+                  label: Link clicks (7d)
+                  format: number
 
     - Automation:
         - Dream Team:

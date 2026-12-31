@@ -43,7 +43,7 @@ After the manifests sync via ArgoCD and the pod is `Running`, do this once:
 
    # Store in 1Password Infrastructure vault as item:
    #   Title: GoatCounter Admin
-   #   Username: naerois@gmail.com
+   #   Username: the email address the account will use
    #   Password: $PW
    #   URL: https://gc.herro.me
    op item create --vault Infrastructure --category login \
@@ -58,7 +58,7 @@ After the manifests sync via ArgoCD and the pod is `Running`, do this once:
    POD=$(kubectl -n dashboard get pod -l app.kubernetes.io/name=goatcounter -o name | head -n1)
    kubectl -n dashboard exec -it "$POD" -- goatcounter db create site \
        -vhost docs.herro.me \
-       -user.email naerois@gmail.com \
+       -user.email "$ADMIN_EMAIL" \
        -user.password "$PW" \
        -db sqlite+/home/user/.local/share/goatcounter/db/goatcounter.sqlite3
    ```
@@ -79,10 +79,12 @@ After the manifests sync via ArgoCD and the pod is `Running`, do this once:
    `docs.herro.me` if you proxy that through NPM, or your usual
    ingress IP).
 
-4. **Generate an API key** at `https://gc.herro.me/settings/api`,
-   scopes: `Read statistics`. Store as 1Password item
-   `GoatCounter API Key` in the Infrastructure vault. This key is
-   what the Homepage `customapi` widget will use (separate PR).
+4. **Generate an API key** at `https://gc.herro.me/user/api`
+   with only the `Read statistics` permission. Save it as the field
+   `GoatCounter API Key` on the 1Password item that
+   `apps/dashboard/homepage/externalsecret.yaml` reads. The Homepage tile uses
+   it. Save it before that change is merged: one missing field stops the whole
+   `homepage-api-keys` secret from syncing.
 
 5. **The beacon** is `docs/javascripts/goatcounter.js` in the `quasarlab-docs`
    repo. It reports to `https://gc.herro.me/count`, so views appear on the
@@ -95,6 +97,32 @@ After the manifests sync via ArgoCD and the pod is `Running`, do this once:
   `npm_access_log_lan_only_hosts` in the `ansible-quasarlab` repo.
 - From inside, `gc.herro.me` must resolve to NPM (a host override on the
   router). The public address does not answer from the LAN.
+
+## Campaigns and clicks
+
+- Links we share carry `?utm_campaign=<place>` (`resume`, `github-profile`,
+  `github-portfolio`, `github-docs`, `github-k8s-argocd`). They show up under
+  Campaigns.
+- Clicks on links to other sites are events named `click: <host>/<path>`.
+- To leave your own visits out, open `https://docs.herro.me/#toggle-goatcounter`
+  once in each browser. Opening it again turns counting back on.
+
+## Sign-in problems
+
+GoatCounter has its own account, separate from the other lab logins. "Forgot
+password?" does not work: no mail server is set, so the message only goes to the
+pod log. To set a new password, run this on the command center. It shows no
+prompt: type the password (8 to 50 characters) and press Enter.
+
+```bash
+kubectl exec -it -n dashboard deploy/goatcounter -- sh -c 'read -rs P; goatcounter db update user -find=1 -password="$P" -db=sqlite+/home/user/.local/share/goatcounter/db/goatcounter.sqlite3'
+```
+
+It prints nothing, even when no account matches, so check by signing in.
+
+If "Top referrers" shows an error about converting NULL, the built-in empty row
+is missing from `refs`. Put it back with `goatcounter db query`:
+`insert into refs (ref_id, ref, ref_scheme) values (1, '', 'o')`.
 
 ## Upgrades
 
