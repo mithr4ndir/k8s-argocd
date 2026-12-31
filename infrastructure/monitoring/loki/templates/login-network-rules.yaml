@@ -21,8 +21,8 @@ data:
           - alert: MediaSessionFromNewNetwork
             # Both paths answer 200 or 304 only to somebody who is signed in, and
             # the web page and the apps ask for them at every start. Without a
-            # session they answer 401 (checked 2026-12-30), so scanners do not match. The login
-            # request itself is no use: sessions last for months.
+            # session they answer 401 (checked 2026-12-30), so scanners do not match.
+            # The login request itself is no use: sessions last for months.
             # Compared by network (the first two parts of the address), because a
             # phone gets a new address all the time. The price: a stranger inside
             # a network the household already uses does not raise this.
