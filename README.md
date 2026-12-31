@@ -60,7 +60,7 @@ All share a LoadBalancer IP (`192.168.1.226`) via MetalLB and an NFS PV from Tru
 > all NFS file I/O for about 11 hours, taking Prometheus and Loki down with it.
 > Because both are stored on these PVCs, nothing alerted. Moving `k8s-nfs` to
 > NFSv3 (stateless: no delegations, callbacks or sessions) is tracked in #213.
-> Full write-up: <https://docs.herro.me/incidents/2026-09-19-nfsv4-callback-deadlock/>
+> Full write-up: [NFSv4 callback deadlock](https://docs.herro.me/incidents/2026-09-19-nfsv4-callback-deadlock/?utm_campaign=github-k8s-argocd)
 
 ### Monitoring (namespace: `monitoring`)
 
