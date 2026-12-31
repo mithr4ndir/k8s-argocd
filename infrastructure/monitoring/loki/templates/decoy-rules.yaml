@@ -1,7 +1,4 @@
-# Somebody touched the decoy (roles/decoy in ansible-quasarlab). Nobody has a
-# reason to, so one contact is enough.
 # See jellyseerr-rules.yaml for how the sidecar and the "fake" tenant work.
-# This repository is public: the machine's name comes from the log, not from here.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -12,44 +9,6 @@ metadata:
   annotations:
     k8s-sidecar-target-directory: /rules/fake
 data:
+  # A separate file, because Helm would read the alert templates as its own.
   decoy.yaml: |
-    groups:
-      - name: decoy
-        interval: 1m
-        rules:
-          - alert: DecoyTouched
-            # The event is JSON inside the message of the journal line. Lines
-            # about the start of the service have an empty src_host.
-            expr: |
-              sum by (host, src_host) (
-                count_over_time({app="decoy.service", log_type="journal"}
-                  | json event="message"
-                  | line_format "{{ "{{ .event }}" }}"
-                  | json src_host="src_host"
-                  | __error__="" | src_host!="" [10m])
-              ) > 0
-            labels:
-              severity: warning
-            annotations:
-              summary: 'The decoy was touched by {{ "{{ $labels.src_host }}" }}'
-              description: >-
-                {{ "{{ $labels.src_host }}" }} used a fake service on {{ "{{ $labels.host }}" }} ({{ "{{ $value }}" }} events in
-                10 minutes). Find out which device that is and what runs on it. Somebody
-                looking around by hand is harmless, a device doing it by itself is not.
-                The events are in Loki: app="decoy.service".
-          - alert: DecoyProbed
-            # The decoy's firewall logs every try on a port without a service.
-            expr: |
-              sum by (host, src_host) (
-                count_over_time({app="kernel", log_type="journal"}
-                  |= "decoy-probe "
-                  | regexp `SRC=(?P<src_host>[0-9a-fA-F.:]+)` [10m])
-              ) > 0
-            labels:
-              severity: warning
-            annotations:
-              summary: 'The decoy was scanned by {{ "{{ $labels.src_host }}" }}'
-              description: >-
-                {{ "{{ $labels.src_host }}" }} tried {{ "{{ $value }}" }} times in 10 minutes to reach ports on
-                {{ "{{ $labels.host }}" }} that have no service. That is what a port scan looks like. Find
-                out which device that is and what runs on it.
+{{ .Files.Get "rules/decoy.yaml" | trim | indent 4 }}
