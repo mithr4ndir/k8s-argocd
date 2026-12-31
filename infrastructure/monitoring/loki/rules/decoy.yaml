@@ -1,0 +1,56 @@
+# Somebody touched the decoy (roles/decoy in ansible-quasarlab). Nobody has a
+# reason to, so one contact is enough.
+# This repository is public: the machine's name comes from the log, not from here.
+#
+# The details are looked up while the message is written, not in expr. So a
+# lookup that finds nothing can never keep an alert from firing.
+# SECURITY: a stranger chooses the user names, programs and device names. They
+# are cut short, limited in number and cleaned, so they cannot format a message.
+groups:
+  - name: decoy
+    interval: 1m
+    rules:
+      - alert: DecoyTouched
+        # The event is JSON inside the message of the journal line. Lines
+        # about the start of the service have an empty src_host.
+        expr: |
+          sum by (host, src_host) (
+            count_over_time({app="decoy.service", log_type="journal"}
+              | json event="message"
+              | line_format "{{ .event }}"
+              | json src_host="src_host"
+              | __error__="" | src_host!="" [10m])
+          ) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: 'The decoy was touched by {{ $labels.src_host }}'
+          description: |-
+            {{- $events := printf "{app=\"decoy.service\", log_type=\"journal\", host=%q} | json event=\"message\" | line_format \"{{ .event }}\" | json src=\"src_host\", type=\"logtype\", user=\"logdata.USERNAME\", agent=\"logdata.USERAGENT\" | src=%q [10m]" $labels.host $labels.src_host -}}
+            {{ range query (printf "topk(3, sum by (device) (count_over_time({host=~\"core2?[.]home[.]arpa\"} |= \"DHCPACK\" |= \" %s \" | regexp `DHCPACK.* [0-9a-f:]{17} (?P<device>[A-Za-z0-9._-]{1,40})` | device!=\"\" [6h])))" $labels.src_host) }}**{{ .Labels.device }}** {{ else }}**Unnamed device** {{ end }}({{ $labels.src_host }}{{ range query (printf "topk(3, sum by (mac) (count_over_time({host=~\"core2?[.]home[.]arpa\"} |= \"DHCPACK\" |= \" %s \" | regexp ` (?P<mac>[0-9a-f:]{17})( |\"|$)` | mac!=\"\" [6h])))" $labels.src_host) }}, {{ .Labels.mac }}{{ end }}) used a fake service on {{ $labels.host }}.
+            In the last 10 minutes:
+            {{- range query (printf "topk(8, sum by (type, user) (count_over_time(%s)))" $events) | sortByLabel "type" }}
+            - {{ if eq .Labels.type "3000" }}opened the web page{{ else if eq .Labels.type "3001" }}web login{{ else if eq .Labels.type "2000" }}FTP login{{ else }}event {{ .Labels.type }}{{ end }}{{ with .Labels.user }} as `{{ . | reReplaceAll "[^A-Za-z0-9 ._@+-]" "?" | reReplaceAll "^(.{40}).+$" "$1..." }}`{{ end }}, {{ .Value }}x
+            {{- end }}
+            {{- range query (printf "topk(3, sum by (agent) (count_over_time(%s)))" $events) }}{{ with .Labels.agent }}
+            - program: `{{ . | reReplaceAll "[^A-Za-z0-9 ._()/;:,+-]" "?" | reReplaceAll "^(.{120}).+$" "$1..." }}`{{ end }}{{ end }}
+            Somebody looking around by hand is harmless, a device doing it by itself is not.
+      - alert: DecoyProbed
+        # The decoy's firewall logs every try on a port without a service.
+        expr: |
+          sum by (host, src_host) (
+            count_over_time({app="kernel", log_type="journal"}
+              |= "decoy-probe "
+              | regexp `SRC=(?P<src_host>[0-9a-fA-F.:]+)` [10m])
+          ) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: 'The decoy was scanned by {{ $labels.src_host }}'
+          description: |-
+            {{- $probes := printf "sum by (port) (count_over_time({app=\"kernel\", log_type=\"journal\", host=%q} |= \"decoy-probe \" |= \"SRC=%s \" | regexp ` DPT=(?P<port>[0-9]+)` [10m]))" $labels.host $labels.src_host -}}
+            {{ range query (printf "topk(3, sum by (device) (count_over_time({host=~\"core2?[.]home[.]arpa\"} |= \"DHCPACK\" |= \" %s \" | regexp `DHCPACK.* [0-9a-f:]{17} (?P<device>[A-Za-z0-9._-]{1,40})` | device!=\"\" [6h])))" $labels.src_host) }}**{{ .Labels.device }}** {{ else }}**Unnamed device** {{ end }}({{ $labels.src_host }}{{ range query (printf "topk(3, sum by (mac) (count_over_time({app=\"kernel\", log_type=\"journal\", host=%q} |= \"decoy-probe \" |= \"SRC=%s \" | regexp `MAC=[0-9a-f:]{18}(?P<mac>[0-9a-f:]{17})` [10m])))" $labels.host $labels.src_host) }}, {{ .Labels.mac }}{{ end }}) tried {{ range query (printf "count(%s)" $probes) }}{{ .Value }}{{ end }} port(s) on {{ $labels.host }} that have no service. That is what a port scan looks like.
+            Ports tried in the last 10 minutes (20 at most):
+            {{- range $i, $p := query (printf "topk(20, %s)" $probes) | sortByLabel "port" }}{{ if $i }},{{ end }} {{ $p.Labels.port | reReplaceAll "^22$" "22 (SSH)" | reReplaceAll "^23$" "23 (Telnet)" | reReplaceAll "^(139|445)$" "$1 (Windows sharing)" | reReplaceAll "^(443|8080|8443)$" "$1 (web)" | reReplaceAll "^3389$" "3389 (Remote Desktop)" | reReplaceAll "^5900$" "5900 (VNC)" }}
+            {{- end }}
+            Find out what runs on that device.
