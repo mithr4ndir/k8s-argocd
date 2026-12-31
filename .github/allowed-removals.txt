@@ -4,8 +4,3 @@
 # or service addresses. To do that on purpose, add the line the job log prints
 # (Kind/namespace/name, with - for cluster-scoped kinds) and say why in a comment.
 # Remove the line again after the merge. The job warns about leftovers.
-
-# The old library volume. Nothing mounts it since #394, and the copy it points to
-# (tank/media) is deleted after this merge.
-PersistentVolume/-/nfs-media
-PersistentVolumeClaim/media/jellyfin-media
