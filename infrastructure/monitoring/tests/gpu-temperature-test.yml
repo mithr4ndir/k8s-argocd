@@ -1,0 +1,73 @@
+# promtool unit tests for the graphics card alerts. The healthy value is the
+# live reading of 2027-01-01: 50 C while showing the console.
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: 50 C stays quiet
+    input_series:
+      - series: 'gpu_temperature_celsius{job="vm-node-exporter", instance="pve2", pci="0000:0a:00.0"}'
+        values: '50x60'
+      - series: 'gpu_temperature_readable{job="vm-node-exporter", instance="pve2", pci="0000:0a:00.0"}'
+        values: '1x60'
+      - series: 'node_textfile_mtime_seconds{job="vm-node-exporter", instance="pve2", file="/var/lib/node_exporter/textfiles/gpu_temp.prom"}'
+        values: '0+60x60'
+    alert_rule_test:
+      - {eval_time: 50m, alertname: GpuTemperatureHigh, exp_alerts: []}
+      - {eval_time: 50m, alertname: GpuTemperatureUnknown, exp_alerts: []}
+      - {eval_time: 50m, alertname: GpuTemperatureStale, exp_alerts: []}
+
+  - interval: 1m
+    name: 70 C warns after 10 minutes, not before
+    input_series:
+      - series: 'gpu_temperature_celsius{job="vm-node-exporter", instance="pve2", pci="0000:0a:00.0"}'
+        values: '70x60'
+    alert_rule_test:
+      - {eval_time: 9m, alertname: GpuTemperatureHigh, exp_alerts: []}
+      - eval_time: 11m
+        alertname: GpuTemperatureHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2, pci: "0000:0a:00.0"}
+            exp_annotations:
+              summary: "The graphics card in pve2 is warm: 70C"
+              description: "It has been at or above 70C for 10 minutes while only showing a text screen. Check that its fans turn and that its heatsink is seated."
+
+  - interval: 1m
+    name: 82 C is critical only, not both
+    input_series:
+      - series: 'gpu_temperature_celsius{job="vm-node-exporter", instance="pve2", pci="0000:0a:00.0"}'
+        values: '82x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: GpuTemperatureHigh
+        exp_alerts:
+          - exp_labels: {severity: critical, job: vm-node-exporter, instance: pve2, pci: "0000:0a:00.0"}
+            exp_annotations:
+              summary: "The graphics card in pve2 is too hot: 82C"
+              description: "NVIDIA's maximum for this chip is 89C. Shut pve2 down and check the card's fans and heatsink."
+
+  - interval: 1m
+    name: a silent card and a stopped collector both alert
+    input_series:
+      - series: 'gpu_temperature_readable{job="vm-node-exporter", instance="pve2", pci="0000:0a:00.0"}'
+        values: '0x60'
+      - series: 'node_textfile_mtime_seconds{job="vm-node-exporter", instance="pve2", file="/var/lib/node_exporter/textfiles/gpu_temp.prom"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: GpuTemperatureUnknown
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2, pci: "0000:0a:00.0"}
+            exp_annotations:
+              summary: "The graphics card in pve2 gives no temperature"
+              description: "The card did not answer for 15 minutes: it is asleep, locked up, or a driver or VM has it. lspci -nnk -s 0000:0a:00.0 on the host shows which."
+      - eval_time: 30m
+        alertname: GpuTemperatureStale
+        exp_alerts:
+          - exp_labels: {severity: warning, job: vm-node-exporter, instance: pve2, file: /var/lib/node_exporter/textfiles/gpu_temp.prom}
+            exp_annotations:
+              summary: "The graphics card temperature from pve2 is old"
+              description: "gpu_temp.prom has not been written for 15 minutes. Check systemctl status gpu-temp-metrics.timer gpu-temp-metrics.service on the host."
