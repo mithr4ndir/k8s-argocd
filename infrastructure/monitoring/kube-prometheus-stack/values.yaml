@@ -322,6 +322,8 @@ kube-prometheus-stack:
   alertmanager:
     enabled: true
     alertmanagerSpec:
+      # The Loki ruler lists each replica by name (loki/values.yaml,
+      # ruler.alertmanager_url): change both together.
       replicas: 2
       configSecret: alertmanager-custom-config
       secrets:

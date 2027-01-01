@@ -20,13 +20,29 @@ vector:
     sources:
       kubernetes_logs:
         type: kubernetes_logs
-        extra_namespace_label_selector: "kubernetes.io/metadata.name notin (kube-system,monitoring)"
+        extra_namespace_label_selector: "kubernetes.io/metadata.name notin (kube-system)"
 
     transforms:
+      # monitoring stays out except the alert path: Loki, Prometheus and
+      # Vector logging into Loki would feed on themselves, but without the
+      # Alertmanager and Discord proxy logs a doubled alert on 2026-12-31 could
+      # only be explained from the code. The proxy's health checks are noise.
+      k8s_filter:
+        type: filter
+        inputs:
+          - kubernetes_logs
+        condition: |
+          ns = to_string(.kubernetes.pod_namespace) ?? ""
+          pod = to_string(.kubernetes.pod_name) ?? ""
+          container = to_string(.kubernetes.container_name) ?? ""
+          message = to_string(.message) ?? ""
+          alertmanager = starts_with(pod, "alertmanager-kube-prometheus-stack-alertmanager-") && container == "alertmanager"
+          proxy = starts_with(pod, "discord-alert-proxy-") && !contains(message, "GET /health")
+          ns != "monitoring" || alertmanager || proxy
       k8s_remap:
         type: remap
         inputs:
-          - kubernetes_logs
+          - k8s_filter
         source: |
           .job = "kubernetes"
           .namespace = .kubernetes.pod_namespace
