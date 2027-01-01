@@ -3055,6 +3055,52 @@ kube-prometheus-stack:
                 summary: "smartctl cannot read {{ $labels.device }} on {{ $labels.instance }}"
                 description: "The drive wear collector could not read {{ $labels.device }} on {{ $labels.instance }} for an hour, so its wear is unknown. smartctl -j -a /dev/{{ $labels.device }} on the host."
 
+    # The NVIDIA card in pve2, from roles/monitoring/gpu_temp in ansible-quasarlab
+    # (gpu_temp.prom). It only shows a text console, where it idles near 50 C, so
+    # 70 C already means its fans or heatsink are not doing their job. NVIDIA's
+    # maximum for the chip is 89 C. Its fan speed cannot be read without a driver.
+    gpu-temperature-alerts:
+      groups:
+        - name: gpu-temperature
+          rules:
+            - alert: GpuTemperatureHigh
+              expr: |
+                gpu_temperature_celsius{job="vm-node-exporter"} >= 70
+                unless
+                gpu_temperature_celsius{job="vm-node-exporter"} >= 82
+              for: 10m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The graphics card in {{ $labels.instance }} is warm: {{ $value }}C"
+                description: "It has been at or above 70C for 10 minutes while only showing a text screen. Check that its fans turn and that its heatsink is seated."
+            - alert: GpuTemperatureHigh
+              expr: gpu_temperature_celsius{job="vm-node-exporter"} >= 82
+              for: 2m
+              labels:
+                severity: critical
+              annotations:
+                summary: "The graphics card in {{ $labels.instance }} is too hot: {{ $value }}C"
+                description: "NVIDIA's maximum for this chip is 89C. Shut {{ $labels.instance }} down and check the card's fans and heatsink."
+            # Without these two, a card or collector that stopped answering
+            # would look the same as a cool card.
+            - alert: GpuTemperatureUnknown
+              expr: gpu_temperature_readable{job="vm-node-exporter"} == 0
+              for: 15m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The graphics card in {{ $labels.instance }} gives no temperature"
+                description: "The card did not answer for 15 minutes: it is asleep, locked up, or a driver or VM has it. lspci -nnk -s {{ $labels.pci }} on the host shows which."
+            - alert: GpuTemperatureStale
+              expr: time() - node_textfile_mtime_seconds{job="vm-node-exporter", file=~".*/gpu_temp\\.prom"} > 900
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "The graphics card temperature from {{ $labels.instance }} is old"
+                description: "gpu_temp.prom has not been written for 15 minutes. Check systemctl status gpu-temp-metrics.timer gpu-temp-metrics.service on the host."
+
     pve-storage-path-alerts:
       groups:
         - name: pve-storage-path
