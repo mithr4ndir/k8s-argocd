@@ -12,6 +12,7 @@ argocd-server-metrics
 authentik
 blackbox-tcp
 coredns
+desktop
 external-secrets-cert-controller-metrics
 external-secrets-metrics
 external-secrets-webhook

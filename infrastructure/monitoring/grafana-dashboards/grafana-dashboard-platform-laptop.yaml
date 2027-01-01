@@ -62,9 +62,9 @@ data:
               "type": "prometheus",
               "uid": "${datasource}"
             },
-            "definition": "label_values(up{job=\"workstation\"}, instance)",
+            "definition": "label_values(up{job=~\"workstation|desktop\"}, instance)",
             "query": {
-              "query": "label_values(up{job=\"workstation\"}, instance)",
+              "query": "label_values(up{job=~\"workstation|desktop\"}, instance)",
               "refId": "var"
             },
             "refresh": 2,
@@ -111,7 +111,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "up{job=\"workstation\",instance=\"$instance\"}",
+              "expr": "up{job=~\"workstation|desktop\",instance=\"$instance\"}",
               "legendFormat": "__auto",
               "instant": true,
               "range": false,

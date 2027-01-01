@@ -1,0 +1,59 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: a nearly full drive fires, a roomy one and a tiny system partition do not
+    input_series:
+      - series: 'windows_logical_disk_free_bytes{job="desktop", instance="desktop", volume="C:"}'
+        values: '50000000000x60'
+      - series: 'windows_logical_disk_size_bytes{job="desktop", instance="desktop", volume="C:"}'
+        values: '1000000000000x60'
+      - series: 'windows_logical_disk_free_bytes{job="desktop", instance="desktop", volume="D:"}'
+        values: '500000000000x60'
+      - series: 'windows_logical_disk_size_bytes{job="desktop", instance="desktop", volume="D:"}'
+        values: '1000000000000x60'
+      - series: 'windows_logical_disk_free_bytes{job="desktop", instance="desktop", volume="HarddiskVolume4"}'
+        values: '10000000x60'
+      - series: 'windows_logical_disk_size_bytes{job="desktop", instance="desktop", volume="HarddiskVolume4"}'
+        values: '900000000x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: DesktopDiskNearlyFull
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: DesktopDiskNearlyFull
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: desktop
+              instance: desktop
+              volume: "C:"
+            exp_annotations:
+              summary: "Drive C: on desktop is nearly full"
+              description: "5% is free. Model files and Unity Library folders are the usual cause."
+
+  - interval: 1m
+    name: a drive that reports a problem fires, healthy and unknown do not
+    input_series:
+      - series: 'windows_physical_disk_health_status{job="desktop", instance="desktop", disk="0", model="A"}'
+        values: '0x30'
+      - series: 'windows_physical_disk_health_status{job="desktop", instance="desktop", disk="1", model="B"}'
+        values: '1x30'
+      - series: 'windows_physical_disk_health_status{job="desktop", instance="desktop", disk="2", model="C"}'
+        values: '5x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: DesktopDiskUnhealthy
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: desktop
+              instance: desktop
+              disk: "1"
+              model: B
+            exp_annotations:
+              summary: "Disk 1 (B) on desktop reports a problem"
+              description: "Windows rates its health 1 (1 warning, 2 unhealthy). Back up what is on it."
