@@ -1,3 +1,4 @@
+import logging
 import os
 import random
 import asyncio
@@ -26,25 +27,25 @@ CRITICAL_MESSAGES = [
     "\U0001f30b Mount Doom stirs... darkness spreads across the land!",
     "\U0001f441\ufe0f The Eye of Sauron has turned its gaze upon us!",
     "\U0001f409 A shadow and a flame... a creature of the ancient world!",
-    "\U0001f480 The Witch-King rides forth \u2014 no man can stop this!",
+    "\U0001f480 The Witch-King rides forth, no man can stop this!",
     "\U0001f5e1\ufe0f Orcs have breached the walls of Helm's Deep!",
 ]
 
 WARNING_MESSAGES = [
-    "\U0001f916 I've got a bad feeling about this... \u2014 Han Solo",
-    "\u26a0\ufe0f Do or do not, there is no try. But right now... we're just trying. \u2014 Yoda",
-    "\U0001f300 It's a trap! ...probably. \u2014 Admiral Ackbar",
-    "\U0001f527 This is where the fun begins... \u2014 Anakin",
-    "\U0001f4ab The garbage chute was a really wonderful idea! \u2014 Leia",
-    "\U0001f438 Much to learn, you still have. \u2014 Yoda",
-    "\U0001f3af Never tell me the odds! \u2014 Han Solo",
-    "\U0001f937 I am altering the deal. Pray I don't alter it any further. \u2014 Vader",
+    "\U0001f916 I've got a bad feeling about this... - Han Solo",
+    "\u26a0\ufe0f Do or do not, there is no try. But right now... we're just trying. - Yoda",
+    "\U0001f300 It's a trap! ...probably. - Admiral Ackbar",
+    "\U0001f527 This is where the fun begins... - Anakin",
+    "\U0001f4ab The garbage chute was a really wonderful idea! - Leia",
+    "\U0001f438 Much to learn, you still have. - Yoda",
+    "\U0001f3af Never tell me the odds! - Han Solo",
+    "\U0001f937 I am altering the deal. Pray I don't alter it any further. - Vader",
 ]
 
 INFO_MESSAGES = [
     "\U0001f9d9 The Ents are on the march! Something has changed in the forest...",
     "\U0001f4dc One does not simply walk into production without making changes.",
-    "\U0001f527 I am altering the configuration. Pray I don't alter it any further. \u2014 Vader",
+    "\U0001f527 I am altering the configuration. Pray I don't alter it any further. - Vader",
     "\U0001f300 The ring of power has been moved... the configuration shifts.",
     "\U0001f3af These aren't the configs you're looking for... wait, actually they are.",
     "\U0001f985 The Eagles are coming! And they brought configuration changes.",
@@ -53,10 +54,10 @@ INFO_MESSAGES = [
 
 RESOLVED_MESSAGES = [
     "\U0001f305 The Shire is safe once more. The hobbits can rest easy.",
-    "\u2728 The light of E\u00e4rendil shines bright \u2014 the darkness has passed.",
+    "\u2728 The light of E\u00e4rendil shines bright, the darkness has passed.",
     "\U0001f3f0 The white tree of Gondor blooms again!",
     "\U0001f9d9 A wizard is never late, nor is he early. He arrives precisely when the service comes back online.",
-    "\U0001f33f The Ents have spoken \u2014 the forest is at peace.",
+    "\U0001f33f The Ents have spoken, the forest is at peace.",
     "\u2b50 The stars are veiled, but the danger has passed. Sleep well, Middle-earth.",
     "\U0001f985 The Eagles are coming! ...and they brought uptime.",
     "\U0001f37a And they all lived happily ever after, with a pint at the Green Dragon.",
@@ -92,11 +93,20 @@ CRITICAL_ART = [
     ),
 ]
 
+# One line per notification: which Alertmanager sent it, the group, and what
+# was done in Discord. Never the webhook URL or the embed.
+log = logging.getLogger("uvicorn.error")
+
 # group_key -> (discord message id, time it was posted). Held in process
 # memory, which is only correct with exactly one replica: see deployment.yaml.
 # A restart loses it, so the next notification posts a new message, which errs
 # on the side of notifying.
 message_store = {}
+# group_key -> time its message was edited to "resolved". Alertmanager can
+# deliver the same resolve twice (two replicas that each saw the alert, or a
+# retry); the second copy finds no stored message and used to post a new,
+# bare "RESOLVED" message. Within the edit window that copy is dropped.
+resolved_store = {}
 _locks = {}
 
 
@@ -258,7 +268,21 @@ async def webhook(request: Request):
     resolved = payload.get("status", "firing") == "resolved"
     client = request.app.state.client
 
+    source = request.client.host if request.client else "?"
+    status = "resolved" if resolved else "firing"
+
+    def done(action):
+        log.info("notification from=%s group=%s status=%s action=%s", source, key, status, action)
+        return {"status": "ok"}
+
     async with _lock(key):
+        if resolved:
+            last = resolved_store.get(key)
+            if key not in message_store and last is not None and now() - last < EDIT_WINDOW_SECONDS:
+                return done("dropped-duplicate-resolve")
+        else:
+            resolved_store.pop(key, None)
+
         stored = message_store.get(key)
         if stored and now() - stored[1] >= EDIT_WINDOW_SECONDS:
             # A repeat after repeat_interval, or a message too old to be seen.
@@ -272,7 +296,8 @@ async def webhook(request: Request):
                     # The next firing of this group is a new episode and
                     # must post a new message.
                     message_store.pop(key, None)
-                return {"status": "ok"}
+                    resolved_store[key] = now()
+                return done("edited")
             if resp is None or resp.status_code != 404:
                 return _discord_error(resp)
             message_store.pop(key, None)  # deleted in Discord, post a new one
@@ -283,7 +308,7 @@ async def webhook(request: Request):
         msg_id = resp.json().get("id")
         if msg_id and not resolved:
             message_store[key] = (msg_id, now())
-    return {"status": "ok"}
+        return done("posted")
 
 
 if __name__ == "__main__":

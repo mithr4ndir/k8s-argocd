@@ -187,3 +187,49 @@ def test_runs_as_a_single_replica_that_is_never_doubled():
     assert deploy["spec"]["replicas"] == 1
     # RollingUpdate would run old and new pods side by side.
     assert deploy["spec"]["strategy"] == {"type": "Recreate"}
+
+
+def test_duplicate_resolve_does_not_post_a_bare_resolved_message(pod, discord, clock):
+    """2026-12-31: one MediaSessionFromNewNetwork episode left four RESOLVED
+    posts. Each Alertmanager replica sent its own resolve; the first edited the
+    firing message, the later ones found nothing stored and posted new ones."""
+    pod.send("firing")
+    pod.send("resolved")
+    clock[0] += 600  # the other replica resolves later
+    pod.send("resolved")
+    assert len(discord.posts()) == 1
+    assert len(discord.patches()) == 1
+
+
+def test_resolve_long_after_the_last_one_still_posts(pod, discord, clock):
+    pod.send("firing")
+    pod.send("resolved")
+    clock[0] += pod.mod.EDIT_WINDOW_SECONDS
+    pod.send("resolved")
+    assert len(discord.posts()) == 2
+
+
+def test_new_episode_resolve_is_not_swallowed(pod, discord, clock):
+    pod.send("firing")
+    pod.send("resolved")
+    clock[0] += 60
+    pod.send("firing")
+    pod.send("resolved")
+    assert len(discord.posts()) == 2
+    assert len(discord.patches()) == 2
+
+
+def test_no_em_dashes_in_messages(pod):
+    for name in ("CRITICAL_MESSAGES", "WARNING_MESSAGES", "INFO_MESSAGES", "RESOLVED_MESSAGES"):
+        for msg in getattr(pod.mod, name, []):
+            assert "\u2014" not in msg, msg
+
+
+def test_each_notification_logs_its_action_without_the_url(pod, discord, caplog):
+    caplog.set_level("INFO", logger="uvicorn.error")
+    pod.send("firing")
+    pod.send("resolved")
+    pod.send("resolved")
+    actions = [r.getMessage().rsplit("action=", 1)[-1] for r in caplog.records if "notification from=" in r.getMessage()]
+    assert actions == ["posted", "edited", "dropped-duplicate-resolve"]
+    assert "secret-token" not in caplog.text
