@@ -2439,8 +2439,10 @@ kube-prometheus-stack:
               # for each of them forever. up is 1 and down is 2, so a minimum of
               # 1 over the last day means the port had link recently. The alert
               # therefore clears after a day if the port stays down on purpose.
+              # Port 16 is the router uplink, with its own alert above. Port 11 is
+              # Chris's laptop, which comes and goes: it fired this on 2027-01-01.
               expr: |
-                ifOperStatus{job="snmp-switch", ifName!="gigabitEthernet 1/0/16"} == 2
+                ifOperStatus{job="snmp-switch", ifName!~"gigabitEthernet 1/0/(11|16)"} == 2
                 and on (instance, ifIndex)
                 ifAdminStatus{job="snmp-switch"} == 1
                 and on (instance, ifIndex)

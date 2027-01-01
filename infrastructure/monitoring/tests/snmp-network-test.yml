@@ -35,7 +35,7 @@ tests:
         exp_alerts: []
 
   - interval: 1m
-    name: a port that loses link warns; unused and admin-down ports do not
+    name: a port that loses link warns; unused, admin-down and laptop ports do not
     input_series:
       # Port 14 (pve) loses link at 20m.
       - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49166", ifName="gigabitEthernet 1/0/14"}'
@@ -46,6 +46,11 @@ tests:
       - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49153", ifName="gigabitEthernet 1/0/1"}'
         values: '2x1620'
       - series: 'ifAdminStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49153", ifName="gigabitEthernet 1/0/1"}'
+        values: '1x1620'
+      # Port 11 is the laptop, unplugged at 20m like port 14 loses link.
+      - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49163", ifName="gigabitEthernet 1/0/11"}'
+        values: '1x19 2x1600'
+      - series: 'ifAdminStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49163", ifName="gigabitEthernet 1/0/11"}'
         values: '1x1620'
       # Port 12 is switched off on purpose at 20m.
       - series: 'ifOperStatus{job="snmp-switch", instance="192.168.1.2", ifIndex="49164", ifName="gigabitEthernet 1/0/12"}'
